@@ -9,6 +9,7 @@ import { enrollmentRouter } from "./routes/enrollment.routes.js";
 import { sessionRouter } from "./routes/session.routes.js";
 import { monthlyAttendanceRouter } from "./routes/monthly-attendance.routes.js";
 import { tuitionRouter } from "./routes/tuition.routes.js";
+import { calendarRouter } from "./routes/calendar.routes.js";
 
 import { errorHandler, notFound } from "./middleware/error-handler.js";
 
@@ -27,6 +28,7 @@ app.use("/api/enrollments", enrollmentRouter);
 app.use("/api", sessionRouter);
 app.use("/api", monthlyAttendanceRouter);
 app.use("/api", tuitionRouter);
+app.use("/api", calendarRouter);
 
 app.use(notFound);
 app.use(errorHandler);
