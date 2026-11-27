@@ -142,8 +142,8 @@ test("M21.5 HTTP class schedule integrity", async (t) => {
       }: {
         where: RowFilter<{
           status: { not: string };
-          startsAt: { gte?: Date; lt?: Date };
-          endsAt?: { gt: Date };
+          startsAt?: { lt: Date };
+          endsAt: { gt: Date };
         }>;
       }) => {
         assert.ok(inTransaction);
@@ -153,10 +153,8 @@ test("M21.5 HTTP class schedule integrity", async (t) => {
             (row) =>
               matchesClass(row.classId, where) &&
               row.status !== where.status.not &&
-              (where.startsAt.gte
-                ? row.startsAt >= where.startsAt.gte
-                : row.startsAt < where.startsAt.lt! &&
-                  row.endsAt > where.endsAt!.gt),
+              row.endsAt > where.endsAt.gt &&
+              (!where.startsAt || row.startsAt < where.startsAt.lt),
           )
           .map((row) => ({ ...row, class: classFor(row.classId) }));
       },
@@ -295,6 +293,19 @@ test("M21.5 HTTP class schedule integrity", async (t) => {
           () => {
             addSession(classId);
             addSession(otherId);
+            other.teacherId = newTeacher;
+          },
+        ],
+        [
+          "ongoing session teacher conflict",
+          409,
+          () => {
+            const ongoing = {
+              startsAt: new Date(Date.now() - 3600_000),
+              endsAt: new Date(Date.now() + 3600_000),
+            };
+            addSession(classId, ongoing);
+            addSession(otherId, ongoing);
             other.teacherId = newTeacher;
           },
         ],

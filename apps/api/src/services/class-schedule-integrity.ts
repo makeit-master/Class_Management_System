@@ -106,7 +106,7 @@ export async function ensureClassScheduleIntegrity(
       orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
     }),
     tx.classSession.findMany({
-      where: { classId, startsAt: { gte: now }, status: { not: "CANCELLED" } },
+      where: { classId, endsAt: { gt: now }, status: { not: "CANCELLED" } },
       select: {
         startsAt: true,
         endsAt: true,
@@ -138,7 +138,7 @@ export async function ensureClassScheduleIntegrity(
       return next && next.startsAt < session.endsAt;
     })
   ) {
-    throw new HttpError(409, "Upcoming sessions overlap within this class.");
+    throw new HttpError(409, "Ongoing or upcoming sessions overlap within this class.");
   }
 
   for (const schedule of schedules) {
@@ -163,7 +163,7 @@ export async function ensureClassScheduleIntegrity(
     if (conflict) {
       throw new HttpError(
         409,
-        "Upcoming session overlaps another class, teacher, or room.",
+        "An ongoing or upcoming session overlaps another class, teacher, or room.",
       );
     }
   }

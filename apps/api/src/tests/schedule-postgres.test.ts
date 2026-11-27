@@ -37,12 +37,14 @@ test(
     const { disconnectPrisma, getPrisma } = await import("../lib/prisma.js");
     const { issueAccessToken } = await import("../auth/token.js");
     const db = getPrisma();
-    t.after(disconnectPrisma);
-
     const server = app.listen(0, "127.0.0.1");
-    t.after(
-      () => new Promise<void>((resolve) => server.close(() => resolve())),
-    );
+    t.after(async () => {
+      try {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      } finally {
+        await disconnectPrisma();
+      }
+    });
     await once(server, "listening");
     const address = server.address();
     assert.ok(address && typeof address !== "string");
@@ -96,17 +98,14 @@ test(
       const token = await issueAccessToken(adminId, "ADMIN");
 
       async function request(method: string, path: string, data: object) {
-        const response = await fetch(
-          `http://127.0.0.1:${port}/api/classes/${path}`,
-          {
-            method,
-            headers: {
-              authorization: `Bearer ${token}`,
-              "content-type": "application/json",
-            },
-            body: JSON.stringify(data),
+        const response = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
+          method,
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
           },
-        );
+          body: JSON.stringify(data),
+        });
         await response.arrayBuffer();
         return response.status;
       }
@@ -120,8 +119,8 @@ test(
           const first = await addClass(teacherA);
           const second = await addClass(teacherA);
           const statuses = await Promise.all([
-            request("POST", `${first}/schedules`, monday),
-            request("POST", `${second}/schedules`, {
+            request("POST", `classes/${first}/schedules`, monday),
+            request("POST", `classes/${second}/schedules`, {
               ...monday,
               startTime: "10:15",
             }),
@@ -143,8 +142,8 @@ test(
           const other = await addClass(teacherB);
           await db.schedule.create({ data: { classId: target, ...tuesday } });
           const [createStatus, updateStatus] = await Promise.all([
-            request("POST", `${other}/schedules`, tuesday),
-            request("PATCH", target, { teacherId: teacherB }),
+            request("POST", `classes/${other}/schedules`, tuesday),
+            request("PATCH", `classes/${target}`, { teacherId: teacherB }),
           ]);
 
           assert.ok(
@@ -165,9 +164,116 @@ test(
           );
         },
       );
+
+      await t.test(
+        "overlapping session creates persist one scheduled session",
+        async () => {
+          const first = await addClass(teacherA);
+          const second = await addClass(teacherA);
+          const firstSlot = {
+            startsAt: "2035-01-01T10:00:00+07:00",
+            endsAt: "2035-01-01T11:00:00+07:00",
+          };
+          const secondSlot = {
+            startsAt: "2035-01-01T10:15:00+07:00",
+            endsAt: "2035-01-01T11:15:00+07:00",
+          };
+          const ids = [first, second];
+          const [firstStatus, secondStatus] = await Promise.all([
+            request("POST", `classes/${first}/sessions`, firstSlot),
+            request("POST", `classes/${second}/sessions`, secondSlot),
+          ]);
+          assert.deepEqual([firstStatus, secondStatus].sort(), [201, 409]);
+          const rows = await db.classSession.findMany({
+            where: { classId: { in: ids } },
+          });
+          assert.equal(rows.length, 1);
+          const winningSlot = firstStatus === 201 ? firstSlot : secondSlot;
+          assert.equal(rows[0].classId, firstStatus === 201 ? first : second);
+          assert.equal(rows[0].status, "SCHEDULED");
+          assert.deepEqual(rows[0].startsAt, new Date(winningSlot.startsAt));
+          assert.deepEqual(rows[0].endsAt, new Date(winningSlot.endsAt));
+        },
+      );
+
+      await t.test("manual session create races generation", async () => {
+        const manual = await addClass(teacherB);
+        const generated = await addClass(teacherB);
+        const date = "2035-01-08";
+        const schedule = await db.schedule.create({
+          data: { ...monday, classId: generated },
+        });
+        const [manualStatus, generatedStatus] = await Promise.all([
+          request("POST", `classes/${manual}/sessions`, {
+            startsAt: `${date}T10:15:00+07:00`,
+            endsAt: `${date}T11:15:00+07:00`,
+          }),
+          request("POST", `classes/${generated}/sessions/generate`, {
+            from: date,
+            to: date,
+            dryRun: false,
+          }),
+        ]);
+        assert.deepEqual([manualStatus, generatedStatus].sort(), [201, 409]);
+        const rows = await db.classSession.findMany({
+          where: { classId: { in: [manual, generated] } },
+        });
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].status, "SCHEDULED");
+        assert.equal(
+          rows[0].classId,
+          manualStatus === 201 ? manual : generated,
+        );
+        assert.equal(
+          rows[0].scheduleId,
+          manualStatus === 201 ? null : schedule.id,
+        );
+      });
+
+      await t.test("session create races a session reschedule", async () => {
+        const manual = await addClass(teacherA);
+        const target = await addClass(teacherA);
+        const original = {
+          startsAt: new Date("2035-01-15T08:00:00+07:00"),
+          endsAt: new Date("2035-01-15T09:00:00+07:00"),
+        };
+        const slot = {
+          startsAt: "2035-01-15T10:00:00+07:00",
+          endsAt: "2035-01-15T11:00:00+07:00",
+        };
+        const session = await db.classSession.create({
+          data: { classId: target, ...original },
+        });
+        const [createStatus, updateStatus] = await Promise.all([
+          request("POST", `classes/${manual}/sessions`, slot),
+          request("PATCH", `sessions/${session.id}`, slot),
+        ]);
+        assert.ok(
+          (createStatus === 201 && updateStatus === 409) ||
+            (createStatus === 409 && updateStatus === 200),
+          `Expected one success and one 409, got create=${createStatus}, update=${updateStatus}`,
+        );
+        assert.equal(
+          await db.classSession.count({ where: { classId: manual } }),
+          Number(createStatus === 201),
+        );
+        const persisted = await db.classSession.findUniqueOrThrow({
+          where: { id: session.id },
+        });
+        assert.equal(persisted.status, "SCHEDULED");
+        assert.deepEqual(
+          persisted.startsAt,
+          updateStatus === 200 ? new Date(slot.startsAt) : original.startsAt,
+        );
+        assert.deepEqual(
+          persisted.endsAt,
+          updateStatus === 200 ? new Date(slot.endsAt) : original.endsAt,
+        );
+      });
     } finally {
       // Each operation is scoped to rows allocated by this test run.
       await db.$transaction([
+        db.classSession.deleteMany({ where: { classId: { in: classIds } } }),
         db.schedule.deleteMany({ where: { classId: { in: classIds } } }),
         db.class.deleteMany({ where: { id: { in: classIds } } }),
         db.teacher.deleteMany({ where: { id: { in: teacherIds } } }),

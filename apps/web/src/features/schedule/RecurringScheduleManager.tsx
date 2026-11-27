@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { ClassRecord } from "../../classes/class-api";
 
@@ -49,23 +49,32 @@ export default function RecurringScheduleManager({
     initialClassId || classes[0]?.id || "",
   );
 
-  const [schedules, setSchedules] = useState<RecurringSchedule[]>([]);
-
   const [editing, setEditing] = useState<RecurringSchedule | null>(null);
 
   const [formKey, setFormKey] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const [error, setError] = useState("");
-  const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
 
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
   const [preview, setPreview] = useState<GenerationResult | null>(null);
+  const request = useMemo(
+    () => ({ token, classId, refreshKey }),
+    [token, classId, refreshKey],
+  );
+  const [result, setResult] = useState<{
+    request: typeof request;
+    items?: RecurringSchedule[];
+    error?: string;
+  }>();
+  const current = result?.request === request ? result : undefined;
+  const schedules = current?.items ?? [];
+  const loadError = current?.error ?? "";
+  const loading = Boolean(classId) && !current;
 
   useEffect(() => {
     const element = dialog.current;
@@ -75,35 +84,31 @@ export default function RecurringScheduleManager({
   }, []);
 
   useEffect(() => {
+    const { token, classId } = request;
     if (!classId) return;
 
     const controller = new AbortController();
 
-    setLoading(true);
-    setLoadError("");
-    setSchedules([]);
-
     void getClassSchedules(token, classId, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
-          setSchedules(data.items);
+          setResult({ request, items: data.items });
         }
       })
       .catch((caught: unknown) => {
         if (!controller.signal.aborted) {
-          setLoadError(
-            caught instanceof Error
-              ? caught.message
-              : "Unable to load schedules.",
-          );
+          setResult({
+            request,
+            error:
+              caught instanceof Error
+                ? caught.message
+                : "Unable to load schedules.",
+          });
         }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => controller.abort();
-  }, [token, classId, refreshKey]);
+  }, [request]);
 
   function resetForm() {
     setEditing(null);
@@ -284,11 +289,9 @@ export default function RecurringScheduleManager({
           disabled={busy}
           onChange={(event) => {
             setClassId(event.target.value);
-            setSchedules([]);
             setPreview(null);
             setError("");
             setNotice("");
-            setLoading(true);
             resetForm();
           }}
         >

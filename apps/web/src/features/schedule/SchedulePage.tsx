@@ -83,16 +83,13 @@ export default function SchedulePage() {
   const [cursor, setCursor] = useState(vietnamToday);
   const today = vietnamToday();
   const [view, setView] = useState<View>("Week");
-  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [classes, setClasses] = useState<ClassRecord[]>([]);
   const [classId, setClassId] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Lesson | null>(null);
   const [creating, setCreating] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [loadError, setLoadError] = useState("");
   const [classError, setClassError] = useState("");
   const [notice, setNotice] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -164,6 +161,15 @@ export default function SchedulePage() {
   }, [cursor, view]);
   const from = `${dateKey(days[0])}T00:00:00+07:00`;
   const to = `${dateKey(shift(days[days.length - 1], 1))}T00:00:00+07:00`;
+  const calendarRequest = useMemo(
+    () => ({ token, from, to, classId, refreshKey }),
+    [token, from, to, classId, refreshKey],
+  );
+  const [calendarResult, setCalendarResult] = useState<{
+    request: typeof calendarRequest;
+    lessons?: Lesson[];
+    error?: string;
+  }>();
 
   useEffect(() => {
     if (!token) return;
@@ -209,12 +215,10 @@ export default function SchedulePage() {
   }, [token, classRetry]);
 
   useEffect(() => {
+    const { token, from, to, classId } = calendarRequest;
     if (!token) return;
 
     const controller = new AbortController();
-    setLoading(true);
-    setLoadError("");
-    setLessons([]);
 
     void getAllCalendarSessions(
       token,
@@ -222,29 +226,37 @@ export default function SchedulePage() {
       controller.signal,
     )
       .then((sessions) => {
-        if (!controller.signal.aborted) setLessons(sessions.map(toLesson));
+        if (!controller.signal.aborted) {
+          setCalendarResult({
+            request: calendarRequest,
+            lessons: sessions.map(toLesson),
+          });
+        }
       })
       .catch((caught: unknown) => {
         if (!controller.signal.aborted) {
-          setLoadError(
-            caught instanceof Error
-              ? caught.message
-              : "Unable to load calendar.",
-          );
+          setCalendarResult({
+            request: calendarRequest,
+            error:
+              caught instanceof Error
+                ? caught.message
+                : "Unable to load calendar.",
+          });
         }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => controller.abort();
-  }, [token, from, to, classId, refreshKey]);
+  }, [calendarRequest]);
 
-  const calendarLoading = isInitializing || (Boolean(token) && loading);
+  const currentCalendar =
+    calendarResult?.request === calendarRequest ? calendarResult : undefined;
+  const loadError = currentCalendar?.error ?? "";
+  const calendarLoading =
+    isInitializing || (Boolean(token) && !currentCalendar);
   const search = query.trim().toLowerCase();
   const visible =
     token && !calendarLoading
-      ? lessons.filter(
+      ? (currentCalendar?.lessons ?? []).filter(
           (lesson) =>
             (!classId || lesson.classId === classId) &&
             days.some((day) => dateKey(day) === lesson.date) &&
