@@ -48,6 +48,7 @@ export interface RecurringSchedule extends SchedulePayload {
   id: string;
   classId: string;
   room: string | null;
+  isActive: boolean;
 }
 
 export interface ScheduleListData {

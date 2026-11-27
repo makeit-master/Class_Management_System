@@ -182,6 +182,7 @@ model Schedule {
   startTime String
   endTime   String
   room      String?
+  isActive  Boolean @default(true)
 
   class    Class          @relation(fields: [classId], references: [id])
   sessions ClassSession[]

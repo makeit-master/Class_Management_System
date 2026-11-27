@@ -10,7 +10,7 @@ const { app } = await import("../app.js");
 const { getPrisma } = await import("../lib/prisma.js");
 const { issueAccessToken } = await import("../auth/token.js");
 
-test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
+test("Recurring Schedule CRUD and Lifecycle regression", async (t) => {
   const db = getPrisma();
   const teacherA = randomUUID();
   const teacherB = randomUUID();
@@ -29,6 +29,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
     startTime: string;
     endTime: string;
     room: string | null;
+    isActive: boolean;
   };
 
   type Where = {
@@ -37,6 +38,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
     teacherId?: string;
     dayOfWeek?: number;
     archivedAt?: null;
+    isActive?: boolean;
     startTime?: { lt: string };
     endTime?: { gt: string };
     class?: {
@@ -73,6 +75,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
   ];
 
   const [classA, classB, classC, classD] = classes;
+
   const schedules: ScheduleRow[] = [];
   const linked = new Set<string>();
   const restores: (() => void)[] = [];
@@ -80,7 +83,9 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
   function mock(target: object, key: string, fn: unknown) {
     const obj = target as Record<string, unknown>;
     const original = obj[key];
+
     obj[key] = fn;
+
     restores.push(() => {
       obj[key] = original;
     });
@@ -100,6 +105,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
         (s) =>
           (!where.id || s.id === where.id) &&
           (!where.classId || s.classId === where.classId) &&
+          (where.isActive === undefined || s.isActive === where.isActive) &&
           (where.dayOfWeek === undefined || s.dayOfWeek === where.dayOfWeek) &&
           (!where.startTime || s.startTime < where.startTime.lt) &&
           (!where.endTime || s.endTime > where.endTime.gt) &&
@@ -108,6 +114,10 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
           (where.class?.archivedAt !== null || s.class.archivedAt === null),
       );
   }
+
+  // ==========================================================
+  // PRISMA MOCKS
+  // ==========================================================
 
   mock(db.user, "findUnique", async ({ where }: { where: { id: string } }) => ({
     id: where.id,
@@ -149,9 +159,28 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
 
   mock(
     db.schedule,
+    "findUniqueOrThrow",
+    async ({ where }: { where: Where }) => {
+      const result = findSchedules(where)[0];
+
+      if (!result) {
+        throw Object.assign(new Error("Schedule not found"), { code: "P2025" });
+      }
+
+      return result;
+    },
+  );
+
+  mock(
+    db.schedule,
     "create",
     async ({ data }: { data: Omit<ScheduleRow, "id"> }) => {
-      const row = { id: randomUUID(), ...data };
+      const row: ScheduleRow = {
+        id: randomUUID(),
+        ...data,
+        isActive: data.isActive ?? true,
+      };
+
       schedules.push(row);
       return row;
     },
@@ -168,6 +197,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
       data: Partial<ScheduleRow>;
     }) => {
       const row = schedules.find((s) => s.id === where.id)!;
+
       Object.assign(row, data);
       return row;
     },
@@ -175,6 +205,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
 
   mock(db.schedule, "delete", async ({ where }: { where: { id: string } }) => {
     const index = schedules.findIndex((s) => s.id === where.id);
+
     return schedules.splice(index, 1)[0];
   });
 
@@ -187,10 +218,15 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
 
   mock(db, "$transaction", async (fn: (tx: typeof db) => unknown) => fn(db));
 
+  // ==========================================================
+  // HTTP SERVER
+  // ==========================================================
+
   const server = app.listen(0, "127.0.0.1");
 
   try {
     await once(server, "listening");
+
     const address = server.address();
     assert.ok(address && typeof address !== "string");
 
@@ -224,6 +260,8 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
 
     const path = (id: string) => `/classes/${id}/schedules`;
 
+    const statusPath = (id: string) => `/schedules/${id}/status`;
+
     const payload = {
       dayOfWeek: 1,
       startTime: "18:00",
@@ -233,6 +271,11 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
 
     let scheduleId = "";
     let otherId = "";
+    let replacementId = "";
+
+    // ========================================================
+    // M21.2.2 - CRUD REGRESSION
+    // ========================================================
 
     await t.test("Reject invalid weekday and time", async () => {
       await request("POST", path(classA.id), 400, {
@@ -255,7 +298,9 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
       const created = await request("POST", path(classA.id), 201, payload);
 
       scheduleId = created.data.id;
+
       assert.ok(scheduleId);
+      assert.equal(created.data.isActive, true);
 
       const list = await request("GET", path(classA.id), 200);
 
@@ -264,6 +309,7 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
       const detail = await request("GET", `/schedules/${scheduleId}`, 200);
 
       assert.equal(detail.data.startTime, "18:00");
+      assert.equal(detail.data.isActive, true);
     });
 
     await t.test("Reject same-class conflict", async () => {
@@ -350,8 +396,118 @@ test("M21.2.2 - Recurring Schedule CRUD regression", async (t) => {
       assert.ok(schedules.some((s) => s.id === scheduleId));
     });
 
+    // ========================================================
+    // M21.3.4 - SCHEDULE LIFECYCLE
+    // ========================================================
+
+    await t.test("Reject invalid lifecycle payload", async () => {
+      await request("PATCH", statusPath(scheduleId), 400, {
+        isActive: "false",
+      });
+
+      await request("PATCH", statusPath(scheduleId), 400, {});
+    });
+
+    await t.test("TEACHER cannot deactivate schedule", async () => {
+      await request(
+        "PATCH",
+        statusPath(scheduleId),
+        403,
+        { isActive: false },
+        teacherToken,
+      );
+
+      assert.equal(schedules.find((s) => s.id === scheduleId)?.isActive, true);
+    });
+
+    await t.test("ADMIN deactivates linked schedule", async () => {
+      const result = await request("PATCH", statusPath(scheduleId), 200, {
+        isActive: false,
+      });
+
+      assert.equal(result.data.isActive, false);
+      assert.ok(linked.has(scheduleId));
+    });
+
+    await t.test("Repeated deactivation is idempotent", async () => {
+      const result = await request("PATCH", statusPath(scheduleId), 200, {
+        isActive: false,
+      });
+
+      assert.equal(result.data.isActive, false);
+      assert.ok(linked.has(scheduleId));
+    });
+
+    await t.test("Inactive schedule remains readable", async () => {
+      const result = await request("GET", `/schedules/${scheduleId}`, 200);
+
+      assert.equal(result.data.isActive, false);
+    });
+
+    await t.test("Inactive schedule releases its time slot", async () => {
+      const replacement = await request("POST", path(classB.id), 201, payload);
+
+      replacementId = replacement.data.id;
+
+      assert.ok(replacementId);
+      assert.equal(replacement.data.isActive, true);
+    });
+
+    await t.test("Reject reactivation with conflict", async () => {
+      await request("PATCH", statusPath(scheduleId), 409, { isActive: true });
+
+      assert.equal(schedules.find((s) => s.id === scheduleId)?.isActive, false);
+    });
+
+    await t.test(
+      "Inactive linked schedule still cannot be deleted",
+      async () => {
+        await request("DELETE", `/schedules/${scheduleId}`, 409);
+
+        assert.ok(linked.has(scheduleId));
+      },
+    );
+
+    await t.test("Reactivate schedule after resolving conflict", async () => {
+      await request("DELETE", `/schedules/${replacementId}`, 204);
+
+      const result = await request("PATCH", statusPath(scheduleId), 200, {
+        isActive: true,
+      });
+
+      assert.equal(result.data.isActive, true);
+      assert.ok(linked.has(scheduleId));
+    });
+
+    await t.test("TEACHER cannot reactivate schedule", async () => {
+      await request("PATCH", statusPath(scheduleId), 200, { isActive: false });
+
+      await request(
+        "PATCH",
+        statusPath(scheduleId),
+        403,
+        { isActive: true },
+        teacherToken,
+      );
+
+      assert.equal(schedules.find((s) => s.id === scheduleId)?.isActive, false);
+
+      await request("PATCH", statusPath(scheduleId), 200, { isActive: true });
+    });
+
+    await t.test("Reactivated schedule blocks conflicts again", async () => {
+      await request("POST", path(classB.id), 409, payload);
+    });
+
+    await t.test("Reject lifecycle update for missing schedule", async () => {
+      await request("PATCH", statusPath(randomUUID()), 404, {
+        isActive: false,
+      });
+    });
+
     await t.test("ADMIN deletes unused schedule", async () => {
       await request("DELETE", `/schedules/${otherId}`, 204);
+
       await request("GET", `/schedules/${otherId}`, 404);
     });
   } finally {

@@ -41,6 +41,7 @@ const scheduleSelect = {
   startTime: true,
   endTime: true,
   room: true,
+  isActive: true,
 } as const;
 
 function parseId(value: unknown): string {
@@ -74,6 +75,7 @@ async function ensureNoConflict(
 ): Promise<void> {
   const candidates = await tx.schedule.findMany({
     where: {
+      isActive: true,
       dayOfWeek: input.dayOfWeek,
       startTime: { lt: input.endTime },
       endTime: { gt: input.startTime },
@@ -249,6 +251,7 @@ scheduleRouter.post(
               startTime: input.startTime,
               endTime: input.endTime,
               room: input.room ?? null,
+              isActive: true,
             },
             select: scheduleSelect,
           });
@@ -324,13 +327,15 @@ scheduleRouter.patch(
             throw new HttpError(400, "End time must be after start time");
           }
 
-          await ensureNoConflict(tx, {
-            classId: existing.classId,
-            teacherId: existing.class.teacherId,
-            classRoom: existing.class.room,
-            ...merged,
-            excludeId: id,
-          });
+          if (existing.isActive) {
+            await ensureNoConflict(tx, {
+              classId: existing.classId,
+              teacherId: existing.class.teacherId,
+              classRoom: existing.class.room,
+              ...merged,
+              excludeId: id,
+            });
+          }
 
           return tx.schedule.update({
             where: { id },
@@ -389,6 +394,87 @@ scheduleRouter.delete(
       );
 
       res.status(204).end();
+    } catch (error) {
+      next(mapDatabaseError(error));
+    }
+  },
+);
+
+const lifecycleSchema = z
+  .object({
+    isActive: z.boolean(),
+  })
+  .strict();
+
+scheduleRouter.patch(
+  "/schedules/:id/status",
+  requireRole("ADMIN"),
+  async (req, res, next) => {
+    try {
+      const id = parseId(req.params.id);
+      const parsed = lifecycleSchema.safeParse(req.body);
+
+      if (!parsed.success) {
+        throw new HttpError(400, "Invalid schedule status");
+      }
+
+      const { isActive } = parsed.data;
+
+      const updated = await getPrisma().$transaction(
+        async (tx) => {
+          const existing = await tx.schedule.findUnique({
+            where: { id },
+            select: {
+              ...scheduleSelect,
+              class: {
+                select: {
+                  teacherId: true,
+                  room: true,
+                  archivedAt: true,
+                },
+              },
+            },
+          });
+
+          if (!existing || existing.class.archivedAt !== null) {
+            throw new HttpError(404, "Schedule not found");
+          }
+
+          // Idempotent request.
+          if (existing.isActive === isActive) {
+            return tx.schedule.findUniqueOrThrow({
+              where: { id },
+              select: scheduleSelect,
+            });
+          }
+
+          // Check conflicts before reactivation.
+          if (isActive) {
+            await ensureNoConflict(tx, {
+              classId: existing.classId,
+              teacherId: existing.class.teacherId,
+              classRoom: existing.class.room,
+              dayOfWeek: existing.dayOfWeek,
+              startTime: existing.startTime,
+              endTime: existing.endTime,
+              room: existing.room,
+              excludeId: id,
+            });
+          }
+
+          return tx.schedule.update({
+            where: { id },
+            data: { isActive },
+            select: scheduleSelect,
+          });
+        },
+        { isolationLevel: "Serializable" },
+      );
+
+      res.json({
+        success: true,
+        data: updated,
+      });
     } catch (error) {
       next(mapDatabaseError(error));
     }

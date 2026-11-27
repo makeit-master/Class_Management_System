@@ -41,6 +41,7 @@ export type ScheduleMinAggregateOutputType = {
   startTime: string | null
   endTime: string | null
   room: string | null
+  isActive: boolean | null
 }
 
 export type ScheduleMaxAggregateOutputType = {
@@ -50,6 +51,7 @@ export type ScheduleMaxAggregateOutputType = {
   startTime: string | null
   endTime: string | null
   room: string | null
+  isActive: boolean | null
 }
 
 export type ScheduleCountAggregateOutputType = {
@@ -59,6 +61,7 @@ export type ScheduleCountAggregateOutputType = {
   startTime: number
   endTime: number
   room: number
+  isActive: number
   _all: number
 }
 
@@ -78,6 +81,7 @@ export type ScheduleMinAggregateInputType = {
   startTime?: true
   endTime?: true
   room?: true
+  isActive?: true
 }
 
 export type ScheduleMaxAggregateInputType = {
@@ -87,6 +91,7 @@ export type ScheduleMaxAggregateInputType = {
   startTime?: true
   endTime?: true
   room?: true
+  isActive?: true
 }
 
 export type ScheduleCountAggregateInputType = {
@@ -96,6 +101,7 @@ export type ScheduleCountAggregateInputType = {
   startTime?: true
   endTime?: true
   room?: true
+  isActive?: true
   _all?: true
 }
 
@@ -192,6 +198,7 @@ export type ScheduleGroupByOutputType = {
   startTime: string
   endTime: string
   room: string | null
+  isActive: boolean
   _count: ScheduleCountAggregateOutputType | null
   _avg: ScheduleAvgAggregateOutputType | null
   _sum: ScheduleSumAggregateOutputType | null
@@ -224,6 +231,7 @@ export type ScheduleWhereInput = {
   startTime?: Prisma.StringFilter<"Schedule"> | string
   endTime?: Prisma.StringFilter<"Schedule"> | string
   room?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  isActive?: Prisma.BoolFilter<"Schedule"> | boolean
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   sessions?: Prisma.ClassSessionListRelationFilter
 }
@@ -235,6 +243,7 @@ export type ScheduleOrderByWithRelationInput = {
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
   room?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   class?: Prisma.ClassOrderByWithRelationInput
   sessions?: Prisma.ClassSessionOrderByRelationAggregateInput
 }
@@ -249,6 +258,7 @@ export type ScheduleWhereUniqueInput = Prisma.AtLeast<{
   startTime?: Prisma.StringFilter<"Schedule"> | string
   endTime?: Prisma.StringFilter<"Schedule"> | string
   room?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  isActive?: Prisma.BoolFilter<"Schedule"> | boolean
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   sessions?: Prisma.ClassSessionListRelationFilter
 }, "id">
@@ -260,6 +270,7 @@ export type ScheduleOrderByWithAggregationInput = {
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
   room?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   _count?: Prisma.ScheduleCountOrderByAggregateInput
   _avg?: Prisma.ScheduleAvgOrderByAggregateInput
   _max?: Prisma.ScheduleMaxOrderByAggregateInput
@@ -277,6 +288,7 @@ export type ScheduleScalarWhereWithAggregatesInput = {
   startTime?: Prisma.StringWithAggregatesFilter<"Schedule"> | string
   endTime?: Prisma.StringWithAggregatesFilter<"Schedule"> | string
   room?: Prisma.StringNullableWithAggregatesFilter<"Schedule"> | string | null
+  isActive?: Prisma.BoolWithAggregatesFilter<"Schedule"> | boolean
 }
 
 export type ScheduleCreateInput = {
@@ -285,6 +297,7 @@ export type ScheduleCreateInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
   class: Prisma.ClassCreateNestedOneWithoutSchedulesInput
   sessions?: Prisma.ClassSessionCreateNestedManyWithoutScheduleInput
 }
@@ -296,6 +309,7 @@ export type ScheduleUncheckedCreateInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
   sessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -305,6 +319,7 @@ export type ScheduleUpdateInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   class?: Prisma.ClassUpdateOneRequiredWithoutSchedulesNestedInput
   sessions?: Prisma.ClassSessionUpdateManyWithoutScheduleNestedInput
 }
@@ -316,6 +331,7 @@ export type ScheduleUncheckedUpdateInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -326,6 +342,7 @@ export type ScheduleCreateManyInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
 }
 
 export type ScheduleUpdateManyMutationInput = {
@@ -334,6 +351,7 @@ export type ScheduleUpdateManyMutationInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ScheduleUncheckedUpdateManyInput = {
@@ -343,6 +361,7 @@ export type ScheduleUncheckedUpdateManyInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ScheduleListRelationFilter = {
@@ -362,6 +381,7 @@ export type ScheduleCountOrderByAggregateInput = {
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
   room?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type ScheduleAvgOrderByAggregateInput = {
@@ -375,6 +395,7 @@ export type ScheduleMaxOrderByAggregateInput = {
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
   room?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type ScheduleMinOrderByAggregateInput = {
@@ -384,6 +405,7 @@ export type ScheduleMinOrderByAggregateInput = {
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
   room?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
 }
 
 export type ScheduleSumOrderByAggregateInput = {
@@ -467,6 +489,7 @@ export type ScheduleCreateWithoutClassInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
   sessions?: Prisma.ClassSessionCreateNestedManyWithoutScheduleInput
 }
 
@@ -476,6 +499,7 @@ export type ScheduleUncheckedCreateWithoutClassInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
   sessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -515,6 +539,7 @@ export type ScheduleScalarWhereInput = {
   startTime?: Prisma.StringFilter<"Schedule"> | string
   endTime?: Prisma.StringFilter<"Schedule"> | string
   room?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  isActive?: Prisma.BoolFilter<"Schedule"> | boolean
 }
 
 export type ScheduleCreateWithoutSessionsInput = {
@@ -523,6 +548,7 @@ export type ScheduleCreateWithoutSessionsInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
   class: Prisma.ClassCreateNestedOneWithoutSchedulesInput
 }
 
@@ -533,6 +559,7 @@ export type ScheduleUncheckedCreateWithoutSessionsInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
 }
 
 export type ScheduleCreateOrConnectWithoutSessionsInput = {
@@ -557,6 +584,7 @@ export type ScheduleUpdateWithoutSessionsInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   class?: Prisma.ClassUpdateOneRequiredWithoutSchedulesNestedInput
 }
 
@@ -567,6 +595,7 @@ export type ScheduleUncheckedUpdateWithoutSessionsInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ScheduleCreateManyClassInput = {
@@ -575,6 +604,7 @@ export type ScheduleCreateManyClassInput = {
   startTime: string
   endTime: string
   room?: string | null
+  isActive?: boolean
 }
 
 export type ScheduleUpdateWithoutClassInput = {
@@ -583,6 +613,7 @@ export type ScheduleUpdateWithoutClassInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sessions?: Prisma.ClassSessionUpdateManyWithoutScheduleNestedInput
 }
 
@@ -592,6 +623,7 @@ export type ScheduleUncheckedUpdateWithoutClassInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -601,6 +633,7 @@ export type ScheduleUncheckedUpdateManyWithoutClassInput = {
   startTime?: Prisma.StringFieldUpdateOperationsInput | string
   endTime?: Prisma.StringFieldUpdateOperationsInput | string
   room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -641,6 +674,7 @@ export type ScheduleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   startTime?: boolean
   endTime?: boolean
   room?: boolean
+  isActive?: boolean
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.Schedule$sessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ScheduleCountOutputTypeDefaultArgs<ExtArgs>
@@ -653,6 +687,7 @@ export type ScheduleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   startTime?: boolean
   endTime?: boolean
   room?: boolean
+  isActive?: boolean
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedule"]>
 
@@ -663,6 +698,7 @@ export type ScheduleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   startTime?: boolean
   endTime?: boolean
   room?: boolean
+  isActive?: boolean
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedule"]>
 
@@ -673,9 +709,10 @@ export type ScheduleSelectScalar = {
   startTime?: boolean
   endTime?: boolean
   room?: boolean
+  isActive?: boolean
 }
 
-export type ScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "classId" | "dayOfWeek" | "startTime" | "endTime" | "room", ExtArgs["result"]["schedule"]>
+export type ScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "classId" | "dayOfWeek" | "startTime" | "endTime" | "room" | "isActive", ExtArgs["result"]["schedule"]>
 export type ScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.Schedule$sessionsArgs<ExtArgs>
@@ -701,6 +738,7 @@ export type $SchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     startTime: string
     endTime: string
     room: string | null
+    isActive: boolean
   }, ExtArgs["result"]["schedule"]>
   composites: {}
 }
@@ -1132,6 +1170,7 @@ export interface ScheduleFieldRefs {
   readonly startTime: Prisma.FieldRef<"Schedule", 'String'>
   readonly endTime: Prisma.FieldRef<"Schedule", 'String'>
   readonly room: Prisma.FieldRef<"Schedule", 'String'>
+  readonly isActive: Prisma.FieldRef<"Schedule", 'Boolean'>
 }
     
 

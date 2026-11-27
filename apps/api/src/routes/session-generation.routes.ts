@@ -57,7 +57,11 @@ sessionGenerationRouter.post(
               id: true,
               teacherId: true,
               room: true,
-              schedules: true,
+              schedules: {
+                where: {
+                  isActive: true,
+                },
+              },
             },
           });
 
@@ -66,7 +70,7 @@ sessionGenerationRouter.post(
           }
 
           if (targetClass.schedules.length === 0) {
-            throw new HttpError(409, "Class has no recurring schedules");
+            throw new HttpError(409, "Class has no active recurring schedules");
           }
 
           // Protect against invalid legacy schedule data.

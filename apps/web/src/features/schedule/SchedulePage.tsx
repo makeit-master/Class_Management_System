@@ -11,6 +11,7 @@ import {
   createClassSession,
   updateClassSession,
   cancelClassSession,
+  deleteClassSession,
 } from "./schedule.api";
 
 import type { CalendarSession } from "./schedule.types";
@@ -400,6 +401,46 @@ export default function SchedulePage() {
     } catch (caught) {
       setSessionError(
         caught instanceof Error ? caught.message : "Unable to cancel lesson.",
+      );
+    } finally {
+      savingRef.current = false;
+      setSubmitting(false);
+    }
+  }
+
+  async function deleteSelected() {
+    if (
+      !token ||
+      !isAdmin ||
+      !selected ||
+      selected.status === "COMPLETED" ||
+      savingRef.current
+    )
+      return;
+
+    if (
+      !window.confirm(
+        "Permanently delete this lesson? This cannot be undone. " +
+          "If its recurring schedule is still active, " +
+          "the lesson may be generated again.",
+      )
+    )
+      return;
+
+    savingRef.current = true;
+    setSubmitting(true);
+    setSessionError("");
+
+    try {
+      await deleteClassSession(token, selected.id);
+
+      setSelected(null);
+      setEditingLesson(false);
+      setNotice("Lesson deleted successfully.");
+      setRefreshKey((n) => n + 1);
+    } catch (caught) {
+      setSessionError(
+        caught instanceof Error ? caught.message : "Unable to delete lesson.",
       );
     } finally {
       savingRef.current = false;
@@ -834,7 +875,10 @@ export default function SchedulePage() {
                           <button
                             className="sc-secondary"
                             disabled={submitting}
-                            onClick={() => setEditingLesson(true)}
+                            onClick={() => {
+                              setSessionError("");
+                              setEditingLesson(true);
+                            }}
                           >
                             Edit lesson
                           </button>
@@ -848,14 +892,27 @@ export default function SchedulePage() {
                           </button>
                         </div>
                       )}
-
-                      {sessionError && (
-                        <p role="alert" className="sc-error">
-                          {sessionError}
-                        </p>
-                      )}
                     </section>
                   )}
+                  {sessionError && (
+                    <p role="alert" className="sc-error">
+                      {sessionError}
+                    </p>
+                  )}
+
+                  {isAdmin &&
+                    selected.status !== "COMPLETED" &&
+                    !editingLesson && (
+                      <div className="sc-manager-actions">
+                        <button
+                          className="sc-danger"
+                          disabled={submitting}
+                          onClick={() => void deleteSelected()}
+                        >
+                          Delete lesson
+                        </button>
+                      </div>
+                    )}
 
                   <button
                     className="sc-primary"

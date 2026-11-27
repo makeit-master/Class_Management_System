@@ -8,6 +8,7 @@ import {
   updateSchedule,
   deleteSchedule,
   generateSessions,
+  updateScheduleStatus,
 } from "./schedule.api";
 
 import type {
@@ -179,6 +180,33 @@ export default function RecurringScheduleManager({
     });
   }
 
+  async function toggleScheduleStatus(item: RecurringSchedule) {
+    if (busyRef.current || loading) return;
+
+    const nextStatus = !item.isActive;
+
+    const message = nextStatus
+      ? "Reactivate this schedule?"
+      : "Deactivate this schedule? Existing sessions will be preserved.";
+
+    if (!window.confirm(message)) return;
+
+    await run(async () => {
+      setPreview(null);
+
+      await updateScheduleStatus(token, item.id, nextStatus);
+
+      setNotice(
+        nextStatus
+          ? "Schedule reactivated successfully."
+          : "Schedule deactivated successfully.",
+      );
+
+      resetForm();
+      setRefreshKey((n) => n + 1);
+    });
+  }
+
   async function generate(dryRun: boolean) {
     if (!classId || !from || !to || from > to) {
       setError("Choose a valid date range.");
@@ -302,6 +330,13 @@ export default function RecurringScheduleManager({
               <p>
                 {item.startTime} – {item.endTime}
               </p>
+              <span
+                className={`sc-lifecycle ${
+                  item.isActive ? "sc-active" : "sc-inactive"
+                }`}
+              >
+                {item.isActive ? "Active" : "Inactive"}
+              </span>
               <small>{item.room ?? "Default class room"}</small>
             </div>
 
@@ -316,6 +351,14 @@ export default function RecurringScheduleManager({
                 }}
               >
                 Edit
+              </button>
+
+              <button
+                className="sc-secondary"
+                disabled={unavailable}
+                onClick={() => void toggleScheduleStatus(item)}
+              >
+                {item.isActive ? "Deactivate" : "Reactivate"}
               </button>
 
               <button
@@ -442,7 +485,12 @@ export default function RecurringScheduleManager({
         <div className="sc-manager-actions">
           <button
             className="sc-secondary"
-            disabled={unavailable || !from || !to || schedules.length === 0}
+            disabled={
+              unavailable ||
+              !from ||
+              !to ||
+              !schedules.some((item) => item.isActive)
+            }
             onClick={() => void generate(true)}
           >
             Preview

@@ -190,3 +190,28 @@ export function cancelClassSession(
     },
   );
 }
+
+export function updateScheduleStatus(
+  token: string,
+  scheduleId: string,
+  isActive: boolean,
+): Promise<RecurringSchedule> {
+  return apiClient<RecurringSchedule>(
+    `/schedules/${encodeURIComponent(scheduleId)}/status`,
+    {
+      token,
+      method: "PATCH",
+      body: JSON.stringify({ isActive }),
+    },
+  );
+}
+
+export function deleteClassSession(
+  token: string,
+  sessionId: string,
+): Promise<void> {
+  return apiClient<void>(`/sessions/${encodeURIComponent(sessionId)}`, {
+    token,
+    method: "DELETE",
+  });
+}

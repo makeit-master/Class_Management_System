@@ -1480,3 +1480,124 @@ sessionRouter.patch(
     }
   },
 );
+
+sessionRouter.delete(
+  "/sessions/:id",
+  requireAuth,
+  requireRole("ADMIN"),
+  async (req, res, next) => {
+    try {
+      const parsed = uuidSchema.safeParse(req.params.id);
+
+      if (!parsed.success) {
+        sendError(res, 400, "VALIDATION_ERROR", "Invalid session ID.");
+        return;
+      }
+
+      const sessionId = parsed.data;
+      const prisma = getPrisma();
+
+      const result = await prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.classSession.findUnique({
+            where: { id: sessionId },
+            select: {
+              id: true,
+              status: true,
+              class: {
+                select: { archivedAt: true },
+              },
+              _count: {
+                select: { attendance: true },
+              },
+            },
+          });
+
+          if (!existing || existing.class.archivedAt !== null) {
+            return "NOT_FOUND" as const;
+          }
+
+          if (existing.status === "COMPLETED") {
+            return "COMPLETED" as const;
+          }
+
+          if (existing._count.attendance > 0) {
+            return "HAS_ATTENDANCE" as const;
+          }
+
+          const deleted = await tx.classSession.deleteMany({
+            where: {
+              id: sessionId,
+              class: { archivedAt: null },
+              status: {
+                in: ["SCHEDULED", "CANCELLED"],
+              },
+              attendance: {
+                none: {},
+              },
+            },
+          });
+
+          return deleted.count === 1
+            ? ("DELETED" as const)
+            : ("CONFLICT" as const);
+        },
+        { isolationLevel: "Serializable" },
+      );
+
+      switch (result) {
+        case "NOT_FOUND":
+          sendError(res, 404, "SESSION_NOT_FOUND", "Session not found.");
+          return;
+
+        case "COMPLETED":
+          sendError(
+            res,
+            409,
+            "INVALID_SESSION_STATUS",
+            "Completed sessions cannot be deleted.",
+          );
+          return;
+
+        case "HAS_ATTENDANCE":
+          sendError(
+            res,
+            409,
+            "SESSION_HAS_ATTENDANCE",
+            "Cannot delete a session with attendance.",
+          );
+          return;
+
+        case "CONFLICT":
+          sendError(
+            res,
+            409,
+            "SESSION_STATE_CONFLICT",
+            "Session state has changed.",
+          );
+          return;
+
+        case "DELETED":
+          res.status(204).end();
+          return;
+      }
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        (error.code === "P2034" || error.code === "P2003")
+      ) {
+        sendError(
+          res,
+          409,
+          "SESSION_STATE_CONFLICT",
+          "Session changed or has linked records.",
+        );
+        return;
+      }
+
+      next(error);
+    }
+  },
+);
