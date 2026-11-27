@@ -7,6 +7,7 @@ type ConflictInput = {
   startsAt: Date;
   endsAt: Date;
   excludeId?: string;
+  excludeClassId?: string;
 };
 
 function normalizeRoom(room: string | null): string {
@@ -21,6 +22,9 @@ export async function findSessionConflict(
     where: {
       ...(input.excludeId ? { id: { not: input.excludeId } } : {}),
 
+      ...(input.excludeClassId
+        ? { classId: { not: input.excludeClassId } }
+        : {}),
       status: { not: "CANCELLED" },
 
       startsAt: { lt: input.endsAt },

@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { z } from "zod";
+import type { Prisma } from "../../generated/prisma/client.js";
 
 import { getPrisma } from "../lib/prisma.js";
+import {
+  ensureClassScheduleIntegrity,
+  mapScheduleWriteConflict,
+} from "../services/class-schedule-integrity.js";
 import { HttpError } from "../utils/http-error.js";
 import { requireAuth, requireRole } from "../middleware/require-auth.js";
 
@@ -17,6 +22,21 @@ const listQuerySchema = z.object({
 });
 
 const classIdSchema = z.uuid();
+
+async function lockActiveTeacher(
+  tx: Prisma.TransactionClient,
+  teacherId: string,
+) {
+  // Teacher deactivation locks this account before checking for active classes.
+  const [teacher] = await tx.$queryRaw<{ isActive: boolean }[]>`
+    SELECT "User"."isActive"
+    FROM "User"
+    JOIN "Teacher" ON "Teacher"."userId" = "User"."id"
+    WHERE "Teacher"."id" = ${teacherId}
+    FOR SHARE OF "User"
+  `;
+  return teacher?.isActive === true;
+}
 
 // Shared selection for class responses.
 const classSelect = {
@@ -377,60 +397,46 @@ classRouter.patch("/:id", requireRole("ADMIN"), async (req, res, next) => {
     const classId = parsedId.data;
     const updateData = parsedBody.data;
 
-    // Step 3: Confirm class exists.
-    const existingClass = await prisma.class.findUnique({
-      where: {
-        id: classId,
+    const updatedClass = await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.class.findUnique({
+          where: { id: classId },
+          select: { archivedAt: true, teacherId: true, room: true },
+        });
+        if (!existing) throw new HttpError(404, "Class not found");
+        if (existing.archivedAt !== null) {
+          throw new HttpError(409, "Archived classes cannot be updated");
+        }
+
+        const teacherId = updateData.teacherId ?? existing.teacherId;
+        const room =
+          updateData.room === undefined ? existing.room : updateData.room;
+        const assignmentChanged =
+          teacherId !== existing.teacherId || room !== existing.room;
+        if (updateData.teacherId !== undefined || assignmentChanged) {
+          if (!(await lockActiveTeacher(tx, teacherId))) {
+            throw new HttpError(404, "Teacher profile not found");
+          }
+        }
+
+        if (assignmentChanged) {
+          await ensureClassScheduleIntegrity(tx, { classId, teacherId, room });
+        }
+
+        const result = await tx.class.updateMany({
+          where: { id: classId, archivedAt: null },
+          data: updateData,
+        });
+        if (result.count === 0) {
+          throw new HttpError(409, "Class is no longer available for updating");
+        }
+        return tx.class.findUniqueOrThrow({
+          where: { id: classId },
+          select: classSelect,
+        });
       },
-      select: {
-        id: true,
-        archivedAt: true,
-      },
-    });
-
-    if (!existingClass) {
-      throw new HttpError(404, "Class not found");
-    }
-
-    if (existingClass.archivedAt !== null) {
-      throw new HttpError(409, "Archived classes cannot be updated");
-    }
-
-    // Step 4: Validate new teacher assignment.
-    if (updateData.teacherId !== undefined) {
-      const teacher = await prisma.teacher.findUnique({
-        where: {
-          id: updateData.teacherId,
-          user: { isActive: true },
-        },
-        select: {
-          id: true,
-        },
-      });
-
-      if (!teacher) {
-        throw new HttpError(404, "Teacher profile not found");
-      }
-    }
-
-    // Step 5: Update class in PostgreSQL.
-
-    const updateResult = await prisma.class.updateMany({
-      where: {
-        id: classId,
-        archivedAt: null,
-      },
-      data: updateData,
-    });
-
-    if (updateResult.count === 0) {
-      throw new HttpError(409, "Class is no longer available for updating");
-    }
-
-    const updatedClass = await prisma.class.findUniqueOrThrow({
-      where: { id: classId },
-      select: classSelect,
-    });
+      { isolationLevel: "Serializable" },
+    );
 
     // Step 6: Return updated information.
     res.status(200).json({
@@ -438,7 +444,7 @@ classRouter.patch("/:id", requireRole("ADMIN"), async (req, res, next) => {
       data: updatedClass,
     });
   } catch (error) {
-    next(error);
+    next(mapScheduleWriteConflict(error));
   }
 });
 
@@ -513,50 +519,53 @@ classRouter.patch(
       const prisma = getPrisma();
       const classId = parsedId.data;
 
-      const existing = await prisma.class.findUnique({
-        where: { id: classId },
-        select: {
-          teacher: { select: { user: { select: { isActive: true } } } },
-        },
-      });
-      if (!existing) throw new HttpError(404, "Class not found");
-      if (!existing.teacher.user.isActive)
-        throw new HttpError(
-          409,
-          "Assign an active teacher before restoring this class",
-        );
+      const restoredClass = await prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.class.findUnique({
+            where: { id: classId },
+            select: {
+              archivedAt: true,
+              teacherId: true,
+              room: true,
+            },
+          });
+          if (!existing) throw new HttpError(404, "Class not found");
+          if (!(await lockActiveTeacher(tx, existing.teacherId))) {
+            throw new HttpError(
+              409,
+              "Assign an active teacher before restoring this class",
+            );
+          }
 
-      // Restore only archived classes.
-      await prisma.class.updateMany({
-        where: {
-          id: classId,
-          archivedAt: {
-            not: null,
-          },
-        },
-        data: {
-          archivedAt: null,
-        },
-      });
+          if (existing.archivedAt !== null) {
+            await ensureClassScheduleIntegrity(tx, {
+              classId,
+              teacherId: existing.teacherId,
+              room: existing.room,
+              restoring: true,
+            });
+            await tx.class.updateMany({
+              where: { id: classId, archivedAt: { not: null } },
+              data: { archivedAt: null },
+            });
+          }
 
-      // Supports repeated restore requests.
-      const restoredClass = await prisma.class.findUnique({
-        where: {
-          id: classId,
+          const result = await tx.class.findUnique({
+            where: { id: classId },
+            select: classSelect,
+          });
+          if (!result) throw new HttpError(404, "Class not found");
+          return result;
         },
-        select: classSelect,
-      });
-
-      if (!restoredClass) {
-        throw new HttpError(404, "Class not found");
-      }
+        { isolationLevel: "Serializable" },
+      );
 
       res.status(200).json({
         success: true,
         data: restoredClass,
       });
     } catch (error) {
-      next(error);
+      next(mapScheduleWriteConflict(error));
     }
   },
 );

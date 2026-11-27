@@ -1,9 +1,12 @@
 import { Router } from "express";
 import { z } from "zod";
-import type { Prisma } from "../../generated/prisma/client.js";
 
 import { getPrisma } from "../lib/prisma.js";
 import { requireAuth, requireRole } from "../middleware/require-auth.js";
+import {
+  ensureNoRecurringScheduleConflict,
+  mapScheduleWriteConflict,
+} from "../services/class-schedule-integrity.js";
 import { HttpError } from "../utils/http-error.js";
 
 export const scheduleRouter = Router();
@@ -52,76 +55,8 @@ function parseId(value: unknown): string {
   return parsed.data;
 }
 
-function normalizeRoom(room: string | null): string {
-  return (room ?? "").trim().toLocaleLowerCase("en-US");
-}
-
-type ConflictInput = {
-  classId: string;
-  teacherId: string;
-  classRoom: string | null;
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-  room: string | null;
-  excludeId?: string;
-};
-
-// Reject overlapping recurring schedules.
-// Times are canonical HH:mm strings and therefore sortable.
-async function ensureNoConflict(
-  tx: Prisma.TransactionClient,
-  input: ConflictInput,
-): Promise<void> {
-  const candidates = await tx.schedule.findMany({
-    where: {
-      isActive: true,
-      dayOfWeek: input.dayOfWeek,
-      startTime: { lt: input.endTime },
-      endTime: { gt: input.startTime },
-      class: { archivedAt: null },
-    },
-    select: {
-      id: true,
-      classId: true,
-      room: true,
-      class: {
-        select: {
-          teacherId: true,
-          room: true,
-        },
-      },
-    },
-  });
-
-  const requestedRoom = normalizeRoom(input.room ?? input.classRoom);
-
-  const conflict = candidates.some((candidate) => {
-    if (candidate.id === input.excludeId) return false;
-
-    const existingRoom = normalizeRoom(candidate.room ?? candidate.class.room);
-
-    return (
-      candidate.classId === input.classId ||
-      candidate.class.teacherId === input.teacherId ||
-      (requestedRoom.length > 0 && requestedRoom === existingRoom)
-    );
-  });
-
-  if (conflict) {
-    throw new HttpError(
-      409,
-      "Recurring schedule overlaps another class, teacher, or room.",
-    );
-  }
-}
-
 function mapDatabaseError(error: unknown): unknown {
   if (error && typeof error === "object" && "code" in error) {
-    if (error.code === "P2034") {
-      return new HttpError(409, "Concurrent schedule change. Please retry.");
-    }
-
     if (error.code === "P2003") {
       return new HttpError(409, "Schedule is referenced by another record.");
     }
@@ -131,7 +66,7 @@ function mapDatabaseError(error: unknown): unknown {
     }
   }
 
-  return error;
+  return mapScheduleWriteConflict(error);
 }
 
 // GET /api/classes/:classId/schedules
@@ -234,7 +169,7 @@ scheduleRouter.post(
             throw new HttpError(404, "Class not found");
           }
 
-          await ensureNoConflict(tx, {
+          await ensureNoRecurringScheduleConflict(tx, {
             classId,
             teacherId: targetClass.teacherId,
             classRoom: targetClass.room,
@@ -328,7 +263,7 @@ scheduleRouter.patch(
           }
 
           if (existing.isActive) {
-            await ensureNoConflict(tx, {
+            await ensureNoRecurringScheduleConflict(tx, {
               classId: existing.classId,
               teacherId: existing.class.teacherId,
               classRoom: existing.class.room,
@@ -450,7 +385,7 @@ scheduleRouter.patch(
 
           // Check conflicts before reactivation.
           if (isActive) {
-            await ensureNoConflict(tx, {
+            await ensureNoRecurringScheduleConflict(tx, {
               classId: existing.classId,
               teacherId: existing.class.teacherId,
               classRoom: existing.class.room,
