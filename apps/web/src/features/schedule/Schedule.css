@@ -729,3 +729,25 @@
 .sc-page .page-heading-actions {
   flex-wrap: wrap;
 }
+.sc-session-status {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.sc-session-scheduled {
+  color: var(--violet);
+}
+
+.sc-session-completed {
+  color: var(--green);
+}
+
+.sc-session-cancelled {
+  color: var(--orange);
+}
+
+.sc-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

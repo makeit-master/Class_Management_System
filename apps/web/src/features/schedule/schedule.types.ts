@@ -10,6 +10,7 @@ export interface SessionRecord {
 }
 
 export interface CalendarSession extends SessionRecord {
+  room: string | null;
   class: {
     id: string;
     name: string;

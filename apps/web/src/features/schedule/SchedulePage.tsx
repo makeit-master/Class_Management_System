@@ -2,9 +2,18 @@ import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import "./Schedule.css";
+import { useAuth } from "../../auth/auth-context";
+
+import { getClasses, type ClassRecord } from "../../classes/class-api";
+
+import { getAllCalendarSessions, createClassSession } from "./schedule.api";
+
+import type { CalendarSession } from "./schedule.types";
+import type { SessionStatus } from "../attendance/attendance.types";
 
 type Lesson = {
   id: string;
+  classId: string;
   date: string;
   start: string;
   end: string;
@@ -12,46 +21,82 @@ type Lesson = {
   group: string;
   room: string;
   tone: number;
+  status: SessionStatus;
 };
+
 type View = "Day" | "Week" | "Month";
-const groups = ["Mathematics 10A", "Physics 11B", "English 10C"];
+
 const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 const shift = (d: Date, n: number) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
 const monday = (d: Date) => shift(d, -((d.getDay() + 6) % 7));
+
 const pretty = (d: Date, options: Intl.DateTimeFormatOptions) =>
   d.toLocaleDateString("en-GB", options);
 
-function seed(today: Date): Lesson[] {
-  const start = monday(today);
-  return Array.from({ length: 18 }, (_, i) => ({
-    id: `mock-${i}`,
-    date: dateKey(shift(start, Math.floor(i / 3) + (i > 14 ? 2 : 0))),
-    start: ["08:00", "10:00", "14:00"][i % 3],
-    end: ["09:30", "11:30", "15:30"][i % 3],
-    title: ["Algebra & equations", "Motion & forces", "Reading workshop"][
-      i % 3
-    ],
-    group: groups[i % 3],
-    room: ["Room A-201", "Science lab B", "Room C-102"][i % 3],
-    tone: i % 3,
-  }));
+function vietnamDateTime(value: string | Date): string {
+  return new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000).toISOString();
+}
+
+function vietnamToday(): Date {
+  const date = vietnamDateTime(new Date()).slice(0, 10);
+  return new Date(`${date}T12:00:00`);
+}
+
+function classTone(id: string): number {
+  return Array.from(id).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3;
+}
+
+function toLesson(session: CalendarSession): Lesson {
+  const start = vietnamDateTime(session.startsAt);
+  const end = vietnamDateTime(session.endsAt);
+
+  return {
+    id: session.id,
+    classId: session.classId,
+    date: start.slice(0, 10),
+    start: start.slice(11, 16),
+    end: end.slice(11, 16),
+    title: session.class.subject || session.class.name,
+    group: session.class.name,
+    room: session.room ?? session.class.room ?? "Unassigned",
+    tone: classTone(session.classId),
+    status: session.status,
+  };
 }
 
 export default function SchedulePage() {
-  const [today] = useState(() => new Date());
-  const [cursor, setCursor] = useState(today);
+  const { token, user, isInitializing } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+  const [cursor, setCursor] = useState(vietnamToday);
+  const today = vietnamToday();
   const [view, setView] = useState<View>("Week");
-  const [lessons, setLessons] = useState(() => seed(today));
-  const [group, setGroup] = useState("All classes");
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [classes, setClasses] = useState<ClassRecord[]>([]);
+  const [classId, setClassId] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Lesson | null>(null);
   const [creating, setCreating] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [classError, setClassError] = useState("");
   const [notice, setNotice] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [classRetry, setClassRetry] = useState(0);
+  const savingRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const modalOpen = creating || selected !== null;
+  function closeModal() {
+    if (savingRef.current) return;
+    setCreating(false);
+    setSelected(null);
+  }
+
   useEffect(() => {
     if (!modalOpen) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -60,17 +105,25 @@ export default function SchedulePage() {
     dialogRef.current?.querySelector<HTMLElement>("button")?.focus();
     function keyboard(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setCreating(false);
-        setSelected(null);
+        event.preventDefault();
+        closeModal();
       }
       if (event.key !== "Tab") return;
       const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
-        "button, input, select",
+        "button:enabled, input:enabled, select:enabled",
       );
-      if (!focusable?.length) return;
+      if (!focusable?.length) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
       const first = focusable[0],
         last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === dialogRef.current)
+      ) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -95,16 +148,97 @@ export default function SchedulePage() {
       shift(start, i),
     );
   }, [cursor, view]);
-  const filtered = lessons.filter(
-    (l) =>
-      (group === "All classes" || l.group === group) &&
-      `${l.title} ${l.group} ${l.room}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
-  const visible = filtered.filter((l) =>
-    days.some((d) => dateKey(d) === l.date),
-  );
+  const from = `${dateKey(days[0])}T00:00:00+07:00`;
+  const to = `${dateKey(shift(days[days.length - 1], 1))}T00:00:00+07:00`;
+
+  useEffect(() => {
+    if (!token) return;
+
+    const accessToken = token;
+    let cancelled = false;
+
+    async function loadClasses() {
+      setClasses([]);
+      setClassError("");
+
+      try {
+        const items: ClassRecord[] = [];
+        let page = 1;
+        while (!cancelled) {
+          const result = await getClasses(accessToken, { page, limit: 100 });
+          items.push(...result.items);
+          if (page >= result.pagination.totalPages) break;
+          page++;
+        }
+
+        if (!cancelled) {
+          setClasses(items);
+          setClassId((current) =>
+            items.some((item) => item.id === current) ? current : "",
+          );
+        }
+      } catch (caught) {
+        if (!cancelled) {
+          setClassError(
+            caught instanceof Error
+              ? caught.message
+              : "Unable to load classes.",
+          );
+        }
+      }
+    }
+
+    void loadClasses();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, classRetry]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError("");
+    setLessons([]);
+
+    void getAllCalendarSessions(
+      token,
+      { from, to, classId: classId || undefined },
+      controller.signal,
+    )
+      .then((sessions) => {
+        if (!controller.signal.aborted) setLessons(sessions.map(toLesson));
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted) {
+          setLoadError(
+            caught instanceof Error
+              ? caught.message
+              : "Unable to load calendar.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [token, from, to, classId, refreshKey]);
+
+  const calendarLoading = isInitializing || (Boolean(token) && loading);
+  const search = query.trim().toLowerCase();
+  const visible =
+    token && !calendarLoading
+      ? lessons.filter(
+          (lesson) =>
+            (!classId || lesson.classId === classId) &&
+            days.some((day) => dateKey(day) === lesson.date) &&
+            `${lesson.title} ${lesson.group} ${lesson.room}`
+              .toLowerCase()
+              .includes(search),
+        )
+      : [];
   const firstHour = Math.min(
     7,
     ...visible.map((lesson) => Number(lesson.start.slice(0, 2))),
@@ -124,43 +258,57 @@ export default function SchedulePage() {
         : shift(d, direction * (view === "Week" ? 7 : 1)),
     );
   }
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!token || !isAdmin || savingRef.current) return;
+
     const data = new FormData(event.currentTarget);
-    const value = (key: string) => String(data.get(key) || "").trim();
-    const item: Lesson = {
-      id: `local-${Date.now()}`,
-      title: value("title"),
-      date: value("date"),
-      start: value("start"),
-      end: value("end"),
-      room: value("room"),
-      group: value("group"),
-      tone: groups.indexOf(value("group")),
-    };
-    if (!item.title || !item.room || !item.date || !item.start || !item.end) {
-      setError("Complete all fields.");
+    const value = (key: string) => String(data.get(key) ?? "").trim();
+    const lessonClassId = value("classId");
+    const date = value("date");
+    const start = value("start");
+    const end = value("end");
+    setError("");
+
+    if (
+      !classes.some((item) => item.id === lessonClassId) ||
+      !date ||
+      !start ||
+      !end
+    ) {
+      setError("Choose a class and complete the date and time fields.");
       return;
     }
-    if (item.end <= item.start) {
+    if (end <= start) {
       setError("End time must be after start time.");
       return;
     }
-    if (
-      lessons.some(
-        (l) => l.date === item.date && l.start < item.end && item.start < l.end,
-      )
-    ) {
-      setError("You already have a lesson at this time. Choose another time.");
-      return;
+
+    savingRef.current = true;
+    setSubmitting(true);
+    dialogRef.current?.focus();
+
+    try {
+      await createClassSession(token, lessonClassId, {
+        startsAt: `${date}T${start}:00+07:00`,
+        endsAt: `${date}T${end}:00+07:00`,
+      });
+      setCursor(new Date(`${date}T12:00:00`));
+      setClassId("");
+      setQuery("");
+      setCreating(false);
+      setNotice("Lesson created successfully.");
+      setRefreshKey((previous) => previous + 1);
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Unable to create lesson.",
+      );
+    } finally {
+      savingRef.current = false;
+      setSubmitting(false);
     }
-    setLessons((prev) => [...prev, item]);
-    setCursor(new Date(`${item.date}T12:00:00`));
-    setGroup("All classes");
-    setQuery("");
-    setCreating(false);
-    setNotice("Lesson added to this demo session.");
   }
+
   function lessonButton(l: Lesson) {
     return (
       <button
@@ -174,6 +322,11 @@ export default function SchedulePage() {
         <strong>{l.title}</strong>
         <span>{l.group}</span>
         <span className="sc-room">↳ {l.room}</span>
+        <span
+          className={`sc-session-status sc-session-${l.status.toLowerCase()}`}
+        >
+          {l.status}
+        </span>
       </button>
     );
   }
@@ -193,15 +346,19 @@ export default function SchedulePage() {
         }
         subtitle="Make room for great things."
       >
-        <button
-          className="sc-primary"
-          onClick={() => {
-            setCreating(true);
-            setError("");
-          }}
-        >
-          ＋ Add lesson
-        </button>
+        {token && isAdmin && (
+          <button
+            className="sc-primary"
+            disabled={classes.length === 0}
+            onClick={() => {
+              setCreating(true);
+              setError("");
+              setNotice("");
+            }}
+          >
+            ＋ Add lesson
+          </button>
+        )}
         <div className="sc-period">
           <button aria-label="Previous period" onClick={() => navigate(-1)}>
             ‹
@@ -209,7 +366,7 @@ export default function SchedulePage() {
           <button aria-label="Next period" onClick={() => navigate(1)}>
             ›
           </button>
-          <button onClick={() => setCursor(new Date())}>Today</button>
+          <button onClick={() => setCursor(vietnamToday())}>Today</button>
         </div>
         <div className="sc-tabs" role="group" aria-label="Calendar view">
           {(["Day", "Week", "Month"] as View[]).map((v) => (
@@ -236,14 +393,54 @@ export default function SchedulePage() {
           </label>
           <label>
             <span className="sc-sr">Filter class</span>
-            <select value={group} onChange={(e) => setGroup(e.target.value)}>
-              {["All classes", ...groups].map((g) => (
-                <option key={g}>{g}</option>
+            <select
+              value={classId}
+              onChange={(event) => setClassId(event.target.value)}
+            >
+              <option value="">All classes</option>
+              {classes.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
               ))}
             </select>
           </label>
-          <span>{visible.length} lessons in view</span>
+          {!calendarLoading && token && !loadError && (
+            <span>{visible.length} lessons in view</span>
+          )}
         </div>
+        {calendarLoading && (
+          <p className="sc-empty" role="status">
+            Loading calendar…
+          </p>
+        )}
+        {!isInitializing && !token && (
+          <p className="sc-empty" role="status">
+            Sign in to view the calendar.
+          </p>
+        )}
+        {token && loadError && (
+          <div className="sc-error" role="alert">
+            <p>{loadError}</p>
+            <button
+              className="sc-primary"
+              onClick={() => setRefreshKey((key) => key + 1)}
+            >
+              Retry calendar
+            </button>
+          </div>
+        )}
+        {token && classError && (
+          <div className="sc-error" role="alert">
+            <p>{classError}</p>
+            <button
+              className="sc-primary"
+              onClick={() => setClassRetry((key) => key + 1)}
+            >
+              Retry classes
+            </button>
+          </div>
+        )}
         <div className="sc-calendar-scroll">
           {view !== "Month" ? (
             <div
@@ -325,42 +522,30 @@ export default function SchedulePage() {
             </div>
           )}
         </div>
-        {visible.length === 0 && (
+        {token && !calendarLoading && !loadError && visible.length === 0 && (
           <p className="sc-empty" role="status">
             No lessons match this period or your filters.
           </p>
         )}
         <footer className="sc-legend">
-          {groups.map((g, i) => (
-            <span key={g}>
-              <i className={`sc-dot sc-dot-${i}`} />
-              {g}
+          {classes.map((item) => (
+            <span key={item.id}>
+              <i className={`sc-dot sc-dot-${classTone(item.id)}`} />
+              {item.name}
             </span>
           ))}
         </footer>
       </div>
-      <p className="sc-demo">Mock data · Changes last for this session only.</p>
       <p className="sc-status" role="status">
         {notice}
       </p>
       {(creating || selected) && (
-        <div
-          className="sc-overlay"
-          onClick={() => {
-            setCreating(false);
-            setSelected(null);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setCreating(false);
-              setSelected(null);
-            }
-          }}
-        >
+        <div className="sc-overlay" onClick={closeModal}>
           <div
             ref={dialogRef}
             className="sc-modal"
             role="dialog"
+            tabIndex={-1}
             aria-modal="true"
             aria-labelledby="sc-modal-title"
             onClick={(e) => e.stopPropagation()}
@@ -368,10 +553,8 @@ export default function SchedulePage() {
             <button
               className="sc-close"
               aria-label="Close dialog"
-              onClick={() => {
-                setCreating(false);
-                setSelected(null);
-              }}
+              disabled={submitting}
+              onClick={closeModal}
             >
               ×
             </button>
@@ -381,14 +564,20 @@ export default function SchedulePage() {
             {creating ? (
               <form onSubmit={save}>
                 <label>
-                  Lesson title
-                  <input name="title" required maxLength={100} />
-                </label>
-                <label>
                   Class
-                  <select name="group">
-                    {groups.map((g) => (
-                      <option key={g}>{g}</option>
+                  <select
+                    name="classId"
+                    required
+                    defaultValue={classId}
+                    disabled={submitting}
+                  >
+                    <option value="" disabled>
+                      Choose a class
+                    </option>
+                    {classes.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -396,6 +585,7 @@ export default function SchedulePage() {
                   Date
                   <input
                     name="date"
+                    disabled={submitting}
                     type="date"
                     required
                     defaultValue={dateKey(cursor)}
@@ -406,6 +596,7 @@ export default function SchedulePage() {
                     Start
                     <input
                       name="start"
+                      disabled={submitting}
                       type="time"
                       required
                       defaultValue="08:00"
@@ -415,23 +606,24 @@ export default function SchedulePage() {
                     End
                     <input
                       name="end"
+                      disabled={submitting}
                       type="time"
                       required
                       defaultValue="09:30"
                     />
                   </label>
                 </div>
-                <label>
-                  Room
-                  <input name="room" required maxLength={80} />
-                </label>
                 {error && (
                   <p role="alert" className="sc-error">
                     {error}
                   </p>
                 )}
-                <button className="sc-primary" type="submit">
-                  Add lesson
+                <button
+                  className="sc-primary"
+                  type="submit"
+                  disabled={submitting || !token || !isAdmin}
+                >
+                  {submitting ? "Creating…" : "Add lesson"}
                 </button>
               </form>
             ) : (
@@ -451,6 +643,8 @@ export default function SchedulePage() {
                     </dd>
                     <dt>Location</dt>
                     <dd>{selected.room}</dd>
+                    <dt>Status</dt>
+                    <dd>{selected.status}</dd>
                   </dl>
                   <button
                     className="sc-primary"

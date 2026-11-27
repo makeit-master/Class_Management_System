@@ -9,7 +9,10 @@ export const calendarRouter = Router();
 
 // Prisma pagination uses signed 32-bit offsets. Reject repeated query values too.
 const positiveInteger = (maximum: number, fallback: number) =>
-  z.string().regex(/^[1-9]\d*$/).pipe(z.coerce.number<string>().int().max(maximum))
+  z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .pipe(z.coerce.number<string>().int().max(maximum))
     .default(fallback);
 
 const calendarQuerySchema = z
@@ -21,8 +24,10 @@ const calendarQuerySchema = z
     limit: positiveInteger(200, 100),
   })
   .strict()
-  .refine(({ page, limit }) => (page - 1) * limit <= 2_147_483_647,
-    "Pagination offset is too large.");
+  .refine(
+    ({ page, limit }) => (page - 1) * limit <= 2_147_483_647,
+    "Pagination offset is too large.",
+  );
 
 calendarRouter.get(
   "/calendar/sessions",
@@ -90,6 +95,11 @@ calendarRouter.get(
                 room: true,
               },
             },
+            schedule: {
+              select: {
+                room: true,
+              },
+            },
           },
         }),
         prisma.classSession.count({ where }),
@@ -98,7 +108,10 @@ calendarRouter.get(
       res.json({
         success: true,
         data: {
-          items,
+          items: items.map(({ schedule, ...session }) => ({
+            ...session,
+            room: schedule?.room ?? session.class.room,
+          })),
           pagination: {
             page,
             limit,
