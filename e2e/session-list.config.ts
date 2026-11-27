@@ -8,6 +8,7 @@ export default defineConfig({
     "session-list.spec.ts",
     "attendance-workflow.spec.ts",
     "monthly-reports.spec.ts",
+    "schedule-workflow.spec.ts",
   ],
   use: { baseURL: "http://127.0.0.1:5184", ...devices["Desktop Chrome"] },
   webServer: {

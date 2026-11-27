@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getPrisma } from "../lib/prisma.js";
 import { requireAuth, requireRole } from "../middleware/require-auth.js";
+import { findSessionConflict } from "../services/session-conflict.js";
 
 export const sessionRouter = Router();
 
@@ -27,6 +28,53 @@ function sendError(
       ...(details !== undefined ? { details } : {}),
     },
   });
+}
+
+class SessionMutationError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const sessionSelect = {
+  id: true,
+  classId: true,
+  scheduleId: true,
+  startsAt: true,
+  endsAt: true,
+  status: true,
+} as const;
+
+function handleSessionMutationError(
+  error: unknown,
+  res: Response,
+  next: (error: unknown) => void,
+) {
+  if (error instanceof SessionMutationError) {
+    sendError(res, error.status, error.code, error.message);
+    return;
+  }
+
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    (error.code === "P2002" || error.code === "P2034")
+  ) {
+    sendError(
+      res,
+      409,
+      "SESSION_CONFLICT",
+      "Session conflict or concurrent update. Please retry.",
+    );
+    return;
+  }
+
+  next(error);
 }
 
 // ============================================================
@@ -329,6 +377,7 @@ sessionRouter.get("/sessions/:id", requireAuth, async (req, res, next) => {
 // POST /api/classes/:classId/sessions
 // Create a scheduled session.
 // ADMIN only.
+// Prevent class, teacher, and room conflicts.
 // ============================================================
 
 sessionRouter.post(
@@ -357,134 +406,115 @@ sessionRouter.post(
         return;
       }
 
-      const prisma = getPrisma();
       const classId = idResult.data;
-
       const { startsAt, endsAt, scheduleId } = bodyResult.data;
 
       const startDate = new Date(startsAt);
       const endDate = new Date(endsAt);
 
-      // 1. Validate target class.
+      const createdSession = await getPrisma().$transaction(
+        async (tx) => {
+          // 1. Validate target class.
 
-      const targetClass = await prisma.class.findUnique({
-        where: {
-          id: classId,
+          const targetClass = await tx.class.findUnique({
+            where: {
+              id: classId,
+            },
+            select: {
+              id: true,
+              archivedAt: true,
+              teacherId: true,
+              room: true,
+            },
+          });
+
+          if (!targetClass || targetClass.archivedAt !== null) {
+            throw new SessionMutationError(
+              404,
+              "CLASS_NOT_FOUND",
+              "Class not found.",
+            );
+          }
+
+          // 2. Resolve effective room and validate schedule.
+
+          let room = targetClass.room;
+
+          if (scheduleId) {
+            const schedule = await tx.schedule.findUnique({
+              where: {
+                id: scheduleId,
+              },
+              select: {
+                classId: true,
+                room: true,
+                isActive: true,
+              },
+            });
+
+            if (!schedule || schedule.classId !== classId) {
+              throw new SessionMutationError(
+                400,
+                "INVALID_SCHEDULE",
+                "Schedule does not belong to this class.",
+              );
+            }
+
+            if (!schedule.isActive) {
+              throw new SessionMutationError(
+                409,
+                "INACTIVE_SCHEDULE",
+                "Cannot create sessions from an inactive schedule.",
+              );
+            }
+
+            room = schedule.room ?? room;
+          }
+
+          // 3. Check class, teacher, and room conflicts.
+
+          const conflict = await findSessionConflict(tx, {
+            classId,
+            teacherId: targetClass.teacherId,
+            room,
+            startsAt: startDate,
+            endsAt: endDate,
+          });
+
+          if (conflict) {
+            throw new SessionMutationError(
+              409,
+              "SESSION_CONFLICT",
+              "Session overlaps another class, teacher, or room.",
+            );
+          }
+
+          // 4. Create session atomically.
+
+          return tx.classSession.create({
+            data: {
+              classId,
+              scheduleId: scheduleId ?? null,
+              startsAt: startDate,
+              endsAt: endDate,
+              status: "SCHEDULED",
+            },
+            select: sessionSelect,
+          });
         },
-
-        select: {
-          id: true,
-          archivedAt: true,
+        {
+          isolationLevel: "Serializable",
         },
-      });
+      );
 
-      if (!targetClass || targetClass.archivedAt !== null) {
-        sendError(res, 404, "CLASS_NOT_FOUND", "Class not found.");
-        return;
-      }
-
-      // 2. Validate optional schedule ownership.
-
-      if (scheduleId) {
-        const schedule = await prisma.schedule.findUnique({
-          where: {
-            id: scheduleId,
-          },
-
-          select: {
-            classId: true,
-          },
-        });
-
-        if (!schedule || schedule.classId !== classId) {
-          sendError(
-            res,
-            400,
-            "INVALID_SCHEDULE",
-            "Schedule does not belong to this class.",
-          );
-          return;
-        }
-      }
-
-      // 3. Check overlapping non-cancelled sessions.
-
-      const overlappingSession = await prisma.classSession.findFirst({
-        where: {
-          classId,
-
-          status: {
-            not: "CANCELLED",
-          },
-
-          startsAt: {
-            lt: endDate,
-          },
-
-          endsAt: {
-            gt: startDate,
-          },
-        },
-
-        select: {
-          id: true,
-        },
-      });
-
-      if (overlappingSession) {
-        sendError(
-          res,
-          409,
-          "SESSION_CONFLICT",
-          "Session time overlaps an existing session.",
-        );
-        return;
-      }
-
-      // 4. Create session.
-
-      const createdSession = await prisma.classSession.create({
-        data: {
-          classId,
-          scheduleId: scheduleId ?? null,
-          startsAt: startDate,
-          endsAt: endDate,
-          status: "SCHEDULED",
-        },
-
-        select: {
-          id: true,
-          classId: true,
-          scheduleId: true,
-          startsAt: true,
-          endsAt: true,
-          status: true,
-        },
-      });
+      // 5. Return success response.
 
       res.status(201).json({
         success: true,
         data: createdSession,
       });
     } catch (error) {
-      // Handle unique constraint violations.
-
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        error.code === "P2002"
-      ) {
-        sendError(
-          res,
-          409,
-          "SESSION_CONFLICT",
-          "A session already exists at this start time.",
-        );
-        return;
-      }
-
-      next(error);
+      handleSessionMutationError(error, res, next);
     }
   },
 );
@@ -503,7 +533,6 @@ sessionRouter.patch(
   async (req, res, next) => {
     try {
       const idResult = uuidSchema.safeParse(req.params.id);
-
       const bodyResult = updateSessionSchema.safeParse(req.body);
 
       if (!idResult.success) {
@@ -522,224 +551,162 @@ sessionRouter.patch(
         return;
       }
 
-      const prisma = getPrisma();
       const sessionId = idResult.data;
       const changes = bodyResult.data;
 
-      // 1. Find existing session.
+      const updated = await getPrisma().$transaction(
+        async (tx) => {
+          const existing = await tx.classSession.findUnique({
+            where: { id: sessionId },
 
-      const existing = await prisma.classSession.findUnique({
-        where: {
-          id: sessionId,
-        },
-
-        select: {
-          id: true,
-          classId: true,
-          startsAt: true,
-          endsAt: true,
-          status: true,
-
-          class: {
             select: {
-              archivedAt: true,
+              ...sessionSelect,
+
+              class: {
+                select: {
+                  archivedAt: true,
+                  teacherId: true,
+                  room: true,
+                },
+              },
+
+              _count: {
+                select: { attendance: true },
+              },
             },
-          },
+          });
 
-          _count: {
-            select: {
-              attendance: true,
+          if (!existing || existing.class.archivedAt !== null) {
+            throw new SessionMutationError(
+              404,
+              "SESSION_NOT_FOUND",
+              "Session not found.",
+            );
+          }
+
+          if (existing.status !== "SCHEDULED") {
+            throw new SessionMutationError(
+              409,
+              "INVALID_SESSION_STATUS",
+              "Only scheduled sessions can be updated.",
+            );
+          }
+
+          if (existing._count.attendance > 0) {
+            throw new SessionMutationError(
+              409,
+              "SESSION_HAS_ATTENDANCE",
+              "Cannot update a session with attendance.",
+            );
+          }
+
+          const startsAt =
+            changes.startsAt !== undefined
+              ? new Date(changes.startsAt)
+              : existing.startsAt;
+
+          const endsAt =
+            changes.endsAt !== undefined
+              ? new Date(changes.endsAt)
+              : existing.endsAt;
+
+          if (startsAt >= endsAt) {
+            throw new SessionMutationError(
+              400,
+              "INVALID_TIME_RANGE",
+              "Start time must be earlier than end time.",
+            );
+          }
+
+          const scheduleId =
+            changes.scheduleId === undefined
+              ? existing.scheduleId
+              : changes.scheduleId;
+
+          let room = existing.class.room;
+
+          if (scheduleId) {
+            const schedule = await tx.schedule.findUnique({
+              where: { id: scheduleId },
+              select: {
+                classId: true,
+                room: true,
+                isActive: true,
+              },
+            });
+
+            if (!schedule || schedule.classId !== existing.classId) {
+              throw new SessionMutationError(
+                400,
+                "INVALID_SCHEDULE",
+                "Schedule does not belong to this class.",
+              );
+            }
+
+            if (scheduleId !== existing.scheduleId && !schedule.isActive) {
+              throw new SessionMutationError(
+                409,
+                "INACTIVE_SCHEDULE",
+                "Cannot assign an inactive schedule.",
+              );
+            }
+
+            room = schedule.room ?? room;
+          }
+
+          const conflict = await findSessionConflict(tx, {
+            classId: existing.classId,
+            teacherId: existing.class.teacherId,
+            room,
+            startsAt,
+            endsAt,
+            excludeId: sessionId,
+          });
+
+          if (conflict) {
+            throw new SessionMutationError(
+              409,
+              "SESSION_CONFLICT",
+              "Session overlaps another class, teacher, or room.",
+            );
+          }
+
+          const result = await tx.classSession.updateMany({
+            where: {
+              id: sessionId,
+              status: "SCHEDULED",
+              class: { archivedAt: null },
+              attendance: { none: {} },
             },
-          },
+            data: {
+              startsAt,
+              endsAt,
+              scheduleId,
+            },
+          });
+
+          if (result.count !== 1) {
+            throw new SessionMutationError(
+              409,
+              "SESSION_STATE_CONFLICT",
+              "Session status or attendance has changed.",
+            );
+          }
+
+          return tx.classSession.findUniqueOrThrow({
+            where: { id: sessionId },
+            select: sessionSelect,
+          });
         },
-      });
-
-      if (!existing || existing.class.archivedAt !== null) {
-        sendError(res, 404, "SESSION_NOT_FOUND", "Session not found.");
-        return;
-      }
-
-      // 2. Validate session status.
-
-      if (existing.status !== "SCHEDULED") {
-        sendError(
-          res,
-          409,
-          "INVALID_SESSION_STATUS",
-          "Only scheduled sessions can be updated.",
-        );
-        return;
-      }
-
-      // 3. Protect attendance records.
-
-      if (existing._count.attendance > 0) {
-        sendError(
-          res,
-          409,
-          "SESSION_HAS_ATTENDANCE",
-          "Cannot update a session with attendance.",
-        );
-        return;
-      }
-
-      // 4. Resolve final start/end time.
-
-      const startsAt =
-        changes.startsAt !== undefined
-          ? new Date(changes.startsAt)
-          : existing.startsAt;
-
-      const endsAt =
-        changes.endsAt !== undefined
-          ? new Date(changes.endsAt)
-          : existing.endsAt;
-
-      if (startsAt.getTime() >= endsAt.getTime()) {
-        sendError(
-          res,
-          400,
-          "INVALID_TIME_RANGE",
-          "startsAt must be earlier than endsAt.",
-        );
-        return;
-      }
-
-      // 5. Validate schedule ownership.
-
-      if (changes.scheduleId) {
-        const schedule = await prisma.schedule.findUnique({
-          where: {
-            id: changes.scheduleId,
-          },
-
-          select: {
-            classId: true,
-          },
-        });
-
-        if (!schedule || schedule.classId !== existing.classId) {
-          sendError(
-            res,
-            400,
-            "INVALID_SCHEDULE",
-            "Schedule does not belong to this class.",
-          );
-          return;
-        }
-      }
-
-      // 6. Check overlap, excluding current session.
-
-      const overlappingSession = await prisma.classSession.findFirst({
-        where: {
-          classId: existing.classId,
-
-          id: {
-            not: sessionId,
-          },
-
-          status: {
-            not: "CANCELLED",
-          },
-
-          startsAt: {
-            lt: endsAt,
-          },
-
-          endsAt: {
-            gt: startsAt,
-          },
-        },
-
-        select: {
-          id: true,
-        },
-      });
-
-      if (overlappingSession) {
-        sendError(
-          res,
-          409,
-          "SESSION_CONFLICT",
-          "Session time overlaps another session.",
-        );
-        return;
-      }
-
-      // 7. Conditional update.
-      // Recheck status and attendance at write time.
-
-      const result = await prisma.classSession.updateMany({
-        where: {
-          id: sessionId,
-          status: "SCHEDULED",
-
-          attendance: {
-            none: {},
-          },
-        },
-
-        data: {
-          startsAt,
-          endsAt,
-
-          ...(changes.scheduleId !== undefined
-            ? {
-                scheduleId: changes.scheduleId,
-              }
-            : {}),
-        },
-      });
-
-      if (result.count !== 1) {
-        sendError(
-          res,
-          409,
-          "SESSION_STATE_CONFLICT",
-          "Session status or attendance has changed.",
-        );
-        return;
-      }
-
-      // 8. Return updated session.
-
-      const updated = await prisma.classSession.findUniqueOrThrow({
-        where: {
-          id: sessionId,
-        },
-
-        select: {
-          id: true,
-          classId: true,
-          scheduleId: true,
-          startsAt: true,
-          endsAt: true,
-          status: true,
-        },
-      });
+        { isolationLevel: "Serializable" },
+      );
 
       res.status(200).json({
         success: true,
         data: updated,
       });
     } catch (error) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        error.code === "P2002"
-      ) {
-        sendError(
-          res,
-          409,
-          "SESSION_CONFLICT",
-          "A session already uses this start time.",
-        );
-        return;
-      }
-
-      next(error);
+      handleSessionMutationError(error, res, next);
     }
   },
 );

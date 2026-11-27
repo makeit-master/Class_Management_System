@@ -33,7 +33,6 @@ app.use("/api", tuitionRouter);
 app.use("/api", calendarRouter);
 app.use("/api", sessionGenerationRouter);
 app.use("/api", scheduleRouter);
-app.use("/api", scheduleRouter);
 
 app.use(notFound);
 app.use(errorHandler);
