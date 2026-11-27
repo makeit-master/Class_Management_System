@@ -63,6 +63,10 @@ export async function apiClient<T>(
     throw new ApiError(0, "NETWORK_ERROR", "Cannot connect to the server.");
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   let result: ApiEnvelope<T>;
 
   try {
