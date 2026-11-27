@@ -162,3 +162,31 @@ export function generateSessions(
     },
   );
 }
+
+export function updateClassSession(
+  token: string,
+  sessionId: string,
+  payload: Partial<CreateSessionPayload>,
+): Promise<SessionRecord> {
+  return apiClient<SessionRecord>(
+    `/sessions/${encodeURIComponent(sessionId)}`,
+    {
+      token,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function cancelClassSession(
+  token: string,
+  sessionId: string,
+): Promise<SessionRecord> {
+  return apiClient<SessionRecord>(
+    `/sessions/${encodeURIComponent(sessionId)}/cancel`,
+    {
+      token,
+      method: "PATCH",
+    },
+  );
+}

@@ -6,10 +6,16 @@ import { useAuth } from "../../auth/auth-context";
 
 import { getClasses, type ClassRecord } from "../../classes/class-api";
 
-import { getAllCalendarSessions, createClassSession } from "./schedule.api";
+import {
+  getAllCalendarSessions,
+  createClassSession,
+  updateClassSession,
+  cancelClassSession,
+} from "./schedule.api";
 
 import type { CalendarSession } from "./schedule.types";
 import type { SessionStatus } from "../attendance/attendance.types";
+import RecurringScheduleManager from "./RecurringScheduleManager";
 
 type Lesson = {
   id: string;
@@ -22,6 +28,7 @@ type Lesson = {
   room: string;
   tone: number;
   status: SessionStatus;
+  endDate: string;
 };
 
 type View = "Day" | "Week" | "Month";
@@ -65,6 +72,7 @@ function toLesson(session: CalendarSession): Lesson {
     room: session.room ?? session.class.room ?? "Unassigned",
     tone: classTone(session.classId),
     status: session.status,
+    endDate: end.slice(0, 10),
   };
 }
 
@@ -88,6 +96,9 @@ export default function SchedulePage() {
   const [notice, setNotice] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
   const [classRetry, setClassRetry] = useState(0);
+  const [managing, setManaging] = useState(false);
+  const [editingLesson, setEditingLesson] = useState(false);
+  const [sessionError, setSessionError] = useState("");
   const savingRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const modalOpen = creating || selected !== null;
@@ -95,6 +106,8 @@ export default function SchedulePage() {
     if (savingRef.current) return;
     setCreating(false);
     setSelected(null);
+    setEditingLesson(false);
+    setSessionError("");
   }
 
   useEffect(() => {
@@ -309,12 +322,101 @@ export default function SchedulePage() {
     }
   }
 
+  async function modifySelected(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (
+      !token ||
+      !isAdmin ||
+      !selected ||
+      selected.status !== "SCHEDULED" ||
+      savingRef.current
+    )
+      return;
+
+    const data = new FormData(event.currentTarget);
+
+    const date = String(data.get("date"));
+    const endDate = String(data.get("endDate"));
+    const start = String(data.get("start"));
+    const end = String(data.get("end"));
+
+    const startsAt = `${date}T${start}:00+07:00`;
+    const endsAt = `${endDate}T${end}:00+07:00`;
+
+    if (Date.parse(startsAt) >= Date.parse(endsAt)) {
+      setSessionError("End time must be after start time.");
+      return;
+    }
+
+    savingRef.current = true;
+    setSubmitting(true);
+    setSessionError("");
+
+    try {
+      await updateClassSession(token, selected.id, {
+        startsAt,
+        endsAt,
+      });
+
+      setCursor(new Date(`${date}T12:00:00`));
+      setSelected(null);
+      setEditingLesson(false);
+      setNotice("Lesson updated successfully.");
+      setRefreshKey((n) => n + 1);
+    } catch (caught) {
+      setSessionError(
+        caught instanceof Error ? caught.message : "Unable to update lesson.",
+      );
+    } finally {
+      savingRef.current = false;
+      setSubmitting(false);
+    }
+  }
+
+  async function cancelSelected() {
+    if (
+      !token ||
+      !isAdmin ||
+      !selected ||
+      selected.status !== "SCHEDULED" ||
+      savingRef.current
+    )
+      return;
+
+    if (!window.confirm("Cancel this lesson?")) return;
+
+    savingRef.current = true;
+    setSubmitting(true);
+    setSessionError("");
+
+    try {
+      await cancelClassSession(token, selected.id);
+
+      setSelected(null);
+      setEditingLesson(false);
+      setNotice("Lesson cancelled successfully.");
+      setRefreshKey((n) => n + 1);
+    } catch (caught) {
+      setSessionError(
+        caught instanceof Error ? caught.message : "Unable to cancel lesson.",
+      );
+    } finally {
+      savingRef.current = false;
+      setSubmitting(false);
+    }
+  }
+
   function lessonButton(l: Lesson) {
     return (
       <button
         key={l.id}
         className={`sc-lesson sc-tone-${l.tone}`}
-        onClick={() => setSelected(l)}
+        onClick={() => {
+          setEditingLesson(false);
+          setSessionError("");
+          setSelected(l);
+        }}
       >
         <span className="sc-time">
           {l.start} – {l.end}
@@ -357,6 +459,15 @@ export default function SchedulePage() {
             }}
           >
             ＋ Add lesson
+          </button>
+        )}
+        {token && isAdmin && (
+          <button
+            className="sc-secondary"
+            disabled={classes.length === 0}
+            onClick={() => setManaging(true)}
+          >
+            Manage schedules
           </button>
         )}
         <div className="sc-period">
@@ -646,6 +757,106 @@ export default function SchedulePage() {
                     <dt>Status</dt>
                     <dd>{selected.status}</dd>
                   </dl>
+
+                  {isAdmin && selected.status === "SCHEDULED" && (
+                    <section className="sc-manager-section">
+                      {editingLesson ? (
+                        <form onSubmit={modifySelected}>
+                          <div className="sc-form-row">
+                            <label>
+                              Start date
+                              <input
+                                type="date"
+                                name="date"
+                                required
+                                defaultValue={selected.date}
+                                disabled={submitting}
+                              />
+                            </label>
+
+                            <label>
+                              End date
+                              <input
+                                type="date"
+                                name="endDate"
+                                required
+                                defaultValue={selected.endDate}
+                                disabled={submitting}
+                              />
+                            </label>
+                          </div>
+
+                          <div className="sc-form-row">
+                            <label>
+                              Start time
+                              <input
+                                name="start"
+                                type="time"
+                                required
+                                defaultValue={selected.start}
+                                disabled={submitting}
+                              />
+                            </label>
+
+                            <label>
+                              End time
+                              <input
+                                name="end"
+                                type="time"
+                                required
+                                defaultValue={selected.end}
+                                disabled={submitting}
+                              />
+                            </label>
+                          </div>
+
+                          <div className="sc-manager-actions">
+                            <button
+                              className="sc-primary"
+                              type="submit"
+                              disabled={submitting}
+                            >
+                              Save changes
+                            </button>
+
+                            <button
+                              type="button"
+                              className="sc-secondary"
+                              disabled={submitting}
+                              onClick={() => setEditingLesson(false)}
+                            >
+                              Back
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <div className="sc-manager-actions">
+                          <button
+                            className="sc-secondary"
+                            disabled={submitting}
+                            onClick={() => setEditingLesson(true)}
+                          >
+                            Edit lesson
+                          </button>
+
+                          <button
+                            className="sc-danger"
+                            disabled={submitting}
+                            onClick={() => void cancelSelected()}
+                          >
+                            Cancel lesson
+                          </button>
+                        </div>
+                      )}
+
+                      {sessionError && (
+                        <p role="alert" className="sc-error">
+                          {sessionError}
+                        </p>
+                      )}
+                    </section>
+                  )}
+
                   <button
                     className="sc-primary"
                     onClick={() => {
@@ -653,6 +864,7 @@ export default function SchedulePage() {
                       setView("Day");
                       setSelected(null);
                     }}
+                    disabled={submitting}
                   >
                     View day
                   </button>
@@ -661,6 +873,17 @@ export default function SchedulePage() {
             )}
           </div>
         </div>
+      )}
+      {managing && token && isAdmin && (
+        <RecurringScheduleManager
+          token={token}
+          classes={classes}
+          initialClassId={classId}
+          onClose={() => setManaging(false)}
+          onGenerated={() => {
+            setRefreshKey((previous) => previous + 1);
+          }}
+        />
       )}
     </section>
   );
