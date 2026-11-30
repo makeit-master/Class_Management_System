@@ -64,7 +64,13 @@ export const ModelName = {
   Grade: 'Grade',
   ClassTuitionRate: 'ClassTuitionRate',
   RegistrationReview: 'RegistrationReview',
-  EvaluationEntry: 'EvaluationEntry'
+  EvaluationEntry: 'EvaluationEntry',
+  TuitionInvoice: 'TuitionInvoice',
+  InvoiceItem: 'InvoiceItem',
+  InvoiceSessionSnapshot: 'InvoiceSessionSnapshot',
+  FreeTrial: 'FreeTrial',
+  DiscountCode: 'DiscountCode',
+  DiscountRedemption: 'DiscountRedemption'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -280,6 +286,123 @@ export const EvaluationEntryScalarFieldEnum = {
 } as const
 
 export type EvaluationEntryScalarFieldEnum = (typeof EvaluationEntryScalarFieldEnum)[keyof typeof EvaluationEntryScalarFieldEnum]
+
+
+export const TuitionInvoiceScalarFieldEnum = {
+  id: 'id',
+  invoiceNumber: 'invoiceNumber',
+  studentId: 'studentId',
+  billingMonth: 'billingMonth',
+  studentNameSnapshot: 'studentNameSnapshot',
+  studentCodeSnapshot: 'studentCodeSnapshot',
+  status: 'status',
+  subtotalVnd: 'subtotalVnd',
+  discountAmountVnd: 'discountAmountVnd',
+  totalVnd: 'totalVnd',
+  selectedDiscountId: 'selectedDiscountId',
+  draftRevision: 'draftRevision',
+  draftSourceHash: 'draftSourceHash',
+  draftCalculatedAt: 'draftCalculatedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  finalizedById: 'finalizedById',
+  finalizedAt: 'finalizedAt',
+  voidedById: 'voidedById',
+  voidedAt: 'voidedAt',
+  voidReason: 'voidReason',
+  replacesInvoiceId: 'replacesInvoiceId'
+} as const
+
+export type TuitionInvoiceScalarFieldEnum = (typeof TuitionInvoiceScalarFieldEnum)[keyof typeof TuitionInvoiceScalarFieldEnum]
+
+
+export const InvoiceItemScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  enrollmentId: 'enrollmentId',
+  studentId: 'studentId',
+  classId: 'classId',
+  classNameSnapshot: 'classNameSnapshot',
+  effectiveRateMonth: 'effectiveRateMonth',
+  ratePerSessionVnd: 'ratePerSessionVnd',
+  attendedSessions: 'attendedSessions',
+  freeTrialSessions: 'freeTrialSessions',
+  billableSessions: 'billableSessions',
+  amountVnd: 'amountVnd'
+} as const
+
+export type InvoiceItemScalarFieldEnum = (typeof InvoiceItemScalarFieldEnum)[keyof typeof InvoiceItemScalarFieldEnum]
+
+
+export const InvoiceSessionSnapshotScalarFieldEnum = {
+  id: 'id',
+  invoiceItemId: 'invoiceItemId',
+  enrollmentId: 'enrollmentId',
+  classId: 'classId',
+  sessionId: 'sessionId',
+  sessionStartsAtSnapshot: 'sessionStartsAtSnapshot',
+  billingType: 'billingType',
+  freeTrialId: 'freeTrialId',
+  amountVnd: 'amountVnd'
+} as const
+
+export type InvoiceSessionSnapshotScalarFieldEnum = (typeof InvoiceSessionSnapshotScalarFieldEnum)[keyof typeof InvoiceSessionSnapshotScalarFieldEnum]
+
+
+export const FreeTrialScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  classId: 'classId',
+  sessionId: 'sessionId',
+  reason: 'reason',
+  isOverride: 'isOverride',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  revokedById: 'revokedById',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason'
+} as const
+
+export type FreeTrialScalarFieldEnum = (typeof FreeTrialScalarFieldEnum)[keyof typeof FreeTrialScalarFieldEnum]
+
+
+export const DiscountCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  type: 'type',
+  value: 'value',
+  validFrom: 'validFrom',
+  validUntil: 'validUntil',
+  globalUsageLimit: 'globalUsageLimit',
+  perStudentUsageLimit: 'perStudentUsageLimit',
+  isActive: 'isActive',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DiscountCodeScalarFieldEnum = (typeof DiscountCodeScalarFieldEnum)[keyof typeof DiscountCodeScalarFieldEnum]
+
+
+export const DiscountRedemptionScalarFieldEnum = {
+  id: 'id',
+  discountCodeId: 'discountCodeId',
+  invoiceId: 'invoiceId',
+  studentId: 'studentId',
+  codeSnapshot: 'codeSnapshot',
+  typeSnapshot: 'typeSnapshot',
+  valueSnapshot: 'valueSnapshot',
+  discountAmountVnd: 'discountAmountVnd',
+  status: 'status',
+  appliedAt: 'appliedAt',
+  reversedAt: 'reversedAt'
+} as const
+
+export type DiscountRedemptionScalarFieldEnum = (typeof DiscountRedemptionScalarFieldEnum)[keyof typeof DiscountRedemptionScalarFieldEnum]
 
 
 export const SortOrder = {

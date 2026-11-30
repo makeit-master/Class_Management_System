@@ -188,6 +188,8 @@ export type EnrollmentWhereInput = {
   grades?: Prisma.GradeListRelationFilter
   periods?: Prisma.EnrollmentPeriodListRelationFilter
   evaluationEntries?: Prisma.EvaluationEntryListRelationFilter
+  invoiceItems?: Prisma.InvoiceItemListRelationFilter
+  freeTrials?: Prisma.FreeTrialListRelationFilter
 }
 
 export type EnrollmentOrderByWithRelationInput = {
@@ -202,10 +204,14 @@ export type EnrollmentOrderByWithRelationInput = {
   grades?: Prisma.GradeOrderByRelationAggregateInput
   periods?: Prisma.EnrollmentPeriodOrderByRelationAggregateInput
   evaluationEntries?: Prisma.EvaluationEntryOrderByRelationAggregateInput
+  invoiceItems?: Prisma.InvoiceItemOrderByRelationAggregateInput
+  freeTrials?: Prisma.FreeTrialOrderByRelationAggregateInput
 }
 
 export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  id_studentId_classId?: Prisma.EnrollmentIdStudentIdClassIdCompoundUniqueInput
+  id_classId?: Prisma.EnrollmentIdClassIdCompoundUniqueInput
   studentId_classId?: Prisma.EnrollmentStudentIdClassIdCompoundUniqueInput
   AND?: Prisma.EnrollmentWhereInput | Prisma.EnrollmentWhereInput[]
   OR?: Prisma.EnrollmentWhereInput[]
@@ -220,7 +226,9 @@ export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   grades?: Prisma.GradeListRelationFilter
   periods?: Prisma.EnrollmentPeriodListRelationFilter
   evaluationEntries?: Prisma.EvaluationEntryListRelationFilter
-}, "id" | "studentId_classId">
+  invoiceItems?: Prisma.InvoiceItemListRelationFilter
+  freeTrials?: Prisma.FreeTrialListRelationFilter
+}, "id" | "id_studentId_classId" | "id_classId" | "studentId_classId">
 
 export type EnrollmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -254,6 +262,8 @@ export type EnrollmentCreateInput = {
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateInput = {
@@ -266,6 +276,8 @@ export type EnrollmentUncheckedCreateInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUpdateInput = {
@@ -278,6 +290,8 @@ export type EnrollmentUpdateInput = {
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateInput = {
@@ -290,6 +304,8 @@ export type EnrollmentUncheckedUpdateInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyInput = {
@@ -322,6 +338,17 @@ export type EnrollmentListRelationFilter = {
 
 export type EnrollmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type EnrollmentIdStudentIdClassIdCompoundUniqueInput = {
+  id: string
+  studentId: string
+  classId: string
+}
+
+export type EnrollmentIdClassIdCompoundUniqueInput = {
+  id: string
+  classId: string
 }
 
 export type EnrollmentStudentIdClassIdCompoundUniqueInput = {
@@ -502,6 +529,34 @@ export type EnrollmentUpdateOneRequiredWithoutEvaluationEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutEvaluationEntriesInput, Prisma.EnrollmentUpdateWithoutEvaluationEntriesInput>, Prisma.EnrollmentUncheckedUpdateWithoutEvaluationEntriesInput>
 }
 
+export type EnrollmentCreateNestedOneWithoutInvoiceItemsInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutInvoiceItemsInput, Prisma.EnrollmentUncheckedCreateWithoutInvoiceItemsInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutInvoiceItemsInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+}
+
+export type EnrollmentUpdateOneRequiredWithoutInvoiceItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutInvoiceItemsInput, Prisma.EnrollmentUncheckedCreateWithoutInvoiceItemsInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutInvoiceItemsInput
+  upsert?: Prisma.EnrollmentUpsertWithoutInvoiceItemsInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutInvoiceItemsInput, Prisma.EnrollmentUpdateWithoutInvoiceItemsInput>, Prisma.EnrollmentUncheckedUpdateWithoutInvoiceItemsInput>
+}
+
+export type EnrollmentCreateNestedOneWithoutFreeTrialsInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutFreeTrialsInput, Prisma.EnrollmentUncheckedCreateWithoutFreeTrialsInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutFreeTrialsInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+}
+
+export type EnrollmentUpdateOneRequiredWithoutFreeTrialsNestedInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutFreeTrialsInput, Prisma.EnrollmentUncheckedCreateWithoutFreeTrialsInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutFreeTrialsInput
+  upsert?: Prisma.EnrollmentUpsertWithoutFreeTrialsInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutFreeTrialsInput, Prisma.EnrollmentUpdateWithoutFreeTrialsInput>, Prisma.EnrollmentUncheckedUpdateWithoutFreeTrialsInput>
+}
+
 export type EnrollmentCreateWithoutStudentInput = {
   id?: string
   status?: $Enums.EnrollmentStatus
@@ -511,6 +566,8 @@ export type EnrollmentCreateWithoutStudentInput = {
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutStudentInput = {
@@ -522,6 +579,8 @@ export type EnrollmentUncheckedCreateWithoutStudentInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutStudentInput = {
@@ -570,6 +629,8 @@ export type EnrollmentCreateWithoutClassInput = {
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutClassInput = {
@@ -581,6 +642,8 @@ export type EnrollmentUncheckedCreateWithoutClassInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutClassInput = {
@@ -618,6 +681,8 @@ export type EnrollmentCreateWithoutPeriodsInput = {
   attendance?: Prisma.AttendanceCreateNestedManyWithoutEnrollmentInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutPeriodsInput = {
@@ -629,6 +694,8 @@ export type EnrollmentUncheckedCreateWithoutPeriodsInput = {
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutEnrollmentInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutPeriodsInput = {
@@ -656,6 +723,8 @@ export type EnrollmentUpdateWithoutPeriodsInput = {
   attendance?: Prisma.AttendanceUpdateManyWithoutEnrollmentNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutPeriodsInput = {
@@ -667,6 +736,8 @@ export type EnrollmentUncheckedUpdateWithoutPeriodsInput = {
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutEnrollmentNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutAttendanceInput = {
@@ -678,6 +749,8 @@ export type EnrollmentCreateWithoutAttendanceInput = {
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutAttendanceInput = {
@@ -689,6 +762,8 @@ export type EnrollmentUncheckedCreateWithoutAttendanceInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutAttendanceInput = {
@@ -716,6 +791,8 @@ export type EnrollmentUpdateWithoutAttendanceInput = {
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutAttendanceInput = {
@@ -727,6 +804,8 @@ export type EnrollmentUncheckedUpdateWithoutAttendanceInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutGradesInput = {
@@ -738,6 +817,8 @@ export type EnrollmentCreateWithoutGradesInput = {
   attendance?: Prisma.AttendanceCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutGradesInput = {
@@ -749,6 +830,8 @@ export type EnrollmentUncheckedCreateWithoutGradesInput = {
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutGradesInput = {
@@ -776,6 +859,8 @@ export type EnrollmentUpdateWithoutGradesInput = {
   attendance?: Prisma.AttendanceUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutGradesInput = {
@@ -787,6 +872,8 @@ export type EnrollmentUncheckedUpdateWithoutGradesInput = {
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutEvaluationEntriesInput = {
@@ -798,6 +885,8 @@ export type EnrollmentCreateWithoutEvaluationEntriesInput = {
   attendance?: Prisma.AttendanceCreateNestedManyWithoutEnrollmentInput
   grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutEvaluationEntriesInput = {
@@ -809,6 +898,8 @@ export type EnrollmentUncheckedCreateWithoutEvaluationEntriesInput = {
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutEnrollmentInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutEvaluationEntriesInput = {
@@ -836,6 +927,8 @@ export type EnrollmentUpdateWithoutEvaluationEntriesInput = {
   attendance?: Prisma.AttendanceUpdateManyWithoutEnrollmentNestedInput
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutEvaluationEntriesInput = {
@@ -847,6 +940,144 @@ export type EnrollmentUncheckedUpdateWithoutEvaluationEntriesInput = {
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutEnrollmentNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentCreateWithoutInvoiceItemsInput = {
+  id?: string
+  status?: $Enums.EnrollmentStatus
+  enrolledAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  class: Prisma.ClassCreateNestedOneWithoutEnrollmentsInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutEnrollmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentUncheckedCreateWithoutInvoiceItemsInput = {
+  id?: string
+  studentId: string
+  classId: string
+  status?: $Enums.EnrollmentStatus
+  enrolledAt?: Date | string
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutEnrollmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentCreateOrConnectWithoutInvoiceItemsInput = {
+  where: Prisma.EnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutInvoiceItemsInput, Prisma.EnrollmentUncheckedCreateWithoutInvoiceItemsInput>
+}
+
+export type EnrollmentUpsertWithoutInvoiceItemsInput = {
+  update: Prisma.XOR<Prisma.EnrollmentUpdateWithoutInvoiceItemsInput, Prisma.EnrollmentUncheckedUpdateWithoutInvoiceItemsInput>
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutInvoiceItemsInput, Prisma.EnrollmentUncheckedCreateWithoutInvoiceItemsInput>
+  where?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentUpdateToOneWithWhereWithoutInvoiceItemsInput = {
+  where?: Prisma.EnrollmentWhereInput
+  data: Prisma.XOR<Prisma.EnrollmentUpdateWithoutInvoiceItemsInput, Prisma.EnrollmentUncheckedUpdateWithoutInvoiceItemsInput>
+}
+
+export type EnrollmentUpdateWithoutInvoiceItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  class?: Prisma.ClassUpdateOneRequiredWithoutEnrollmentsNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutEnrollmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentUncheckedUpdateWithoutInvoiceItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutEnrollmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentCreateWithoutFreeTrialsInput = {
+  id?: string
+  status?: $Enums.EnrollmentStatus
+  enrolledAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  class: Prisma.ClassCreateNestedOneWithoutEnrollmentsInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutEnrollmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  periods?: Prisma.EnrollmentPeriodCreateNestedManyWithoutEnrollmentInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentUncheckedCreateWithoutFreeTrialsInput = {
+  id?: string
+  studentId: string
+  classId: string
+  status?: $Enums.EnrollmentStatus
+  enrolledAt?: Date | string
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutEnrollmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  periods?: Prisma.EnrollmentPeriodUncheckedCreateNestedManyWithoutEnrollmentInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutEnrollmentInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentCreateOrConnectWithoutFreeTrialsInput = {
+  where: Prisma.EnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutFreeTrialsInput, Prisma.EnrollmentUncheckedCreateWithoutFreeTrialsInput>
+}
+
+export type EnrollmentUpsertWithoutFreeTrialsInput = {
+  update: Prisma.XOR<Prisma.EnrollmentUpdateWithoutFreeTrialsInput, Prisma.EnrollmentUncheckedUpdateWithoutFreeTrialsInput>
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutFreeTrialsInput, Prisma.EnrollmentUncheckedCreateWithoutFreeTrialsInput>
+  where?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentUpdateToOneWithWhereWithoutFreeTrialsInput = {
+  where?: Prisma.EnrollmentWhereInput
+  data: Prisma.XOR<Prisma.EnrollmentUpdateWithoutFreeTrialsInput, Prisma.EnrollmentUncheckedUpdateWithoutFreeTrialsInput>
+}
+
+export type EnrollmentUpdateWithoutFreeTrialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  class?: Prisma.ClassUpdateOneRequiredWithoutEnrollmentsNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutEnrollmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentUncheckedUpdateWithoutFreeTrialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutEnrollmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyStudentInput = {
@@ -865,6 +1096,8 @@ export type EnrollmentUpdateWithoutStudentInput = {
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutStudentInput = {
@@ -876,6 +1109,8 @@ export type EnrollmentUncheckedUpdateWithoutStudentInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutStudentInput = {
@@ -901,6 +1136,8 @@ export type EnrollmentUpdateWithoutClassInput = {
   grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutClassInput = {
@@ -912,6 +1149,8 @@ export type EnrollmentUncheckedUpdateWithoutClassInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   periods?: Prisma.EnrollmentPeriodUncheckedUpdateManyWithoutEnrollmentNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  invoiceItems?: Prisma.InvoiceItemUncheckedUpdateManyWithoutEnrollmentNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutClassInput = {
@@ -931,6 +1170,8 @@ export type EnrollmentCountOutputType = {
   grades: number
   periods: number
   evaluationEntries: number
+  invoiceItems: number
+  freeTrials: number
 }
 
 export type EnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -938,6 +1179,8 @@ export type EnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   grades?: boolean | EnrollmentCountOutputTypeCountGradesArgs
   periods?: boolean | EnrollmentCountOutputTypeCountPeriodsArgs
   evaluationEntries?: boolean | EnrollmentCountOutputTypeCountEvaluationEntriesArgs
+  invoiceItems?: boolean | EnrollmentCountOutputTypeCountInvoiceItemsArgs
+  freeTrials?: boolean | EnrollmentCountOutputTypeCountFreeTrialsArgs
 }
 
 /**
@@ -978,6 +1221,20 @@ export type EnrollmentCountOutputTypeCountEvaluationEntriesArgs<ExtArgs extends 
   where?: Prisma.EvaluationEntryWhereInput
 }
 
+/**
+ * EnrollmentCountOutputType without action
+ */
+export type EnrollmentCountOutputTypeCountInvoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceItemWhereInput
+}
+
+/**
+ * EnrollmentCountOutputType without action
+ */
+export type EnrollmentCountOutputTypeCountFreeTrialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FreeTrialWhereInput
+}
+
 
 export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -991,6 +1248,8 @@ export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   grades?: boolean | Prisma.Enrollment$gradesArgs<ExtArgs>
   periods?: boolean | Prisma.Enrollment$periodsArgs<ExtArgs>
   evaluationEntries?: boolean | Prisma.Enrollment$evaluationEntriesArgs<ExtArgs>
+  invoiceItems?: boolean | Prisma.Enrollment$invoiceItemsArgs<ExtArgs>
+  freeTrials?: boolean | Prisma.Enrollment$freeTrialsArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["enrollment"]>
 
@@ -1030,6 +1289,8 @@ export type EnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   grades?: boolean | Prisma.Enrollment$gradesArgs<ExtArgs>
   periods?: boolean | Prisma.Enrollment$periodsArgs<ExtArgs>
   evaluationEntries?: boolean | Prisma.Enrollment$evaluationEntriesArgs<ExtArgs>
+  invoiceItems?: boolean | Prisma.Enrollment$invoiceItemsArgs<ExtArgs>
+  freeTrials?: boolean | Prisma.Enrollment$freeTrialsArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EnrollmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1050,6 +1311,8 @@ export type $EnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     grades: Prisma.$GradePayload<ExtArgs>[]
     periods: Prisma.$EnrollmentPeriodPayload<ExtArgs>[]
     evaluationEntries: Prisma.$EvaluationEntryPayload<ExtArgs>[]
+    invoiceItems: Prisma.$InvoiceItemPayload<ExtArgs>[]
+    freeTrials: Prisma.$FreeTrialPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1457,6 +1720,8 @@ export interface Prisma__EnrollmentClient<T, Null = never, ExtArgs extends runti
   grades<T extends Prisma.Enrollment$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   periods<T extends Prisma.Enrollment$periodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$periodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluationEntries<T extends Prisma.Enrollment$evaluationEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$evaluationEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoiceItems<T extends Prisma.Enrollment$invoiceItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$invoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  freeTrials<T extends Prisma.Enrollment$freeTrialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$freeTrialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FreeTrialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1985,6 +2250,54 @@ export type Enrollment$evaluationEntriesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.EvaluationEntryScalarFieldEnum | Prisma.EvaluationEntryScalarFieldEnum[]
+}
+
+/**
+ * Enrollment.invoiceItems
+ */
+export type Enrollment$invoiceItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InvoiceItem
+   */
+  select?: Prisma.InvoiceItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InvoiceItem
+   */
+  omit?: Prisma.InvoiceItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceItemInclude<ExtArgs> | null
+  where?: Prisma.InvoiceItemWhereInput
+  orderBy?: Prisma.InvoiceItemOrderByWithRelationInput | Prisma.InvoiceItemOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceItemScalarFieldEnum | Prisma.InvoiceItemScalarFieldEnum[]
+}
+
+/**
+ * Enrollment.freeTrials
+ */
+export type Enrollment$freeTrialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FreeTrial
+   */
+  select?: Prisma.FreeTrialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FreeTrial
+   */
+  omit?: Prisma.FreeTrialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FreeTrialInclude<ExtArgs> | null
+  where?: Prisma.FreeTrialWhereInput
+  orderBy?: Prisma.FreeTrialOrderByWithRelationInput | Prisma.FreeTrialOrderByWithRelationInput[]
+  cursor?: Prisma.FreeTrialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FreeTrialScalarFieldEnum | Prisma.FreeTrialScalarFieldEnum[]
 }
 
 /**

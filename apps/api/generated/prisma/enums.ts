@@ -78,3 +78,36 @@ export const EvaluationEntryKind = {
 } as const
 
 export type EvaluationEntryKind = (typeof EvaluationEntryKind)[keyof typeof EvaluationEntryKind]
+
+
+export const TuitionInvoiceStatus = {
+  DRAFT: 'DRAFT',
+  FINALIZED: 'FINALIZED',
+  VOIDED: 'VOIDED'
+} as const
+
+export type TuitionInvoiceStatus = (typeof TuitionInvoiceStatus)[keyof typeof TuitionInvoiceStatus]
+
+
+export const InvoiceSessionBillingType = {
+  BILLABLE: 'BILLABLE',
+  FREE_TRIAL: 'FREE_TRIAL'
+} as const
+
+export type InvoiceSessionBillingType = (typeof InvoiceSessionBillingType)[keyof typeof InvoiceSessionBillingType]
+
+
+export const DiscountType = {
+  PERCENTAGE: 'PERCENTAGE',
+  FIXED_AMOUNT: 'FIXED_AMOUNT'
+} as const
+
+export type DiscountType = (typeof DiscountType)[keyof typeof DiscountType]
+
+
+export const DiscountRedemptionStatus = {
+  APPLIED: 'APPLIED',
+  REVERSED: 'REVERSED'
+} as const
+
+export type DiscountRedemptionStatus = (typeof DiscountRedemptionStatus)[keyof typeof DiscountRedemptionStatus]

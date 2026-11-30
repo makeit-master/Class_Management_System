@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -59,21 +60,28 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  registrationStatus RegistrationStatus @default(APPROVED)
-  dateOfBirth DateTime? @db.Date
-  gender ProfileGender?
-  phone String?
-  address String?
-  termsAcceptedAt DateTime?
-  profileCompletedAt DateTime?
-  emailVerifiedAt DateTime?
-  googleSubject String? @unique
-  verificationHash String? @unique
-  verificationExpiresAt DateTime?
-  registrationReviews RegistrationReview[] @relation("Applicant")
-  performedReviews RegistrationReview[] @relation("Reviewer")
-  teacherProfile Teacher?
-  evaluationEntries EvaluationEntry[]
+  registrationStatus       RegistrationStatus   @default(APPROVED)
+  dateOfBirth              DateTime?            @db.Date
+  gender                   ProfileGender?
+  phone                    String?
+  address                  String?
+  termsAcceptedAt          DateTime?
+  profileCompletedAt       DateTime?
+  emailVerifiedAt          DateTime?
+  googleSubject            String?              @unique
+  verificationHash         String?              @unique
+  verificationExpiresAt    DateTime?
+  registrationReviews      RegistrationReview[] @relation("Applicant")
+  performedReviews         RegistrationReview[] @relation("Reviewer")
+  teacherProfile           Teacher?
+  tuitionInvoicesCreated   TuitionInvoice[]     @relation("InvoiceCreator")
+  tuitionInvoicesFinalized TuitionInvoice[]     @relation("InvoiceFinalizer")
+  tuitionInvoicesVoided    TuitionInvoice[]     @relation("InvoiceVoider")
+  freeTrialsCreated        FreeTrial[]          @relation("FreeTrialCreator")
+  freeTrialsRevoked        FreeTrial[]          @relation("FreeTrialRevoker")
+  discountCodesCreated     DiscountCode[]       @relation("DiscountCreator")
+  discountCodesUpdated     DiscountCode[]       @relation("DiscountUpdater")
+  evaluationEntries        EvaluationEntry[]
 }
 
 // Teacher business profile
@@ -116,7 +124,8 @@ model Student {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  enrollments Enrollment[]
+  enrollments     Enrollment[]
+  tuitionInvoices TuitionInvoice[]
 
   @@index([fullName])
   @@index([archivedAt])
@@ -135,11 +144,11 @@ model Class {
 
   archivedAt DateTime?
 
-  teacher     Teacher        @relation(fields: [teacherId], references: [id])
-  enrollments Enrollment[]
-  schedules   Schedule[]
-  sessions    ClassSession[]
-  assessments Assessment[]
+  teacher      Teacher            @relation(fields: [teacherId], references: [id])
+  enrollments  Enrollment[]
+  schedules    Schedule[]
+  sessions     ClassSession[]
+  assessments  Assessment[]
   tuitionRates ClassTuitionRate[]
 
   @@index([teacherId])
@@ -154,13 +163,18 @@ model Enrollment {
   status     EnrollmentStatus @default(ACTIVE)
   enrolledAt DateTime         @default(now())
 
-  student    Student            @relation(fields: [studentId], references: [id])
-  class      Class              @relation(fields: [classId], references: [id])
-  attendance Attendance[]
-  grades     Grade[]
-  periods    EnrollmentPeriod[]
+  student           Student            @relation(fields: [studentId], references: [id])
+  class             Class              @relation(fields: [classId], references: [id])
+  attendance        Attendance[]
+  grades            Grade[]
+  periods           EnrollmentPeriod[]
   evaluationEntries EvaluationEntry[]
 
+  invoiceItems InvoiceItem[]
+  freeTrials   FreeTrial[]
+
+  @@unique([id, studentId, classId])
+  @@unique([id, classId])
   @@unique([studentId, classId])
   @@index([classId])
 }
@@ -205,6 +219,10 @@ model ClassSession {
   schedule   Schedule?    @relation(fields: [scheduleId], references: [id])
   attendance Attendance[]
 
+  invoiceSnapshots InvoiceSessionSnapshot[]
+  freeTrials       FreeTrial[]
+
+  @@unique([id, classId])
   @@unique([classId, startsAt])
   @@index([scheduleId])
 }
@@ -255,7 +273,6 @@ model Grade {
   @@index([assessmentId])
 }
 
-
 // A rate applies from effectiveMonth onward until a later month supersedes it.
 // Preview calculations are not finalized invoices.
 model ClassTuitionRate {
@@ -272,15 +289,16 @@ model ClassTuitionRate {
 }
 
 model RegistrationReview {
-  id String @id @default(uuid())
-  userId String
-  reviewerId String
-  decision RegistrationStatus
+  id           String             @id @default(uuid())
+  userId       String
+  reviewerId   String
+  decision     RegistrationStatus
   assignedRole UserRole?
-  createdAt DateTime @default(now())
-  user User @relation("Applicant", fields: [userId], references: [id])
-  reviewer User @relation("Reviewer", fields: [reviewerId], references: [id])
+  createdAt    DateTime           @default(now())
+  user         User               @relation("Applicant", fields: [userId], references: [id])
+  reviewer     User               @relation("Reviewer", fields: [reviewerId], references: [id])
 }
+
 enum EvaluationEntryKind {
   EVALUATION
   BONUS
@@ -288,23 +306,23 @@ enum EvaluationEntryKind {
 }
 
 model EvaluationEntry {
-  enrollmentId   String
-  id             String
-  kind           EvaluationEntryKind
-  text           String
-  points         Decimal? @db.Decimal(65, 30)
-  actorId        String
-  actorName      String
-  createdAt      DateTime @default(now())
-  sessionId      String?
+  enrollmentId    String
+  id              String
+  kind            EvaluationEntryKind
+  text            String
+  points          Decimal?            @db.Decimal(65, 30)
+  actorId         String
+  actorName       String
+  createdAt       DateTime            @default(now())
+  sessionId       String?
   sessionStartsAt DateTime?
-  periodId       String?
+  periodId        String?
   periodStartedAt DateTime?
   periodEndedAt   DateTime?
-  reversesId     String?
+  reversesId      String?
 
-  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
-  actor      User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  enrollment Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  actor      User             @relation(fields: [actorId], references: [id], onDelete: Restrict)
   reverses   EvaluationEntry? @relation("EvaluationReversal", fields: [enrollmentId, reversesId], references: [enrollmentId, id], onDelete: Restrict)
   reversedBy EvaluationEntry? @relation("EvaluationReversal")
 
@@ -312,4 +330,181 @@ model EvaluationEntry {
   @@unique([enrollmentId, reversesId])
   @@index([enrollmentId, createdAt, id])
   @@index([actorId])
+}
+
+enum TuitionInvoiceStatus {
+  DRAFT
+  FINALIZED
+  VOIDED
+}
+
+enum InvoiceSessionBillingType {
+  BILLABLE
+  FREE_TRIAL
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum DiscountRedemptionStatus {
+  APPLIED
+  REVERSED
+}
+
+model TuitionInvoice {
+  id                  String               @id @default(uuid()) @db.Uuid
+  invoiceNumber       String               @unique
+  studentId           String
+  billingMonth        String               @db.VarChar(7)
+  studentNameSnapshot String
+  studentCodeSnapshot String
+  status              TuitionInvoiceStatus @default(DRAFT)
+  subtotalVnd         BigInt               @default(0)
+  discountAmountVnd   BigInt               @default(0)
+  totalVnd            BigInt               @default(0)
+  selectedDiscountId  String?              @db.Uuid
+  draftRevision       Int                  @default(0)
+  draftSourceHash     String?              @db.VarChar(64)
+  draftCalculatedAt   DateTime?
+  createdById         String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  finalizedById       String?
+  finalizedAt         DateTime?
+  voidedById          String?
+  voidedAt            DateTime?
+  voidReason          String?
+  replacesInvoiceId   String?              @unique @db.Uuid
+
+  student          Student             @relation(fields: [studentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  selectedDiscount DiscountCode?       @relation(fields: [selectedDiscountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy        User                @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  finalizedBy      User?               @relation("InvoiceFinalizer", fields: [finalizedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  voidedBy         User?               @relation("InvoiceVoider", fields: [voidedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  replacesInvoice  TuitionInvoice?     @relation("InvoiceReplacement", fields: [replacesInvoiceId, studentId, billingMonth], references: [id, studentId, billingMonth], onDelete: Restrict, onUpdate: Restrict)
+  replacedBy       TuitionInvoice?     @relation("InvoiceReplacement")
+  items            InvoiceItem[]
+  redemption       DiscountRedemption?
+
+  @@unique([id, studentId])
+  @@unique([id, studentId, billingMonth])
+  @@unique([replacesInvoiceId, studentId, billingMonth])
+  @@unique([studentId, billingMonth], map: "TuitionInvoice_active_student_month_key", where: raw("(status = ANY (ARRAY['DRAFT'::\"TuitionInvoiceStatus\", 'FINALIZED'::\"TuitionInvoiceStatus\"]))"))
+  @@index([studentId, billingMonth])
+  @@index([billingMonth, status])
+  @@index([selectedDiscountId])
+}
+
+model InvoiceItem {
+  id                 String  @id @default(uuid()) @db.Uuid
+  invoiceId          String  @db.Uuid
+  enrollmentId       String
+  studentId          String
+  classId            String
+  classNameSnapshot  String
+  effectiveRateMonth String? @db.VarChar(7)
+  ratePerSessionVnd  Int?
+  attendedSessions   Int
+  freeTrialSessions  Int
+  billableSessions   Int
+  amountVnd          BigInt
+
+  invoice    TuitionInvoice           @relation(fields: [invoiceId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: Restrict)
+  enrollment Enrollment               @relation(fields: [enrollmentId, studentId, classId], references: [id, studentId, classId], onDelete: Restrict, onUpdate: Restrict)
+  sessions   InvoiceSessionSnapshot[]
+
+  @@unique([invoiceId, classId])
+  @@unique([id, enrollmentId, classId])
+  @@index([enrollmentId])
+}
+
+model InvoiceSessionSnapshot {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  invoiceItemId           String                    @db.Uuid
+  enrollmentId            String
+  classId                 String
+  sessionId               String
+  sessionStartsAtSnapshot DateTime
+  billingType             InvoiceSessionBillingType
+  freeTrialId             String?                   @db.Uuid
+  amountVnd               BigInt
+
+  invoiceItem InvoiceItem  @relation(fields: [invoiceItemId, enrollmentId, classId], references: [id, enrollmentId, classId], onDelete: Restrict, onUpdate: Restrict)
+  session     ClassSession @relation(fields: [sessionId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Restrict)
+  freeTrial   FreeTrial?   @relation(fields: [freeTrialId, enrollmentId, sessionId], references: [id, enrollmentId, sessionId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([invoiceItemId, sessionId])
+  @@index([sessionId])
+  @@index([freeTrialId])
+}
+
+model FreeTrial {
+  id               String    @id @default(uuid()) @db.Uuid
+  enrollmentId     String
+  classId          String
+  sessionId        String
+  reason           String
+  isOverride       Boolean   @default(false)
+  createdById      String
+  createdAt        DateTime  @default(now())
+  revokedById      String?
+  revokedAt        DateTime?
+  revocationReason String?
+
+  enrollment Enrollment               @relation(fields: [enrollmentId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Restrict)
+  session    ClassSession             @relation(fields: [sessionId, classId], references: [id, classId], onDelete: Restrict, onUpdate: Restrict)
+  createdBy  User                     @relation("FreeTrialCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revokedBy  User?                    @relation("FreeTrialRevoker", fields: [revokedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  snapshots  InvoiceSessionSnapshot[]
+
+  @@unique([id, enrollmentId, sessionId])
+  @@unique([enrollmentId, sessionId], map: "FreeTrial_active_enrollment_session_key", where: raw("\"revokedAt\" IS NULL"))
+  @@index([enrollmentId, sessionId])
+  @@index([classId, sessionId])
+  @@index([sessionId])
+}
+
+model DiscountCode {
+  id                   String       @id @default(uuid()) @db.Uuid
+  code                 String       @unique
+  name                 String
+  description          String?
+  type                 DiscountType
+  value                Decimal      @db.Decimal(24, 4)
+  validFrom            DateTime?
+  validUntil           DateTime?
+  globalUsageLimit     Int?
+  perStudentUsageLimit Int?
+  isActive             Boolean      @default(true)
+  createdById          String
+  createdAt            DateTime     @default(now())
+  updatedById          String
+  updatedAt            DateTime     @updatedAt
+
+  createdBy   User                 @relation("DiscountCreator", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  updatedBy   User                 @relation("DiscountUpdater", fields: [updatedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  drafts      TuitionInvoice[]
+  redemptions DiscountRedemption[]
+}
+
+model DiscountRedemption {
+  id                String                   @id @default(uuid()) @db.Uuid
+  discountCodeId    String                   @db.Uuid
+  invoiceId         String                   @unique @db.Uuid
+  studentId         String
+  codeSnapshot      String
+  typeSnapshot      DiscountType
+  valueSnapshot     Decimal                  @db.Decimal(24, 4)
+  discountAmountVnd BigInt
+  status            DiscountRedemptionStatus @default(APPLIED)
+  appliedAt         DateTime
+  reversedAt        DateTime?
+
+  discountCode DiscountCode   @relation(fields: [discountCodeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  invoice      TuitionInvoice @relation(fields: [invoiceId, studentId], references: [id, studentId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([invoiceId, studentId])
+  @@index([discountCodeId, status, studentId])
 }

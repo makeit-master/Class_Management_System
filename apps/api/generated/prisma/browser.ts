@@ -87,3 +87,33 @@ export type RegistrationReview = Prisma.RegistrationReviewModel
  *
  */
 export type EvaluationEntry = Prisma.EvaluationEntryModel
+/**
+ * Model TuitionInvoice
+ *
+ */
+export type TuitionInvoice = Prisma.TuitionInvoiceModel
+/**
+ * Model InvoiceItem
+ *
+ */
+export type InvoiceItem = Prisma.InvoiceItemModel
+/**
+ * Model InvoiceSessionSnapshot
+ *
+ */
+export type InvoiceSessionSnapshot = Prisma.InvoiceSessionSnapshotModel
+/**
+ * Model FreeTrial
+ *
+ */
+export type FreeTrial = Prisma.FreeTrialModel
+/**
+ * Model DiscountCode
+ *
+ */
+export type DiscountCode = Prisma.DiscountCodeModel
+/**
+ * Model DiscountRedemption
+ *
+ */
+export type DiscountRedemption = Prisma.DiscountRedemptionModel

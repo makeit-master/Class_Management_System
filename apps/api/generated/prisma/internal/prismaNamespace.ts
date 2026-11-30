@@ -410,7 +410,13 @@ export const ModelName = {
   Grade: 'Grade',
   ClassTuitionRate: 'ClassTuitionRate',
   RegistrationReview: 'RegistrationReview',
-  EvaluationEntry: 'EvaluationEntry'
+  EvaluationEntry: 'EvaluationEntry',
+  TuitionInvoice: 'TuitionInvoice',
+  InvoiceItem: 'InvoiceItem',
+  InvoiceSessionSnapshot: 'InvoiceSessionSnapshot',
+  FreeTrial: 'FreeTrial',
+  DiscountCode: 'DiscountCode',
+  DiscountRedemption: 'DiscountRedemption'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry"
+    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry" | "tuitionInvoice" | "invoiceItem" | "invoiceSessionSnapshot" | "freeTrial" | "discountCode" | "discountRedemption"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1466,6 +1472,450 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TuitionInvoice: {
+      payload: Prisma.$TuitionInvoicePayload<ExtArgs>
+      fields: Prisma.TuitionInvoiceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TuitionInvoiceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TuitionInvoiceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>
+        }
+        findFirst: {
+          args: Prisma.TuitionInvoiceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TuitionInvoiceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>
+        }
+        findMany: {
+          args: Prisma.TuitionInvoiceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>[]
+        }
+        create: {
+          args: Prisma.TuitionInvoiceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>
+        }
+        createMany: {
+          args: Prisma.TuitionInvoiceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TuitionInvoiceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>[]
+        }
+        delete: {
+          args: Prisma.TuitionInvoiceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>
+        }
+        update: {
+          args: Prisma.TuitionInvoiceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>
+        }
+        deleteMany: {
+          args: Prisma.TuitionInvoiceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TuitionInvoiceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TuitionInvoiceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>[]
+        }
+        upsert: {
+          args: Prisma.TuitionInvoiceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionInvoicePayload>
+        }
+        aggregate: {
+          args: Prisma.TuitionInvoiceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTuitionInvoice>
+        }
+        groupBy: {
+          args: Prisma.TuitionInvoiceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TuitionInvoiceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TuitionInvoiceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TuitionInvoiceCountAggregateOutputType> | number
+        }
+      }
+    }
+    InvoiceItem: {
+      payload: Prisma.$InvoiceItemPayload<ExtArgs>
+      fields: Prisma.InvoiceItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InvoiceItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InvoiceItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+        }
+        findFirst: {
+          args: Prisma.InvoiceItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InvoiceItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+        }
+        findMany: {
+          args: Prisma.InvoiceItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[]
+        }
+        create: {
+          args: Prisma.InvoiceItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+        }
+        createMany: {
+          args: Prisma.InvoiceItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InvoiceItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[]
+        }
+        delete: {
+          args: Prisma.InvoiceItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+        }
+        update: {
+          args: Prisma.InvoiceItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.InvoiceItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InvoiceItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InvoiceItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.InvoiceItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+        }
+        aggregate: {
+          args: Prisma.InvoiceItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInvoiceItem>
+        }
+        groupBy: {
+          args: Prisma.InvoiceItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InvoiceItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    InvoiceSessionSnapshot: {
+      payload: Prisma.$InvoiceSessionSnapshotPayload<ExtArgs>
+      fields: Prisma.InvoiceSessionSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InvoiceSessionSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InvoiceSessionSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.InvoiceSessionSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InvoiceSessionSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.InvoiceSessionSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.InvoiceSessionSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.InvoiceSessionSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InvoiceSessionSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.InvoiceSessionSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>
+        }
+        update: {
+          args: Prisma.InvoiceSessionSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.InvoiceSessionSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InvoiceSessionSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InvoiceSessionSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.InvoiceSessionSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InvoiceSessionSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.InvoiceSessionSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInvoiceSessionSnapshot>
+        }
+        groupBy: {
+          args: Prisma.InvoiceSessionSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceSessionSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InvoiceSessionSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InvoiceSessionSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
+    FreeTrial: {
+      payload: Prisma.$FreeTrialPayload<ExtArgs>
+      fields: Prisma.FreeTrialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FreeTrialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FreeTrialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>
+        }
+        findFirst: {
+          args: Prisma.FreeTrialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FreeTrialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>
+        }
+        findMany: {
+          args: Prisma.FreeTrialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>[]
+        }
+        create: {
+          args: Prisma.FreeTrialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>
+        }
+        createMany: {
+          args: Prisma.FreeTrialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FreeTrialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>[]
+        }
+        delete: {
+          args: Prisma.FreeTrialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>
+        }
+        update: {
+          args: Prisma.FreeTrialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>
+        }
+        deleteMany: {
+          args: Prisma.FreeTrialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FreeTrialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FreeTrialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>[]
+        }
+        upsert: {
+          args: Prisma.FreeTrialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FreeTrialPayload>
+        }
+        aggregate: {
+          args: Prisma.FreeTrialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFreeTrial>
+        }
+        groupBy: {
+          args: Prisma.FreeTrialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FreeTrialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FreeTrialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FreeTrialCountAggregateOutputType> | number
+        }
+      }
+    }
+    DiscountCode: {
+      payload: Prisma.$DiscountCodePayload<ExtArgs>
+      fields: Prisma.DiscountCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DiscountCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DiscountCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        findFirst: {
+          args: Prisma.DiscountCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DiscountCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        findMany: {
+          args: Prisma.DiscountCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>[]
+        }
+        create: {
+          args: Prisma.DiscountCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        createMany: {
+          args: Prisma.DiscountCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DiscountCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>[]
+        }
+        delete: {
+          args: Prisma.DiscountCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        update: {
+          args: Prisma.DiscountCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.DiscountCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DiscountCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DiscountCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.DiscountCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountCodePayload>
+        }
+        aggregate: {
+          args: Prisma.DiscountCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDiscountCode>
+        }
+        groupBy: {
+          args: Prisma.DiscountCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DiscountCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    DiscountRedemption: {
+      payload: Prisma.$DiscountRedemptionPayload<ExtArgs>
+      fields: Prisma.DiscountRedemptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DiscountRedemptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DiscountRedemptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>
+        }
+        findFirst: {
+          args: Prisma.DiscountRedemptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DiscountRedemptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>
+        }
+        findMany: {
+          args: Prisma.DiscountRedemptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>[]
+        }
+        create: {
+          args: Prisma.DiscountRedemptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>
+        }
+        createMany: {
+          args: Prisma.DiscountRedemptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DiscountRedemptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>[]
+        }
+        delete: {
+          args: Prisma.DiscountRedemptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>
+        }
+        update: {
+          args: Prisma.DiscountRedemptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.DiscountRedemptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DiscountRedemptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DiscountRedemptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.DiscountRedemptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DiscountRedemptionPayload>
+        }
+        aggregate: {
+          args: Prisma.DiscountRedemptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDiscountRedemption>
+        }
+        groupBy: {
+          args: Prisma.DiscountRedemptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountRedemptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DiscountRedemptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DiscountRedemptionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1704,6 +2154,123 @@ export const EvaluationEntryScalarFieldEnum = {
 export type EvaluationEntryScalarFieldEnum = (typeof EvaluationEntryScalarFieldEnum)[keyof typeof EvaluationEntryScalarFieldEnum]
 
 
+export const TuitionInvoiceScalarFieldEnum = {
+  id: 'id',
+  invoiceNumber: 'invoiceNumber',
+  studentId: 'studentId',
+  billingMonth: 'billingMonth',
+  studentNameSnapshot: 'studentNameSnapshot',
+  studentCodeSnapshot: 'studentCodeSnapshot',
+  status: 'status',
+  subtotalVnd: 'subtotalVnd',
+  discountAmountVnd: 'discountAmountVnd',
+  totalVnd: 'totalVnd',
+  selectedDiscountId: 'selectedDiscountId',
+  draftRevision: 'draftRevision',
+  draftSourceHash: 'draftSourceHash',
+  draftCalculatedAt: 'draftCalculatedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  finalizedById: 'finalizedById',
+  finalizedAt: 'finalizedAt',
+  voidedById: 'voidedById',
+  voidedAt: 'voidedAt',
+  voidReason: 'voidReason',
+  replacesInvoiceId: 'replacesInvoiceId'
+} as const
+
+export type TuitionInvoiceScalarFieldEnum = (typeof TuitionInvoiceScalarFieldEnum)[keyof typeof TuitionInvoiceScalarFieldEnum]
+
+
+export const InvoiceItemScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  enrollmentId: 'enrollmentId',
+  studentId: 'studentId',
+  classId: 'classId',
+  classNameSnapshot: 'classNameSnapshot',
+  effectiveRateMonth: 'effectiveRateMonth',
+  ratePerSessionVnd: 'ratePerSessionVnd',
+  attendedSessions: 'attendedSessions',
+  freeTrialSessions: 'freeTrialSessions',
+  billableSessions: 'billableSessions',
+  amountVnd: 'amountVnd'
+} as const
+
+export type InvoiceItemScalarFieldEnum = (typeof InvoiceItemScalarFieldEnum)[keyof typeof InvoiceItemScalarFieldEnum]
+
+
+export const InvoiceSessionSnapshotScalarFieldEnum = {
+  id: 'id',
+  invoiceItemId: 'invoiceItemId',
+  enrollmentId: 'enrollmentId',
+  classId: 'classId',
+  sessionId: 'sessionId',
+  sessionStartsAtSnapshot: 'sessionStartsAtSnapshot',
+  billingType: 'billingType',
+  freeTrialId: 'freeTrialId',
+  amountVnd: 'amountVnd'
+} as const
+
+export type InvoiceSessionSnapshotScalarFieldEnum = (typeof InvoiceSessionSnapshotScalarFieldEnum)[keyof typeof InvoiceSessionSnapshotScalarFieldEnum]
+
+
+export const FreeTrialScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  classId: 'classId',
+  sessionId: 'sessionId',
+  reason: 'reason',
+  isOverride: 'isOverride',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  revokedById: 'revokedById',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason'
+} as const
+
+export type FreeTrialScalarFieldEnum = (typeof FreeTrialScalarFieldEnum)[keyof typeof FreeTrialScalarFieldEnum]
+
+
+export const DiscountCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  type: 'type',
+  value: 'value',
+  validFrom: 'validFrom',
+  validUntil: 'validUntil',
+  globalUsageLimit: 'globalUsageLimit',
+  perStudentUsageLimit: 'perStudentUsageLimit',
+  isActive: 'isActive',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DiscountCodeScalarFieldEnum = (typeof DiscountCodeScalarFieldEnum)[keyof typeof DiscountCodeScalarFieldEnum]
+
+
+export const DiscountRedemptionScalarFieldEnum = {
+  id: 'id',
+  discountCodeId: 'discountCodeId',
+  invoiceId: 'invoiceId',
+  studentId: 'studentId',
+  codeSnapshot: 'codeSnapshot',
+  typeSnapshot: 'typeSnapshot',
+  valueSnapshot: 'valueSnapshot',
+  discountAmountVnd: 'discountAmountVnd',
+  status: 'status',
+  appliedAt: 'appliedAt',
+  reversedAt: 'reversedAt'
+} as const
+
+export type DiscountRedemptionScalarFieldEnum = (typeof DiscountRedemptionScalarFieldEnum)[keyof typeof DiscountRedemptionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1910,6 +2477,76 @@ export type ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'TuitionInvoiceStatus'
+ */
+export type EnumTuitionInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TuitionInvoiceStatus'>
+
+
+
+/**
+ * Reference to a field of type 'TuitionInvoiceStatus[]'
+ */
+export type ListEnumTuitionInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TuitionInvoiceStatus[]'>
+
+
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+
+
+
+/**
+ * Reference to a field of type 'InvoiceSessionBillingType'
+ */
+export type EnumInvoiceSessionBillingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoiceSessionBillingType'>
+
+
+
+/**
+ * Reference to a field of type 'InvoiceSessionBillingType[]'
+ */
+export type ListEnumInvoiceSessionBillingTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoiceSessionBillingType[]'>
+
+
+
+/**
+ * Reference to a field of type 'DiscountType'
+ */
+export type EnumDiscountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountType'>
+
+
+
+/**
+ * Reference to a field of type 'DiscountType[]'
+ */
+export type ListEnumDiscountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountType[]'>
+
+
+
+/**
+ * Reference to a field of type 'DiscountRedemptionStatus'
+ */
+export type EnumDiscountRedemptionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountRedemptionStatus'>
+
+
+
+/**
+ * Reference to a field of type 'DiscountRedemptionStatus[]'
+ */
+export type ListEnumDiscountRedemptionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountRedemptionStatus[]'>
+
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2087,6 +2724,12 @@ export type GlobalOmitConfig = {
   classTuitionRate?: Prisma.ClassTuitionRateOmit
   registrationReview?: Prisma.RegistrationReviewOmit
   evaluationEntry?: Prisma.EvaluationEntryOmit
+  tuitionInvoice?: Prisma.TuitionInvoiceOmit
+  invoiceItem?: Prisma.InvoiceItemOmit
+  invoiceSessionSnapshot?: Prisma.InvoiceSessionSnapshotOmit
+  freeTrial?: Prisma.FreeTrialOmit
+  discountCode?: Prisma.DiscountCodeOmit
+  discountRedemption?: Prisma.DiscountRedemptionOmit
 }
 
 /* Types for Logging */

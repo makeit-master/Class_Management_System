@@ -193,6 +193,8 @@ export type ClassSessionWhereInput = {
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   schedule?: Prisma.XOR<Prisma.ScheduleNullableScalarRelationFilter, Prisma.ScheduleWhereInput> | null
   attendance?: Prisma.AttendanceListRelationFilter
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotListRelationFilter
+  freeTrials?: Prisma.FreeTrialListRelationFilter
 }
 
 export type ClassSessionOrderByWithRelationInput = {
@@ -205,10 +207,13 @@ export type ClassSessionOrderByWithRelationInput = {
   class?: Prisma.ClassOrderByWithRelationInput
   schedule?: Prisma.ScheduleOrderByWithRelationInput
   attendance?: Prisma.AttendanceOrderByRelationAggregateInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotOrderByRelationAggregateInput
+  freeTrials?: Prisma.FreeTrialOrderByRelationAggregateInput
 }
 
 export type ClassSessionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  id_classId?: Prisma.ClassSessionIdClassIdCompoundUniqueInput
   classId_startsAt?: Prisma.ClassSessionClassIdStartsAtCompoundUniqueInput
   AND?: Prisma.ClassSessionWhereInput | Prisma.ClassSessionWhereInput[]
   OR?: Prisma.ClassSessionWhereInput[]
@@ -221,7 +226,9 @@ export type ClassSessionWhereUniqueInput = Prisma.AtLeast<{
   class?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   schedule?: Prisma.XOR<Prisma.ScheduleNullableScalarRelationFilter, Prisma.ScheduleWhereInput> | null
   attendance?: Prisma.AttendanceListRelationFilter
-}, "id" | "classId_startsAt">
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotListRelationFilter
+  freeTrials?: Prisma.FreeTrialListRelationFilter
+}, "id" | "id_classId" | "classId_startsAt">
 
 export type ClassSessionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -255,6 +262,8 @@ export type ClassSessionCreateInput = {
   class: Prisma.ClassCreateNestedOneWithoutSessionsInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutSessionsInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionUncheckedCreateInput = {
@@ -265,6 +274,8 @@ export type ClassSessionUncheckedCreateInput = {
   endsAt: Date | string
   status?: $Enums.SessionStatus
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionUpdateInput = {
@@ -275,6 +286,8 @@ export type ClassSessionUpdateInput = {
   class?: Prisma.ClassUpdateOneRequiredWithoutSessionsNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutSessionsNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionUncheckedUpdateInput = {
@@ -285,6 +298,8 @@ export type ClassSessionUncheckedUpdateInput = {
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionCreateManyInput = {
@@ -320,6 +335,11 @@ export type ClassSessionListRelationFilter = {
 
 export type ClassSessionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ClassSessionIdClassIdCompoundUniqueInput = {
+  id: string
+  classId: string
 }
 
 export type ClassSessionClassIdStartsAtCompoundUniqueInput = {
@@ -461,6 +481,34 @@ export type ClassSessionUpdateOneRequiredWithoutAttendanceNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClassSessionUpdateToOneWithWhereWithoutAttendanceInput, Prisma.ClassSessionUpdateWithoutAttendanceInput>, Prisma.ClassSessionUncheckedUpdateWithoutAttendanceInput>
 }
 
+export type ClassSessionCreateNestedOneWithoutInvoiceSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.ClassSessionCreateWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUncheckedCreateWithoutInvoiceSnapshotsInput>
+  connectOrCreate?: Prisma.ClassSessionCreateOrConnectWithoutInvoiceSnapshotsInput
+  connect?: Prisma.ClassSessionWhereUniqueInput
+}
+
+export type ClassSessionUpdateOneRequiredWithoutInvoiceSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClassSessionCreateWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUncheckedCreateWithoutInvoiceSnapshotsInput>
+  connectOrCreate?: Prisma.ClassSessionCreateOrConnectWithoutInvoiceSnapshotsInput
+  upsert?: Prisma.ClassSessionUpsertWithoutInvoiceSnapshotsInput
+  connect?: Prisma.ClassSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClassSessionUpdateToOneWithWhereWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUpdateWithoutInvoiceSnapshotsInput>, Prisma.ClassSessionUncheckedUpdateWithoutInvoiceSnapshotsInput>
+}
+
+export type ClassSessionCreateNestedOneWithoutFreeTrialsInput = {
+  create?: Prisma.XOR<Prisma.ClassSessionCreateWithoutFreeTrialsInput, Prisma.ClassSessionUncheckedCreateWithoutFreeTrialsInput>
+  connectOrCreate?: Prisma.ClassSessionCreateOrConnectWithoutFreeTrialsInput
+  connect?: Prisma.ClassSessionWhereUniqueInput
+}
+
+export type ClassSessionUpdateOneRequiredWithoutFreeTrialsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClassSessionCreateWithoutFreeTrialsInput, Prisma.ClassSessionUncheckedCreateWithoutFreeTrialsInput>
+  connectOrCreate?: Prisma.ClassSessionCreateOrConnectWithoutFreeTrialsInput
+  upsert?: Prisma.ClassSessionUpsertWithoutFreeTrialsInput
+  connect?: Prisma.ClassSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClassSessionUpdateToOneWithWhereWithoutFreeTrialsInput, Prisma.ClassSessionUpdateWithoutFreeTrialsInput>, Prisma.ClassSessionUncheckedUpdateWithoutFreeTrialsInput>
+}
+
 export type ClassSessionCreateWithoutClassInput = {
   id?: string
   startsAt: Date | string
@@ -468,6 +516,8 @@ export type ClassSessionCreateWithoutClassInput = {
   status?: $Enums.SessionStatus
   schedule?: Prisma.ScheduleCreateNestedOneWithoutSessionsInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionUncheckedCreateWithoutClassInput = {
@@ -477,6 +527,8 @@ export type ClassSessionUncheckedCreateWithoutClassInput = {
   endsAt: Date | string
   status?: $Enums.SessionStatus
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionCreateOrConnectWithoutClassInput = {
@@ -524,6 +576,8 @@ export type ClassSessionCreateWithoutScheduleInput = {
   status?: $Enums.SessionStatus
   class: Prisma.ClassCreateNestedOneWithoutSessionsInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionUncheckedCreateWithoutScheduleInput = {
@@ -533,6 +587,8 @@ export type ClassSessionUncheckedCreateWithoutScheduleInput = {
   endsAt: Date | string
   status?: $Enums.SessionStatus
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionCreateOrConnectWithoutScheduleInput = {
@@ -568,6 +624,8 @@ export type ClassSessionCreateWithoutAttendanceInput = {
   status?: $Enums.SessionStatus
   class: Prisma.ClassCreateNestedOneWithoutSessionsInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutSessionsInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionUncheckedCreateWithoutAttendanceInput = {
@@ -577,6 +635,8 @@ export type ClassSessionUncheckedCreateWithoutAttendanceInput = {
   startsAt: Date | string
   endsAt: Date | string
   status?: $Enums.SessionStatus
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type ClassSessionCreateOrConnectWithoutAttendanceInput = {
@@ -602,6 +662,8 @@ export type ClassSessionUpdateWithoutAttendanceInput = {
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
   class?: Prisma.ClassUpdateOneRequiredWithoutSessionsNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutSessionsNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionUncheckedUpdateWithoutAttendanceInput = {
@@ -611,6 +673,128 @@ export type ClassSessionUncheckedUpdateWithoutAttendanceInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type ClassSessionCreateWithoutInvoiceSnapshotsInput = {
+  id?: string
+  startsAt: Date | string
+  endsAt: Date | string
+  status?: $Enums.SessionStatus
+  class: Prisma.ClassCreateNestedOneWithoutSessionsInput
+  schedule?: Prisma.ScheduleCreateNestedOneWithoutSessionsInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialCreateNestedManyWithoutSessionInput
+}
+
+export type ClassSessionUncheckedCreateWithoutInvoiceSnapshotsInput = {
+  id?: string
+  classId: string
+  scheduleId?: string | null
+  startsAt: Date | string
+  endsAt: Date | string
+  status?: $Enums.SessionStatus
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutSessionInput
+  freeTrials?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type ClassSessionCreateOrConnectWithoutInvoiceSnapshotsInput = {
+  where: Prisma.ClassSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClassSessionCreateWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUncheckedCreateWithoutInvoiceSnapshotsInput>
+}
+
+export type ClassSessionUpsertWithoutInvoiceSnapshotsInput = {
+  update: Prisma.XOR<Prisma.ClassSessionUpdateWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUncheckedUpdateWithoutInvoiceSnapshotsInput>
+  create: Prisma.XOR<Prisma.ClassSessionCreateWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUncheckedCreateWithoutInvoiceSnapshotsInput>
+  where?: Prisma.ClassSessionWhereInput
+}
+
+export type ClassSessionUpdateToOneWithWhereWithoutInvoiceSnapshotsInput = {
+  where?: Prisma.ClassSessionWhereInput
+  data: Prisma.XOR<Prisma.ClassSessionUpdateWithoutInvoiceSnapshotsInput, Prisma.ClassSessionUncheckedUpdateWithoutInvoiceSnapshotsInput>
+}
+
+export type ClassSessionUpdateWithoutInvoiceSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
+  class?: Prisma.ClassUpdateOneRequiredWithoutSessionsNestedInput
+  schedule?: Prisma.ScheduleUpdateOneWithoutSessionsNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutSessionNestedInput
+}
+
+export type ClassSessionUncheckedUpdateWithoutInvoiceSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  classId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type ClassSessionCreateWithoutFreeTrialsInput = {
+  id?: string
+  startsAt: Date | string
+  endsAt: Date | string
+  status?: $Enums.SessionStatus
+  class: Prisma.ClassCreateNestedOneWithoutSessionsInput
+  schedule?: Prisma.ScheduleCreateNestedOneWithoutSessionsInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotCreateNestedManyWithoutSessionInput
+}
+
+export type ClassSessionUncheckedCreateWithoutFreeTrialsInput = {
+  id?: string
+  classId: string
+  scheduleId?: string | null
+  startsAt: Date | string
+  endsAt: Date | string
+  status?: $Enums.SessionStatus
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutSessionInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type ClassSessionCreateOrConnectWithoutFreeTrialsInput = {
+  where: Prisma.ClassSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClassSessionCreateWithoutFreeTrialsInput, Prisma.ClassSessionUncheckedCreateWithoutFreeTrialsInput>
+}
+
+export type ClassSessionUpsertWithoutFreeTrialsInput = {
+  update: Prisma.XOR<Prisma.ClassSessionUpdateWithoutFreeTrialsInput, Prisma.ClassSessionUncheckedUpdateWithoutFreeTrialsInput>
+  create: Prisma.XOR<Prisma.ClassSessionCreateWithoutFreeTrialsInput, Prisma.ClassSessionUncheckedCreateWithoutFreeTrialsInput>
+  where?: Prisma.ClassSessionWhereInput
+}
+
+export type ClassSessionUpdateToOneWithWhereWithoutFreeTrialsInput = {
+  where?: Prisma.ClassSessionWhereInput
+  data: Prisma.XOR<Prisma.ClassSessionUpdateWithoutFreeTrialsInput, Prisma.ClassSessionUncheckedUpdateWithoutFreeTrialsInput>
+}
+
+export type ClassSessionUpdateWithoutFreeTrialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
+  class?: Prisma.ClassUpdateOneRequiredWithoutSessionsNestedInput
+  schedule?: Prisma.ScheduleUpdateOneWithoutSessionsNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUpdateManyWithoutSessionNestedInput
+}
+
+export type ClassSessionUncheckedUpdateWithoutFreeTrialsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  classId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionCreateManyClassInput = {
@@ -628,6 +812,8 @@ export type ClassSessionUpdateWithoutClassInput = {
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
   schedule?: Prisma.ScheduleUpdateOneWithoutSessionsNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionUncheckedUpdateWithoutClassInput = {
@@ -637,6 +823,8 @@ export type ClassSessionUncheckedUpdateWithoutClassInput = {
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionUncheckedUpdateManyWithoutClassInput = {
@@ -662,6 +850,8 @@ export type ClassSessionUpdateWithoutScheduleInput = {
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
   class?: Prisma.ClassUpdateOneRequiredWithoutSessionsNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionUncheckedUpdateWithoutScheduleInput = {
@@ -671,6 +861,8 @@ export type ClassSessionUncheckedUpdateWithoutScheduleInput = {
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSessionStatusFieldUpdateOperationsInput | $Enums.SessionStatus
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutSessionNestedInput
+  invoiceSnapshots?: Prisma.InvoiceSessionSnapshotUncheckedUpdateManyWithoutSessionNestedInput
+  freeTrials?: Prisma.FreeTrialUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type ClassSessionUncheckedUpdateManyWithoutScheduleInput = {
@@ -688,10 +880,14 @@ export type ClassSessionUncheckedUpdateManyWithoutScheduleInput = {
 
 export type ClassSessionCountOutputType = {
   attendance: number
+  invoiceSnapshots: number
+  freeTrials: number
 }
 
 export type ClassSessionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendance?: boolean | ClassSessionCountOutputTypeCountAttendanceArgs
+  invoiceSnapshots?: boolean | ClassSessionCountOutputTypeCountInvoiceSnapshotsArgs
+  freeTrials?: boolean | ClassSessionCountOutputTypeCountFreeTrialsArgs
 }
 
 /**
@@ -711,6 +907,20 @@ export type ClassSessionCountOutputTypeCountAttendanceArgs<ExtArgs extends runti
   where?: Prisma.AttendanceWhereInput
 }
 
+/**
+ * ClassSessionCountOutputType without action
+ */
+export type ClassSessionCountOutputTypeCountInvoiceSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceSessionSnapshotWhereInput
+}
+
+/**
+ * ClassSessionCountOutputType without action
+ */
+export type ClassSessionCountOutputTypeCountFreeTrialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FreeTrialWhereInput
+}
+
 
 export type ClassSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -722,6 +932,8 @@ export type ClassSessionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.ClassSession$scheduleArgs<ExtArgs>
   attendance?: boolean | Prisma.ClassSession$attendanceArgs<ExtArgs>
+  invoiceSnapshots?: boolean | Prisma.ClassSession$invoiceSnapshotsArgs<ExtArgs>
+  freeTrials?: boolean | Prisma.ClassSession$freeTrialsArgs<ExtArgs>
   _count?: boolean | Prisma.ClassSessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["classSession"]>
 
@@ -761,6 +973,8 @@ export type ClassSessionInclude<ExtArgs extends runtime.Types.Extensions.Interna
   class?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.ClassSession$scheduleArgs<ExtArgs>
   attendance?: boolean | Prisma.ClassSession$attendanceArgs<ExtArgs>
+  invoiceSnapshots?: boolean | Prisma.ClassSession$invoiceSnapshotsArgs<ExtArgs>
+  freeTrials?: boolean | Prisma.ClassSession$freeTrialsArgs<ExtArgs>
   _count?: boolean | Prisma.ClassSessionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClassSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -778,6 +992,8 @@ export type $ClassSessionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     class: Prisma.$ClassPayload<ExtArgs>
     schedule: Prisma.$SchedulePayload<ExtArgs> | null
     attendance: Prisma.$AttendancePayload<ExtArgs>[]
+    invoiceSnapshots: Prisma.$InvoiceSessionSnapshotPayload<ExtArgs>[]
+    freeTrials: Prisma.$FreeTrialPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1183,6 +1399,8 @@ export interface Prisma__ClassSessionClient<T, Null = never, ExtArgs extends run
   class<T extends Prisma.ClassDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassDefaultArgs<ExtArgs>>): Prisma.Prisma__ClassClient<runtime.Types.Result.GetResult<Prisma.$ClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   schedule<T extends Prisma.ClassSession$scheduleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassSession$scheduleArgs<ExtArgs>>): Prisma.Prisma__ScheduleClient<runtime.Types.Result.GetResult<Prisma.$SchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attendance<T extends Prisma.ClassSession$attendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassSession$attendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoiceSnapshots<T extends Prisma.ClassSession$invoiceSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassSession$invoiceSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceSessionSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  freeTrials<T extends Prisma.ClassSession$freeTrialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassSession$freeTrialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FreeTrialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1659,6 +1877,54 @@ export type ClassSession$attendanceArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AttendanceScalarFieldEnum | Prisma.AttendanceScalarFieldEnum[]
+}
+
+/**
+ * ClassSession.invoiceSnapshots
+ */
+export type ClassSession$invoiceSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InvoiceSessionSnapshot
+   */
+  select?: Prisma.InvoiceSessionSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InvoiceSessionSnapshot
+   */
+  omit?: Prisma.InvoiceSessionSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceSessionSnapshotInclude<ExtArgs> | null
+  where?: Prisma.InvoiceSessionSnapshotWhereInput
+  orderBy?: Prisma.InvoiceSessionSnapshotOrderByWithRelationInput | Prisma.InvoiceSessionSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceSessionSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceSessionSnapshotScalarFieldEnum | Prisma.InvoiceSessionSnapshotScalarFieldEnum[]
+}
+
+/**
+ * ClassSession.freeTrials
+ */
+export type ClassSession$freeTrialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FreeTrial
+   */
+  select?: Prisma.FreeTrialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FreeTrial
+   */
+  omit?: Prisma.FreeTrialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FreeTrialInclude<ExtArgs> | null
+  where?: Prisma.FreeTrialWhereInput
+  orderBy?: Prisma.FreeTrialOrderByWithRelationInput | Prisma.FreeTrialOrderByWithRelationInput[]
+  cursor?: Prisma.FreeTrialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FreeTrialScalarFieldEnum | Prisma.FreeTrialScalarFieldEnum[]
 }
 
 /**
