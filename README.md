@@ -1,5 +1,7 @@
 # ClassFlow
 
+[![ClassFlow CI](https://github.com/makeit-master/Class_Management_System/actions/workflows/classflow.yml/badge.svg?branch=main&event=push)](https://github.com/makeit-master/Class_Management_System/actions/workflows/classflow.yml)
+
 Quản lý lớp, học sinh, giáo viên, ghi danh, điểm danh, lịch học, báo cáo, sổ điểm và điểm thưởng.
 
 ## Chạy local
