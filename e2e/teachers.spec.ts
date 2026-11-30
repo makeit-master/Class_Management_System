@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 test("teacher forms persist through reload and show API conflicts", async ({
   page,
-}) => {
+}, testInfo) => {
   let teacher = {
     id: "00000000-0000-4000-8000-000000000020",
     employeeCode: "EMP20",
@@ -104,7 +104,7 @@ test("teacher forms persist through reload and show API conflicts", async ({
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(page.getByText("Inactive", { exact: true })).toBeVisible();
   await page.screenshot({
-    path: "docs/evidence/m20-teachers-dark.png",
+    path: testInfo.outputPath("m20-teachers-dark.png"),
     fullPage: true,
   });
   await page.getByRole("button", { name: "View profile" }).click();
@@ -113,7 +113,7 @@ test("teacher forms persist through reload and show API conflicts", async ({
   await expect(page.getByText("Active", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Light Mode", exact: true }).click();
   await page.screenshot({
-    path: "docs/evidence/m20-teachers-light.png",
+    path: testInfo.outputPath("m20-teachers-light.png"),
     fullPage: true,
   });
   for (const width of [820, 390, 320]) {

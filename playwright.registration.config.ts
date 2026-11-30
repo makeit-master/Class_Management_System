@@ -8,6 +8,6 @@ export default defineConfig({
     command:
       "npm run dev --workspace=@cms/web -- --host 127.0.0.1 --port 5173 --strictPort",
     url: "http://127.0.0.1:5173",
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
   },
 });

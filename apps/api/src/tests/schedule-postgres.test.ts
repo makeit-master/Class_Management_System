@@ -49,6 +49,9 @@ test(
     const address = server.address();
     assert.ok(address && typeof address !== "string");
     const { port } = address;
+    const readiness = await fetch(`http://127.0.0.1:${port}/api/health/ready`);
+    assert.equal(readiness.status, 200);
+    assert.deepEqual(await readiness.json(), { status: "ready" });
 
     const adminId = randomUUID();
     const userIds = [adminId];
