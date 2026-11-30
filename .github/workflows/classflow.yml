@@ -1,0 +1,209 @@
+name: ClassFlow
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Release target
+        type: choice
+        options: [staging, production]
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DIRECT_URL: postgresql://unused:unused@127.0.0.1:1/unused
+      DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
+      AUTH_JWT_SECRET: isolated-ci-regression-placeholder-only
+      CLASSFLOW_API_PROXY_TARGET: http://127.0.0.1:1
+      RUN_SCHEDULE_DB_TESTS: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm exec --workspace=@cms/api -- prisma generate
+      - run: npm run build --workspace=@cms/api
+      - run: npm run build
+      - run: npm run lint
+      - name: Backend regression
+        run: |
+          set -o pipefail
+          node --import tsx --test "apps/api/src/tests/*.test.ts" | tee backend-tests.log
+      - run: npm exec -- playwright install --with-deps chromium
+      - name: Playwright regression
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/results.xml
+        run: npm exec -- playwright test -c e2e/session-list.config.ts --forbid-only --reporter=line,junit --trace=retain-on-failure --output=test-results/core
+      - name: Account and registration browser regression
+        if: '!cancelled()'
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/registration.xml
+        run: npm exec -- playwright test -c playwright.registration.config.ts --forbid-only --reporter=line,junit --trace=retain-on-failure --output=test-results/registration
+      - name: Teacher browser regression
+        if: '!cancelled()'
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/teachers.xml
+        run: npm exec -- playwright test -c e2e/teachers.config.ts --forbid-only --reporter=line,junit --trace=retain-on-failure --output=test-results/teachers
+      - name: Check Vercel package
+        env:
+          API_ORIGIN: https://api.example.invalid
+        run: node scripts/deploy/package-vercel.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-results
+          path: |
+            backend-tests.log
+            playwright-report/
+            test-results/
+            artifacts/auth-ui/
+          if-no-files-found: ignore
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: classflow_ci
+          POSTGRES_PASSWORD: classflow_ci
+          POSTGRES_DB: classflow_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U classflow_ci -d classflow_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DIRECT_URL: postgresql://classflow_ci:classflow_ci@127.0.0.1:5432/classflow_test
+      SCHEDULE_TEST_DATABASE_URL: postgresql://classflow_ci:classflow_ci@127.0.0.1:5432/classflow_test
+      RUN_SCHEDULE_DB_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm exec --workspace=@cms/api -- prisma generate
+      - run: npm exec --workspace=@cms/api -- prisma migrate deploy
+      - name: PostgreSQL regression and concurrency
+        run: |
+          set -o pipefail
+          node --import tsx --test apps/api/src/tests/schedule-postgres.test.ts | tee postgres-tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-results
+          path: postgres-tests.log
+          if-no-files-found: ignore
+
+  release:
+    needs: [regression, postgres]
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.base.ref == 'main' &&
+       vars.ENABLE_PREVIEWS == 'true') ||
+      (github.ref == 'refs/heads/main' &&
+       ((github.event_name == 'workflow_dispatch' &&
+         (inputs.target == 'staging' || vars.ENABLE_PRODUCTION == 'true')) ||
+        (github.event_name == 'push' && vars.ENABLE_PRODUCTION == 'true' &&
+         vars.ENABLE_AUTO_PRODUCTION == 'true')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'pull_request' && 'preview' || inputs.target || 'production' }}
+    concurrency:
+      group: classflow-${{ github.event_name == 'pull_request' && format('preview-{0}', github.event.pull_request.number) || inputs.target || 'production' }}
+      cancel-in-progress: false
+    env:
+      API_ORIGIN: ${{ vars.API_ORIGIN }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/deploy/package-vercel.mjs
+      - name: Validate release configuration
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'preview' || inputs.target || 'production' }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+        run: |
+          test -n "$VERCEL_ORG_ID"
+          test -n "$VERCEL_PROJECT_ID"
+          test -n "$VERCEL_TOKEN"
+          if [[ "$TARGET" != "preview" ]]; then
+            [[ "$WEB_ORIGIN" =~ ^https://[a-zA-Z0-9.-]+/?$ ]]
+          fi
+          [[ "$VERCEL_CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - name: Install Vercel CLI
+        run: npm install --global "vercel@$VERCEL_CLI_VERSION"
+      - name: Confirm main still points to the tested commit
+        if: github.event_name != 'pull_request'
+        run: |
+          read -r deployed_ref _ < <(git ls-remote origin refs/heads/main)
+          test "$deployed_ref" = "$GITHUB_SHA"
+      - name: Release the tested API commit
+        if: github.event_name != 'pull_request'
+        env:
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: node scripts/deploy/release-render.mjs
+      - name: Verify API readiness
+        run: curl --fail --silent --show-error --max-time 90 --retry 3 "${API_ORIGIN%/}/api/health/ready" | jq -e '.status == "ready"'
+      - name: Release web application
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'preview' || inputs.target || 'production' }}
+        run: |
+          flags=()
+          if [[ "$TARGET" != "preview" ]]; then flags+=(--prod); fi
+          url=$(vercel deploy --prebuilt --yes --token "$VERCEL_TOKEN" "${flags[@]}")
+          printf 'Frontend deployment %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$url" =~ ^https://[a-zA-Z0-9.-]+\.vercel\.app/?$ ]]
+          echo "DEPLOYED_WEB_URL=${url%/}" >> "$GITHUB_ENV"
+      - name: Smoke test deployed frontend
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'preview' || inputs.target || 'production' }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+        run: |
+          root="$DEPLOYED_WEB_URL"
+          if [[ "$TARGET" != "preview" ]]; then
+            [[ "$WEB_ORIGIN" =~ ^https://[a-zA-Z0-9.-]+/?$ ]]
+            root="${WEB_ORIGIN%/}"
+          fi
+          headers=()
+          if [[ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ]]; then
+            headers+=(-H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET")
+          fi
+          curl -fsS --max-time 90 "${headers[@]}" "$root/login" -o frontend.html
+          grep -q 'id="root"' frontend.html
+          curl -fsS --max-time 90 "${headers[@]}" "$root/api/health/ready" | jq -e '.status == "ready"'
+          status=$(curl -sS --max-time 30 "${headers[@]}" -o auth-check.json -w '%{http_code}' "$root/api/auth/me")
+          test "$status" = 401
+          jq -e '.success == false' auth-check.json
