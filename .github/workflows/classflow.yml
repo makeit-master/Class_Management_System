@@ -3,7 +3,7 @@ name: ClassFlow
 on:
   pull_request:
   push:
-    branches: ['**']
+    branches: ["**"]
   workflow_dispatch:
     inputs:
       target:
@@ -50,12 +50,12 @@ jobs:
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/results.xml
         run: npm exec -- playwright test -c e2e/session-list.config.ts --forbid-only --reporter=line,junit --trace=retain-on-failure --output=test-results/core
       - name: Account and registration browser regression
-        if: '!cancelled()'
+        if: "!cancelled()"
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/registration.xml
         run: npm exec -- playwright test -c playwright.registration.config.ts --forbid-only --reporter=line,junit --trace=retain-on-failure --output=test-results/registration
       - name: Teacher browser regression
-        if: '!cancelled()'
+        if: "!cancelled()"
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/teachers.xml
         run: npm exec -- playwright test -c e2e/teachers.config.ts --forbid-only --reporter=line,junit --trace=retain-on-failure --output=test-results/teachers
@@ -63,6 +63,8 @@ jobs:
         env:
           API_ORIGIN: https://api.example.invalid
         run: node scripts/deploy/package-vercel.mjs
+      - name: Deployment smoke regression
+        run: node --test scripts/deploy/smoke-test.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -174,7 +176,7 @@ jobs:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
         run: node scripts/deploy/release-render.mjs
       - name: Verify API readiness
-        run: curl --fail --silent --show-error --max-time 90 --retry 3 "${API_ORIGIN%/}/api/health/ready" | jq -e '.status == "ready"'
+        run: node scripts/deploy/smoke-test.mjs api
       - name: Release web application
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -191,19 +193,4 @@ jobs:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           TARGET: ${{ github.event_name == 'pull_request' && 'preview' || inputs.target || 'production' }}
           WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
-        run: |
-          root="$DEPLOYED_WEB_URL"
-          if [[ "$TARGET" != "preview" ]]; then
-            [[ "$WEB_ORIGIN" =~ ^https://[a-zA-Z0-9.-]+/?$ ]]
-            root="${WEB_ORIGIN%/}"
-          fi
-          headers=()
-          if [[ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ]]; then
-            headers+=(-H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET")
-          fi
-          curl -fsS --max-time 90 "${headers[@]}" "$root/login" -o frontend.html
-          grep -q 'id="root"' frontend.html
-          curl -fsS --max-time 90 "${headers[@]}" "$root/api/health/ready" | jq -e '.status == "ready"'
-          status=$(curl -sS --max-time 30 "${headers[@]}" -o auth-check.json -w '%{http_code}' "$root/api/auth/me")
-          test "$status" = 401
-          jq -e '.success == false' auth-check.json
+        run: node scripts/deploy/smoke-test.mjs web
