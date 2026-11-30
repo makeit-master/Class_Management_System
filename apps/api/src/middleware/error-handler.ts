@@ -82,6 +82,22 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
+  // Prisma's PostgreSQL adapter can surface a serialization conflict directly
+  // when COMMIT fails, before Prisma converts it to P2034.
+  if (error instanceof Error && error.constructor.name === "DriverAdapterError") {
+    const cause = error.cause as { kind?: string; originalCode?: string } | undefined;
+    if (cause?.kind === "TransactionWriteConflict" && cause.originalCode === "40001") {
+      res.status(409).json({
+        success: false,
+        error: {
+          code: "TRANSACTION_CONFLICT",
+          message: "A concurrent change prevented the transaction. Please try again.",
+        },
+      });
+      return;
+    }
+  }
+
   // Unexpected errors must not expose internal details.
   console.error(
     "Unhandled API error",

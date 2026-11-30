@@ -78,6 +78,15 @@ test("M21.4.3 - Session Conflict and Data Integrity", async (t) => {
   const sessions: SessionRow[] = [];
 
   let simulateTransactionConflict = false;
+  let simulateCommitConflict = false;
+
+  class DriverAdapterError extends Error {
+    constructor() {
+      super("TransactionWriteConflict", {
+        cause: { kind: "TransactionWriteConflict", originalCode: "40001" },
+      });
+    }
+  }
 
   function mock(target: object, key: string, fn: unknown) {
     const obj = target as Record<string, unknown>;
@@ -288,6 +297,7 @@ test("M21.4.3 - Session Conflict and Data Integrity", async (t) => {
     ) => {
       assert.equal(options.isolationLevel, "Serializable");
 
+      if (simulateCommitConflict) throw new DriverAdapterError();
       if (simulateTransactionConflict) {
         throw Object.assign(new Error("Concurrent transaction conflict"), {
           code: "P2034",
@@ -536,6 +546,17 @@ test("M21.4.3 - Session Conflict and Data Integrity", async (t) => {
       assert.equal(result.error.code, "SESSION_CONFLICT");
 
       assert.equal(sessions.length, 1);
+    });
+
+    await check("A serialization failure during commit returns HTTP 409", async () => {
+      simulateCommitConflict = true;
+      const result = await request(
+        "PATCH",
+        updatePath(sessions[0].id),
+        409,
+        payload("21:00", "22:00"),
+      );
+      assert.equal(result.error.code, "TRANSACTION_CONFLICT");
     });
   } finally {
     await new Promise<void>((resolve) => {
