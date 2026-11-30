@@ -1,101 +1,12 @@
-# Class Management System
+# ClassFlow
 
-Hệ thống quản lý lớp học dành cho gia sư và các lớp học nhỏ.
+Quản lý lớp, học sinh, giáo viên, ghi danh, điểm danh, lịch học, báo cáo, sổ điểm và điểm thưởng.
 
-## Công nghệ sử dụng
+## Chạy local
 
-- Frontend: React, TypeScript, Vite
-- Backend: Node.js, Express, TypeScript
-- Database: PostgreSQL
-- ORM: Prisma
+1. Dùng Node.js 24 và chạy `npm ci` tại thư mục gốc.
+2. Sao chép `apps/api/.env.example` thành `apps/api/.env` và cấu hình PostgreSQL local. Tạo khóa JWT ngẫu nhiên riêng dài ít nhất 32 byte. Sao chép `apps/web/.env.example` khi cần cấu hình Google Sign-In.
+3. Khi đã xác nhận `DIRECT_URL` trỏ tới DB local, chạy `npm exec --workspace=@cms/api -- prisma migrate deploy`.
+4. Chạy `npm run dev:api` và `npm run dev:web` ở hai terminal. Vite chuyển tiếp `/api` sang API local.
 
-## Yêu cầu môi trường
-
-Cài đặt trước:
-
-- Node.js (LTS)
-- npm
-- Docker Desktop (nếu chạy PostgreSQL bằng Docker)
-
-## Cài đặt và khởi chạy
-
-### 1. Clone repository
-
-```bash
-git clone <repository-url>
-cd class-management-system
-```
-
-### 2. Cài đặt dependencies
-
-Chạy tại thư mục gốc dự án:
-
-```bash
-npm install
-```
-
-### 3. Cấu hình môi trường
-
-Tạo file `.env` dựa trên `.env.example`:
-
-```bash
-cp .env.example .env
-```
-
-Cập nhật các biến môi trường trong `.env`, đặc biệt là `DATABASE_URL` và các biến xác thực.
-
-### 4. Khởi chạy PostgreSQL
-
-Nếu dự án sử dụng Docker Compose:
-
-```bash
-docker compose up -d
-```
-
-### 5. Khởi tạo database
-
-Chạy migration Prisma:
-
-```bash
-npm run db:migrate
-```
-
-Nếu dự án có dữ liệu mẫu:
-
-```bash
-npm run db:seed
-```
-
-### 6. Chạy ứng dụng
-
-Mở terminal tại thư mục gốc và chạy frontend:
-
-```bash
-npm run dev:web
-```
-
-Mở một terminal khác để chạy backend:
-
-```bash
-npm run dev:api
-```
-
-Frontend và backend sẽ chạy tại các địa chỉ được cấu hình trong terminal hoặc file cấu hình môi trường.
-
-## Các lệnh thường dùng
-
-| Lệnh | Mô tả |
-|---|---|
-| `npm install` | Cài đặt dependencies |
-| `npm run dev:web` | Chạy frontend |
-| `npm run dev:api` | Chạy backend |
-| `npm run build` | Build các workspace |
-| `npm run db:migrate` | Chạy database migrations |
-| `npm run db:seed` | Nạp dữ liệu mẫu |
-| `npm run db:studio` | Mở Prisma Studio |
-
-## Ghi chú
-
-- Chạy các lệnh npm ở thư mục gốc, trừ khi có hướng dẫn khác.
-- Không commit file `.env` hoặc thông tin bí mật lên Git.
-- Các lệnh trên phụ thuộc vào scripts được khai báo trong `package.json`. Nếu cấu trúc hoặc scripts của dự án thay đổi, hãy cập nhật README tương ứng.
+`npm run build --workspace=@cms/api` build API. `npm run build` build web. `npm run lint` kiểm tra web. Xem [hướng dẫn triển khai](docs/deployment.md) để chạy kiểm thử với PostgreSQL riêng và thiết lập staging, CI/CD, production.
