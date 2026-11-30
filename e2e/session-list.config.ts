@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Isolated UI contract tests: API responses are intercepted in the browser.
-// The real database is not used by either spec.
 export default defineConfig({
   testDir: ".",
   testMatch: [
@@ -9,6 +8,7 @@ export default defineConfig({
     "attendance-workflow.spec.ts",
     "monthly-reports.spec.ts",
     "schedule-workflow.spec.ts",
+    "gradebook-workflow.spec.ts",
   ],
   use: { baseURL: "http://127.0.0.1:5184", ...devices["Desktop Chrome"] },
   webServer: {

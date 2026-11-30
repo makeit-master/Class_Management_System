@@ -1,4 +1,4 @@
-import { confirmAttendanceNavigation } from "../../lib/unsaved-changes";
+import { confirmNavigation } from "../../lib/unsaved-changes";
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
@@ -115,8 +115,7 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                   aria-label="Class"
                   value={classId}
                   onChange={(event) => {
-                    if (confirmAttendanceNavigation())
-                      setClassId(event.target.value);
+                    if (confirmNavigation()) setClassId(event.target.value);
                   }}
                 >
                   <option value="">Choose a class</option>
@@ -135,7 +134,7 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                   <button
                     disabled={page <= 1}
                     onClick={() => {
-                      if (!confirmAttendanceNavigation()) return;
+                      if (!confirmNavigation()) return;
                       setClassId("");
                       setPage(page - 1);
                     }}
@@ -148,7 +147,7 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                   <button
                     disabled={page >= data.pagination.totalPages}
                     onClick={() => {
-                      if (!confirmAttendanceNavigation()) return;
+                      if (!confirmNavigation()) return;
                       setClassId("");
                       setPage(page + 1);
                     }}
@@ -215,7 +214,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
             aria-label="Status"
             value={status}
             onChange={(event) => {
-              if (!confirmAttendanceNavigation()) return;
+              if (!confirmNavigation()) return;
               setStatus(event.target.value as SessionStatus | "");
               setPage(1);
               setSelected(null);
@@ -278,7 +277,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
                             onClick={() => {
                               if (
                                 selected?.id !== session.id &&
-                                !confirmAttendanceNavigation()
+                                !confirmNavigation()
                               )
                                 return;
                               setSelected(session);
@@ -299,7 +298,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
               <button
                 disabled={page <= 1}
                 onClick={() => {
-                  if (!confirmAttendanceNavigation()) return;
+                  if (!confirmNavigation()) return;
                   setPage(page - 1);
                   setSelected(null);
                 }}
@@ -313,7 +312,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
               <button
                 disabled={page >= data.pagination.totalPages}
                 onClick={() => {
-                  if (!confirmAttendanceNavigation()) return;
+                  if (!confirmNavigation()) return;
                   setPage(page + 1);
                   setSelected(null);
                 }}
@@ -338,7 +337,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
           </p>
           <button
             onClick={() => {
-              if (confirmAttendanceNavigation()) setSelected(null);
+              if (confirmNavigation()) setSelected(null);
             }}
           >
             Clear selection

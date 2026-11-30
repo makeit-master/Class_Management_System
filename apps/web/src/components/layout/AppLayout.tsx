@@ -1,5 +1,5 @@
 import RegistrationReview from "../../pages/RegistrationReview";
-import { confirmAttendanceNavigation } from "../../lib/unsaved-changes";
+import { confirmNavigation } from "../../lib/unsaved-changes";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import DashboardPage from "../../features/dashboard/DashboardPage";
@@ -46,7 +46,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       return;
     }
 
-    if (page !== activePage && !confirmAttendanceNavigation()) return;
+    if (page !== activePage && !confirmNavigation()) return;
     drawer.current?.close();
     if (page !== activePage) setStudentDetail(false);
     setActivePage(page);
@@ -61,7 +61,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   };
 
   const handleLogout = () => {
-    if (!confirmAttendanceNavigation()) return;
+    if (!confirmNavigation()) return;
     logout();
   };
 

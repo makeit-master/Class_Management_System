@@ -4,7 +4,10 @@ import express from "express";
 import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { classRouter } from "./routes/class.routes.js";
-import { assessmentRouter } from "./routes/assessment.routes.js";
+import {
+  assessmentRouter,
+  gradebookRouter,
+} from "./routes/assessment.routes.js";
 import { studentRouter } from "./routes/student.routes.js";
 import { enrollmentRouter } from "./routes/enrollment.routes.js";
 import { sessionRouter } from "./routes/session.routes.js";
@@ -25,6 +28,7 @@ app.use(express.json({ limit: "100kb" }));
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/classes/:classId/assessments", assessmentRouter);
+app.use("/api/classes/:classId/gradebook", gradebookRouter);
 app.use("/api/classes", classRouter);
 app.use("/api/teachers", teacherRouter);
 app.use("/api/students", studentRouter);
