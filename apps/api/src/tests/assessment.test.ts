@@ -25,10 +25,11 @@ test("M22.2.1 assessment HTTP regression", async (t) => {
         classId: string;
         title: string;
         maxScore: InstanceType<typeof Prisma.Decimal>;
+        weight: InstanceType<typeof Prisma.Decimal> | null;
       }
     | undefined;
   type Key = { id: string; classId: string };
-  type Fields = { title?: string; maxScore?: number };
+  type Fields = { title?: string; maxScore?: number; weight?: number | null };
   const tx = {
     $queryRaw: async (
       sql: TemplateStringsArray,
@@ -56,12 +57,18 @@ test("M22.2.1 assessment HTTP regression", async (t) => {
       create: async ({
         data,
       }: {
-        data: { classId: string; title: string; maxScore: number };
+        data: {
+          classId: string;
+          title: string;
+          maxScore: number;
+          weight?: number | null;
+        };
       }) =>
         (assessment = {
           ...data,
           id,
           maxScore: new Prisma.Decimal(data.maxScore),
+          weight: data.weight == null ? null : new Prisma.Decimal(data.weight),
         }),
       update: async ({ where, data }: { where: Key; data: Fields }) => {
         assert.ok(assessment);
@@ -69,6 +76,9 @@ test("M22.2.1 assessment HTTP regression", async (t) => {
         if (data.title !== undefined) assessment.title = data.title;
         if (data.maxScore !== undefined)
           assessment.maxScore = new Prisma.Decimal(data.maxScore);
+        if (data.weight !== undefined)
+          assessment.weight =
+            data.weight === null ? null : new Prisma.Decimal(data.weight);
         return assessment;
       },
       delete: async ({ where }: { where: Key }) => {
@@ -158,7 +168,10 @@ test("M22.2.1 assessment HTTP regression", async (t) => {
       await request("POST", list, 400, "admin", { ...payload, maxScore });
     }
     await request("POST", list, 400, "admin", { ...payload, title: "  " });
-    await request("POST", list, 400, "admin", { ...payload, weight: 20 });
+    for (const weight of [0, -1, 0.001, 1000, "20"]) {
+      await request("POST", list, 400, "admin", { ...payload, weight });
+      await request("PATCH", item, 400, "admin", { weight });
+    }
     await request("PATCH", item, 400, "admin", {});
     await request("PATCH", item, 400, "admin", { classId: otherClassId });
     assert.equal(assessment, undefined);
@@ -167,9 +180,13 @@ test("M22.2.1 assessment HTTP regression", async (t) => {
   await t.test(
     "CRUD, class isolation, and protection of recorded grades",
     async () => {
-      const created = await request("POST", list, 201, "assigned", payload);
+      const created = await request("POST", list, 201, "assigned", {
+        ...payload,
+        weight: 20.25,
+      });
       assert.equal(created.data.title, "Quiz 1");
       assert.equal(created.data.maxScore, "10.25");
+      assert.equal(created.data.weight, "20.25");
       assert.equal((await request("GET", list, 200)).data[0].id, id);
       assert.equal((await request("GET", item, 200, "assigned")).data.id, id);
       const foreign = `/${otherClassId}/assessments/${id}`;
@@ -184,6 +201,13 @@ test("M22.2.1 assessment HTTP regression", async (t) => {
       });
       assert.equal(updated.data.maxScore, "8.25");
       assert.equal(updated.data.title, "Quiz");
+      assert.equal(updated.data.weight, "20.25");
+      await request("PATCH", item, 404, "other", { weight: 10 });
+      assert.equal(
+        (await request("PATCH", item, 200, "assigned", { weight: null })).data
+          .weight,
+        null,
+      );
       grade = 0;
       await request("DELETE", item, 409, "assigned");
       archivedAt = new Date();

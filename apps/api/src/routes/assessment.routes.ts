@@ -14,9 +14,15 @@ gradebookRouter.use(requireAuth);
 const idSchema = z.uuid();
 const hasScorePrecision = (value: number) =>
   new Prisma.Decimal(value).decimalPlaces() <= 2;
+const weightSchema = z
+  .number()
+  .positive()
+  .max(999.99)
+  .refine(hasScorePrecision);
 const fields = z.strictObject({
   title: z.string().trim().min(1).max(120),
   maxScore: z.number().positive().max(999999.99).refine(hasScorePrecision),
+  weight: weightSchema.nullable().optional(),
 });
 const changes = fields
   .partial()
@@ -204,7 +210,7 @@ gradebookRouter.get<{ classId: string }>("/", async (req, res) => {
       const assessments = await tx.assessment.findMany({
         where: { classId },
         orderBy: [...assessmentOrder],
-        select: { id: true, title: true, maxScore: true },
+        select: { id: true, title: true, maxScore: true, weight: true },
       });
       const enrollments = await tx.enrollment.findMany({
         where: { classId },
@@ -221,7 +227,42 @@ gradebookRouter.get<{ classId: string }>("/", async (req, res) => {
           },
         },
       });
-      return { assessments, enrollments };
+      const equalWeights = assessments.every(({ weight }) => weight === null);
+      const weightMode = equalWeights
+        ? "equal"
+        : assessments.every(({ weight }) => weight?.gt(0))
+          ? "weighted"
+          : "incomplete";
+      const columns = new Map(assessments.map((column) => [column.id, column]));
+      return {
+        assessments,
+        weightMode,
+        enrollments: enrollments.map((enrollment) => {
+          let total = new Prisma.Decimal(0);
+          let weightTotal = new Prisma.Decimal(0);
+          if (weightMode !== "incomplete") {
+            for (const grade of enrollment.grades) {
+              const column = columns.get(grade.assessmentId)!;
+              const weight = column.weight ?? 1;
+              total = total.plus(
+                new Prisma.Decimal(grade.score)
+                  .times(weight)
+                  .div(column.maxScore),
+              );
+              weightTotal = weightTotal.plus(weight);
+            }
+          }
+          return {
+            ...enrollment,
+            average: weightTotal.isZero()
+              ? null
+              : total
+                  .times(10)
+                  .div(weightTotal)
+                  .toFixed(2, Prisma.Decimal.ROUND_HALF_UP),
+          };
+        }),
+      };
     },
   );
   res.json({ success: true, data });

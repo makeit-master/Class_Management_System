@@ -21,7 +21,13 @@ test("M22 gradebook HTTP scope, batch validation and history", async (t) => {
     id: assessmentId,
     title: "Quiz",
     maxScore: new Prisma.Decimal("10.25"),
+    weight: null,
   };
+  type Column = Omit<typeof column, "weight"> & {
+    weight: typeof column.maxScore | null;
+  };
+  let columns: Column[] = [column];
+  let extraGrades: { assessmentId: string; score: string }[] = [];
   const scores = new Map<string, string>();
   let classArchived = false;
   let studentArchived = false;
@@ -57,7 +63,7 @@ test("M22 gradebook HTTP scope, batch validation and history", async (t) => {
     assessment: {
       findMany: async ({ where }: { where: { classId: string } }) => {
         assert.equal(where.classId, classId);
-        return [column];
+        return columns;
       },
     },
     enrollment: {
@@ -69,18 +75,24 @@ test("M22 gradebook HTTP scope, batch validation and history", async (t) => {
         select: { grades: { where: { assessmentId: { in: string[] } } } };
       }) => {
         assert.equal(where.classId, classId);
-        assert.deepEqual(select.grades.where.assessmentId.in, [assessmentId]);
+        assert.deepEqual(
+          select.grades.where.assessmentId.in,
+          columns.map(({ id }) => id),
+        );
         return [enrollmentId, secondId].map((id) => ({
           id,
           status: dropped ? "DROPPED" : "ACTIVE",
           student: {
             fullName: "Test Student",
             studentCode: "ST1",
-            archivedAt: null,
+            archivedAt: studentArchived ? new Date() : null,
           },
-          grades: scores.has(id)
-            ? [{ assessmentId, score: scores.get(id) }]
-            : [],
+          grades: [
+            ...(scores.has(id)
+              ? [{ assessmentId, score: scores.get(id) }]
+              : []),
+            ...(id === enrollmentId ? extraGrades : []),
+          ],
         }));
       },
     },
@@ -123,7 +135,10 @@ test("M22 gradebook HTTP scope, batch validation and history", async (t) => {
     db,
     "$transaction",
     async (run: (client: typeof tx) => Promise<unknown>, options: unknown) => {
-      assert.deepEqual(options, { isolationLevel: "ReadCommitted", timeout: 15_000 });
+      assert.deepEqual(options, {
+        isolationLevel: "ReadCommitted",
+        timeout: 15_000,
+      });
       const before = new Map(scores);
       try {
         return await run(tx);
@@ -215,6 +230,7 @@ test("M22 gradebook HTTP scope, batch validation and history", async (t) => {
       const history = (await request(200, "assigned")).enrollments[0];
       assert.equal(history.status, "DROPPED");
       assert.equal(history.grades[0].score, "0");
+      assert.equal(history.average, "0.00");
       dropped = false;
       studentArchived = true;
       await request(409, "admin", [edit]);
@@ -226,6 +242,47 @@ test("M22 gradebook HTTP scope, batch validation and history", async (t) => {
       await request(200, "admin", [{ ...edit, score: 8 }]);
       assert.equal(scores.get(enrollmentId), "8");
       assert.equal(scores.size, 2);
+    },
+  );
+  await t.test(
+    "normalizes scales, renormalizes partial scores and reports incomplete weights",
+    async () => {
+      const project = randomUUID();
+      const exam = randomUUID();
+      const decimal = (value: number) => new Prisma.Decimal(value);
+      columns = [
+        { ...column, maxScore: decimal(10), weight: decimal(20) },
+        {
+          id: project,
+          title: "Project",
+          maxScore: decimal(100),
+          weight: decimal(30),
+        },
+        { id: exam, title: "Exam", maxScore: decimal(10), weight: decimal(50) },
+      ];
+      scores.delete(secondId);
+      extraGrades = [
+        { assessmentId: project, score: "75" },
+        { assessmentId: exam, score: "9" },
+      ];
+      const read = async (mode: string, average: string | null) => {
+        const result = await request(200, "assigned");
+        assert.equal(result.weightMode, mode);
+        assert.equal(result.enrollments[0].average, average);
+        assert.equal(result.enrollments[1].average, null);
+      };
+      await read("weighted", "8.35");
+      extraGrades.pop();
+      await read("weighted", "7.70");
+      scores.set(enrollmentId, "0");
+      await read("weighted", "4.50");
+      columns[0].weight = null;
+      await read("incomplete", null);
+      columns[0].weight = decimal(0);
+      await read("incomplete", null);
+      columns = columns.map((item) => ({ ...item, weight: null }));
+      studentArchived = true;
+      await read("equal", "3.75");
     },
   );
 });

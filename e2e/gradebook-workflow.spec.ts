@@ -1,7 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function openGradebook(page: Page, role: "ADMIN" | "TEACHER") {
-  const assessments = [{ id: "quiz", title: "Quiz", maxScore: "10.25" }];
+  const assessments: {
+    id: string;
+    title: string;
+    maxScore: string;
+    weight: string | null;
+  }[] = [{ id: "quiz", title: "Quiz", maxScore: "10.25", weight: null }];
   const saved: { enrollmentId: string; assessmentId: string; score: number }[] =
     [];
   let failNextSave = true;
@@ -41,16 +46,27 @@ async function openGradebook(page: Page, role: "ADMIN" | "TEACHER") {
       });
     }
     if (path === "/api/classes/class-b/gradebook") {
-      return ok({ assessments: [], enrollments: [] });
+      return ok({ assessments: [], enrollments: [], weightMode: "equal" });
     }
     if (path === "/api/classes/class-a/gradebook") {
+      const weighted = assessments.filter(
+        ({ weight }) => weight !== null,
+      ).length;
+      const weightMode =
+        weighted === 0
+          ? "equal"
+          : weighted === assessments.length
+            ? "weighted"
+            : "incomplete";
       return ok({
         assessments,
+        weightMode,
         enrollments: [
           {
             id: "active",
             status: "ACTIVE",
             student: { fullName: "Linh", studentCode: "ST1", archivedAt: null },
+            average: saved.length ? "0.00" : null,
             grades: saved.map(({ assessmentId, score }) => ({
               assessmentId,
               score: String(score),
@@ -60,6 +76,7 @@ async function openGradebook(page: Page, role: "ADMIN" | "TEACHER") {
             id: "dropped",
             status: "DROPPED",
             student: { fullName: "An", studentCode: "ST2", archivedAt: null },
+            average: weightMode === "incomplete" ? null : "7.80",
             grades: [{ assessmentId: "quiz", score: "8" }],
           },
         ],
@@ -76,22 +93,32 @@ async function openGradebook(page: Page, role: "ADMIN" | "TEACHER") {
       );
     }
     if (path === "/api/classes/class-a/assessments" && method === "POST") {
-      const { title, maxScore } = request.postDataJSON();
-      const column = { id: "custom", title, maxScore: String(maxScore) };
+      const { title, maxScore, weight } = request.postDataJSON();
+      const column = {
+        id: "custom",
+        title,
+        maxScore: String(maxScore),
+        weight: weight == null ? null : String(weight),
+      };
       assessments.push(column);
       return ok(column, 201);
     }
     if (
-      path === "/api/classes/class-a/assessments/custom" &&
+      path.startsWith("/api/classes/class-a/assessments/") &&
       method === "PATCH"
     ) {
-      const { title, maxScore } = request.postDataJSON();
-      assessments[1] = {
-        ...assessments[1],
+      const index = assessments.findIndex(({ id }) => path.endsWith(`/${id}`));
+      if (index === -1) return fail(404, "Assessment not found");
+      const { title, maxScore, weight } = request.postDataJSON();
+      assessments[index] = {
+        ...assessments[index],
         ...(title !== undefined && { title }),
         ...(maxScore !== undefined && { maxScore: String(maxScore) }),
+        ...(weight !== undefined && {
+          weight: weight === null ? null : String(weight),
+        }),
       };
-      return ok(assessments[1]);
+      return ok(assessments[index]);
     }
     if (
       path === "/api/classes/class-a/assessments/custom" &&
@@ -121,13 +148,19 @@ test("assigned teacher saves zero distinctly from ungraded, retries, and sees dr
   const score = page.getByRole("textbox", { name: "Linh (ST1) — Quiz" });
   await expect(score).toHaveValue("");
   const inactive = page.getByRole("row").filter({ hasText: "Inactive" });
+  const average = page
+    .getByRole("row", { name: /Linh/ })
+    .getByRole("cell")
+    .last();
   await expect(inactive).toContainText("8");
+  await expect(inactive).toContainText("7.80");
   await expect(inactive.getByRole("textbox")).toHaveCount(0);
   await score.fill("10.26");
   await expect(
     page.getByRole("button", { name: "Save grades (1)" }),
   ).toBeDisabled();
   await score.fill("0");
+  await expect(average).toHaveText("—0/1 graded");
   page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await expect(score).toHaveValue("0");
@@ -138,6 +171,7 @@ test("assigned teacher saves zero distinctly from ungraded, retries, and sees dr
   await expect(
     page.getByRole("status").filter({ hasText: "Grades saved." }),
   ).toBeVisible();
+  await expect(average).toHaveText("0.001/1 graded");
   expect(saved).toEqual([
     { enrollmentId: "active", assessmentId: "quiz", score: 0 },
   ]);
@@ -156,8 +190,21 @@ test("admin creates, renames and deletes an unused column while scored columns a
   await page.getByRole("button", { name: "Add assessment" }).click();
   await page.getByLabel("Assessment title").fill("Project");
   await page.getByLabel("Maximum score").fill("25.5");
+  await page.getByLabel("Relative weight (optional)").fill("30");
   await page.getByRole("button", { name: "Save assessment" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Weight configuration is incomplete",
+  );
+  const inactive = page.getByRole("row").filter({ hasText: "Inactive" });
+  await expect(inactive.getByRole("cell").last()).toHaveText("—1/2 graded");
+  await page.getByRole("button", { name: "Edit assessment Quiz" }).click();
+  await page.getByLabel("Relative weight (optional)").fill("20");
+  await page.getByRole("button", { name: "Save assessment" }).click();
+  await expect(inactive.getByRole("cell").last()).toContainText("7.80");
+  await expect(inactive).toContainText("Provisional · 1/2 graded");
   await page.getByRole("button", { name: "Edit assessment Project" }).click();
+  await expect(page.getByLabel("Relative weight (optional)")).toHaveValue("30");
+  await page.getByLabel("Relative weight (optional)").fill("");
   await page.getByLabel("Assessment title").fill("Final project");
   await page.getByRole("button", { name: "Save assessment" }).click();
   await page

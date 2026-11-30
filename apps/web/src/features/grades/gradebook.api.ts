@@ -1,6 +1,11 @@
 import { apiClient } from "../../lib/api-client";
 
-export type Assessment = { id: string; title: string; maxScore: string };
+export type Assessment = {
+  id: string;
+  title: string;
+  maxScore: string;
+  weight: string | null;
+};
 export type GradeEdit = {
   enrollmentId: string;
   assessmentId: string;
@@ -9,6 +14,7 @@ export type GradeEdit = {
 type SavedGrade = Omit<GradeEdit, "score"> & { score: string };
 export type Gradebook = {
   assessments: Assessment[];
+  weightMode: "equal" | "weighted" | "incomplete";
   enrollments: {
     id: string;
     status: "ACTIVE" | "DROPPED";
@@ -18,6 +24,7 @@ export type Gradebook = {
       archivedAt: string | null;
     };
     grades: Omit<SavedGrade, "enrollmentId">[];
+    average: string | null;
   }[];
 };
 
@@ -41,7 +48,7 @@ export function saveAssessment(
   token: string,
   classId: string,
   id: string | undefined,
-  fields: { title?: string; maxScore?: number },
+  fields: { title?: string; maxScore?: number; weight?: number | null },
 ) {
   const path = `${classPath(classId)}/assessments`;
   return apiClient<Assessment>(

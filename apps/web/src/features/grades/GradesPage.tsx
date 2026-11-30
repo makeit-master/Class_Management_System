@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../auth/auth-context";
 import { getClasses, type ClassRecord } from "../../classes/class-api";
-import { confirmNavigation, useUnsavedChangesGuard } from "../../lib/unsaved-changes";
+import {
+  confirmNavigation,
+  useUnsavedChangesGuard,
+} from "../../lib/unsaved-changes";
 import {
   deleteAssessment,
   getGradebook,
@@ -14,7 +17,12 @@ import {
 import "./Grades.css";
 
 type Draft = Omit<GradeEdit, "score"> & { value: string; maxScore: string };
-type ColumnForm = { id?: string; title: string; maxScore: string };
+type ColumnForm = {
+  id?: string;
+  title: string;
+  maxScore: string;
+  weight: string;
+};
 
 function errorMessage(error: unknown) {
   return error instanceof Error
@@ -112,10 +120,22 @@ function ClassGradebook({
     }
   }
 
+  async function refreshAfterSave(message: string) {
+    try {
+      setBook(await getGradebook(token, classId));
+      setNotice(message);
+    } catch (failure) {
+      setBook(undefined);
+      setError(
+        `${message} Could not reload the gradebook. ${errorMessage(failure)}`,
+      );
+    }
+  }
+
   function submitGrades() {
     if (!book || hasInvalidScore || !changes.length) return;
     void perform(async () => {
-      const saved = await saveGrades(
+      await saveGrades(
         token,
         classId,
         changes.map(({ enrollmentId, assessmentId, value }) => ({
@@ -124,34 +144,9 @@ function ClassGradebook({
           score: Number(value),
         })),
       );
-      const byEnrollment = new Map<string, typeof saved>();
-      for (const grade of saved) {
-        const group = byEnrollment.get(grade.enrollmentId);
-        if (group) group.push(grade);
-        else byEnrollment.set(grade.enrollmentId, [grade]);
-      }
-      setBook({
-        ...book,
-        enrollments: book.enrollments.map((enrollment) => {
-          const updates = byEnrollment.get(enrollment.id);
-          if (!updates) return enrollment;
-          const updatedIds = new Set(
-            updates.map(({ assessmentId }) => assessmentId),
-          );
-          return {
-            ...enrollment,
-            grades: [
-              ...enrollment.grades.filter(
-                ({ assessmentId }) => !updatedIds.has(assessmentId),
-              ),
-              ...updates,
-            ],
-          };
-        }),
-      });
+      await refreshAfterSave("Grades saved.");
       setDrafts({});
       onDirty(false);
-      setNotice("Grades saved.");
     });
   }
 
@@ -165,28 +160,30 @@ function ClassGradebook({
       );
       return;
     }
+    const weight =
+      editor.weight === "" ? null : scoreNumber(editor.weight, "999.99");
+    if (weight === undefined || weight === 0) {
+      setError(
+        "Enter a weight from 0.01 to 999.99 with up to two decimal places, or leave it blank.",
+      );
+      return;
+    }
     const title = editor.title.trim();
     const original = book.assessments.find(({ id }) => id === editor.id);
     const fields = {
       ...(original?.title !== title && { title }),
       ...(Number(original?.maxScore) !== maxScore && { maxScore }),
+      ...((original?.weight == null ? null : Number(original.weight)) !==
+        weight && { weight }),
     };
     if (!Object.keys(fields).length) {
       setEditor(undefined);
       return;
     }
     void perform(async () => {
-      const assessment = await saveAssessment(token, classId, editor.id, fields);
-      setBook({
-        ...book,
-        assessments: editor.id
-          ? book.assessments.map((column) =>
-              column.id === assessment.id ? assessment : column,
-            )
-          : [...book.assessments, assessment],
-      });
+      await saveAssessment(token, classId, editor.id, fields);
       setEditor(undefined);
-      setNotice("Assessment saved.");
+      await refreshAfterSave("Assessment saved.");
     });
   }
 
@@ -199,12 +196,8 @@ function ClassGradebook({
       return;
     void perform(async () => {
       await deleteAssessment(token, classId, assessment.id);
-      setBook({
-        ...book,
-        assessments: book.assessments.filter(({ id }) => id !== assessment.id),
-      });
       setEditor(undefined);
-      setNotice("Assessment deleted.");
+      await refreshAfterSave("Assessment deleted.");
     });
   }
 
@@ -246,7 +239,9 @@ function ClassGradebook({
         <div className="gradebook-actions">
           <button
             disabled={busy || !!changes.length}
-            onClick={() => setEditor({ title: "", maxScore: "100" })}
+            onClick={() =>
+              setEditor({ title: "", maxScore: "100", weight: "" })
+            }
           >
             Add assessment
           </button>
@@ -277,6 +272,19 @@ function ClassGradebook({
       )}
       {notice && <p role="status">{notice}</p>}
       {changes.length > 0 && <p role="status">Unsaved grade changes</p>}
+      {book.assessments.length > 0 && (
+        <p className="gradebook-help">
+          Averages use saved scores. Blank scores are ungraded and excluded.
+          Zero counts. Weights are relative and can add up to any total. Leave
+          every weight blank to use equal weights.
+        </p>
+      )}
+      {book.weightMode === "incomplete" && (
+        <p className="gradebook-error" role="alert">
+          Weight configuration is incomplete. Set a positive weight for every
+          assessment or clear all weights to show averages.
+        </p>
+      )}
       {hasInvalidScore && (
         <p className="gradebook-error">
           Use a score from 0 to the column maximum, with up to two decimal
@@ -310,6 +318,20 @@ function ClassGradebook({
               disabled={busy}
               onChange={(event) =>
                 setEditor({ ...editor, maxScore: event.target.value })
+              }
+            />
+          </label>
+          <label>
+            Relative weight (optional)
+            <input
+              type="number"
+              min="0.01"
+              max="999.99"
+              step="0.01"
+              value={editor.weight}
+              disabled={busy}
+              onChange={(event) =>
+                setEditor({ ...editor, weight: event.target.value })
               }
             />
           </label>
@@ -357,18 +379,25 @@ function ClassGradebook({
                 <th key={assessment.id} scope="col">
                   <button
                     disabled={busy || !!changes.length}
-                    onClick={() => setEditor(assessment)}
+                    onClick={() =>
+                      setEditor({
+                        ...assessment,
+                        weight: assessment.weight ?? "",
+                      })
+                    }
                     aria-label={`Edit assessment ${assessment.title}`}
                   >
                     {assessment.title}
                   </button>
                   <small>Max {assessment.maxScore}</small>
+                  <small>Weight {assessment.weight ?? "—"}</small>
                 </th>
               ))}
+              <th scope="col">Average /10</th>
             </tr>
           </thead>
           <tbody>
-            {visible.map(({ id, status, student, grades }) => {
+            {visible.map(({ id, status, student, grades, average }) => {
               const readOnly = status !== "ACTIVE" || !!student.archivedAt;
               const scores = new Map(
                 grades.map(({ assessmentId, score }) => [assessmentId, score]),
@@ -417,6 +446,17 @@ function ClassGradebook({
                       </td>
                     );
                   })}
+                  <td className="gradebook-average">
+                    {average ?? "—"}
+                    {book.assessments.length > 0 && (
+                      <small>
+                        {grades.length < book.assessments.length &&
+                          average !== null &&
+                          "Provisional · "}
+                        {grades.length}/{book.assessments.length} graded
+                      </small>
+                    )}
+                  </td>
                 </tr>
               );
             })}
