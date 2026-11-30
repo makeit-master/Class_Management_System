@@ -82,3 +82,8 @@ export type ClassTuitionRate = Prisma.ClassTuitionRateModel
  * 
  */
 export type RegistrationReview = Prisma.RegistrationReviewModel
+/**
+ * Model EvaluationEntry
+ *
+ */
+export type EvaluationEntry = Prisma.EvaluationEntryModel

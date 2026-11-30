@@ -14,6 +14,7 @@ import {
   type Gradebook,
   type GradeEdit,
 } from "./gradebook.api";
+import { ClassEvaluations } from "./ClassEvaluations";
 import "./Grades.css";
 
 type Draft = Omit<GradeEdit, "score"> & { value: string; maxScore: string };
@@ -477,6 +478,7 @@ function ClassGradebook({
 function GradebookClasses({ token }: { token: string }) {
   const [classes, setClasses] = useState<ClassRecord[]>();
   const [classId, setClassId] = useState("");
+  const [view, setView] = useState<"grades" | "evaluations">("grades");
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -548,14 +550,39 @@ function GradebookClasses({ token }: { token: string }) {
           ))}
         </select>
       </label>
-      <ClassGradebook
-        key={classId}
-        token={token}
-        classId={classId}
-        onDirty={setDirty}
-        busy={busy}
-        setBusy={setBusy}
-      />
+      <div className="gradebook-actions" role="group" aria-label="Gradebook views">
+        <button
+          type="button"
+          aria-pressed={view === "grades"}
+          className={view === "grades" ? "gradebook-primary" : undefined}
+          disabled={busy}
+          onClick={() => {
+            if (view === "grades" || !confirmNavigation()) return;
+            setDirty(false);
+            setView("grades");
+          }}
+        >
+          Academic grades
+        </button>
+        <button
+          type="button"
+          aria-pressed={view === "evaluations"}
+          className={view === "evaluations" ? "gradebook-primary" : undefined}
+          disabled={busy}
+          onClick={() => {
+            if (view === "evaluations" || !confirmNavigation()) return;
+            setDirty(false);
+            setView("evaluations");
+          }}
+        >
+          Evaluations and bonus points
+        </button>
+      </div>
+      {view === "grades" ? (
+        <ClassGradebook key={classId} token={token} classId={classId} onDirty={setDirty} busy={busy} setBusy={setBusy} />
+      ) : (
+        <ClassEvaluations key={classId} token={token} classId={classId} onDirty={setDirty} busy={busy} setBusy={setBusy} />
+      )}
     </>
   );
 }

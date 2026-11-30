@@ -365,6 +365,23 @@ export type EnumUserRoleNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
 }
 
+export type EnumEvaluationEntryKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvaluationEntryKind | Prisma.EnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvaluationEntryKindFilter<$PrismaModel> | $Enums.EvaluationEntryKind
+}
+
+export type EnumEvaluationEntryKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvaluationEntryKind | Prisma.EnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvaluationEntryKindWithAggregatesFilter<$PrismaModel> | $Enums.EvaluationEntryKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEvaluationEntryKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEvaluationEntryKindFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -727,6 +744,23 @@ export type NestedEnumUserRoleNullableWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumEvaluationEntryKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvaluationEntryKind | Prisma.EnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvaluationEntryKindFilter<$PrismaModel> | $Enums.EvaluationEntryKind
+}
+
+export type NestedEnumEvaluationEntryKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EvaluationEntryKind | Prisma.EnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EvaluationEntryKind[] | Prisma.ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEvaluationEntryKindWithAggregatesFilter<$PrismaModel> | $Enums.EvaluationEntryKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEvaluationEntryKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEvaluationEntryKindFilter<$PrismaModel>
 }
 
 

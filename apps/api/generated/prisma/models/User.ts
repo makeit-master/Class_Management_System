@@ -297,6 +297,7 @@ export type UserWhereInput = {
   registrationReviews?: Prisma.RegistrationReviewListRelationFilter
   performedReviews?: Prisma.RegistrationReviewListRelationFilter
   teacherProfile?: Prisma.XOR<Prisma.TeacherNullableScalarRelationFilter, Prisma.TeacherWhereInput> | null
+  evaluationEntries?: Prisma.EvaluationEntryListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -322,6 +323,7 @@ export type UserOrderByWithRelationInput = {
   registrationReviews?: Prisma.RegistrationReviewOrderByRelationAggregateInput
   performedReviews?: Prisma.RegistrationReviewOrderByRelationAggregateInput
   teacherProfile?: Prisma.TeacherOrderByWithRelationInput
+  evaluationEntries?: Prisma.EvaluationEntryOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -350,6 +352,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   registrationReviews?: Prisma.RegistrationReviewListRelationFilter
   performedReviews?: Prisma.RegistrationReviewListRelationFilter
   teacherProfile?: Prisma.XOR<Prisma.TeacherNullableScalarRelationFilter, Prisma.TeacherWhereInput> | null
+  evaluationEntries?: Prisma.EvaluationEntryListRelationFilter
 }, "id" | "email" | "googleSubject" | "verificationHash">
 
 export type UserOrderByWithAggregationInput = {
@@ -425,6 +428,7 @@ export type UserCreateInput = {
   registrationReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutUserInput
   performedReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutReviewerInput
   teacherProfile?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -450,6 +454,7 @@ export type UserUncheckedCreateInput = {
   registrationReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutUserInput
   performedReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutReviewerInput
   teacherProfile?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserUpdateInput = {
@@ -475,6 +480,7 @@ export type UserUpdateInput = {
   registrationReviews?: Prisma.RegistrationReviewUpdateManyWithoutUserNestedInput
   performedReviews?: Prisma.RegistrationReviewUpdateManyWithoutReviewerNestedInput
   teacherProfile?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -500,6 +506,7 @@ export type UserUncheckedUpdateInput = {
   registrationReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutUserNestedInput
   performedReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutReviewerNestedInput
   teacherProfile?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -713,6 +720,20 @@ export type UserUpdateOneRequiredWithoutPerformedReviewsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPerformedReviewsInput, Prisma.UserUpdateWithoutPerformedReviewsInput>, Prisma.UserUncheckedUpdateWithoutPerformedReviewsInput>
 }
 
+export type UserCreateNestedOneWithoutEvaluationEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEvaluationEntriesInput, Prisma.UserUncheckedCreateWithoutEvaluationEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEvaluationEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEvaluationEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEvaluationEntriesInput, Prisma.UserUncheckedCreateWithoutEvaluationEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEvaluationEntriesInput
+  upsert?: Prisma.UserUpsertWithoutEvaluationEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEvaluationEntriesInput, Prisma.UserUpdateWithoutEvaluationEntriesInput>, Prisma.UserUncheckedUpdateWithoutEvaluationEntriesInput>
+}
+
 export type UserCreateWithoutTeacherProfileInput = {
   id?: string
   fullName: string
@@ -735,6 +756,7 @@ export type UserCreateWithoutTeacherProfileInput = {
   verificationExpiresAt?: Date | string | null
   registrationReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutUserInput
   performedReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutReviewerInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutTeacherProfileInput = {
@@ -759,6 +781,7 @@ export type UserUncheckedCreateWithoutTeacherProfileInput = {
   verificationExpiresAt?: Date | string | null
   registrationReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutUserInput
   performedReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutReviewerInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutTeacherProfileInput = {
@@ -799,6 +822,7 @@ export type UserUpdateWithoutTeacherProfileInput = {
   verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   registrationReviews?: Prisma.RegistrationReviewUpdateManyWithoutUserNestedInput
   performedReviews?: Prisma.RegistrationReviewUpdateManyWithoutReviewerNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeacherProfileInput = {
@@ -823,6 +847,7 @@ export type UserUncheckedUpdateWithoutTeacherProfileInput = {
   verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   registrationReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutUserNestedInput
   performedReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutRegistrationReviewsInput = {
@@ -847,6 +872,7 @@ export type UserCreateWithoutRegistrationReviewsInput = {
   verificationExpiresAt?: Date | string | null
   performedReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutReviewerInput
   teacherProfile?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutRegistrationReviewsInput = {
@@ -871,6 +897,7 @@ export type UserUncheckedCreateWithoutRegistrationReviewsInput = {
   verificationExpiresAt?: Date | string | null
   performedReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutReviewerInput
   teacherProfile?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutRegistrationReviewsInput = {
@@ -900,6 +927,7 @@ export type UserCreateWithoutPerformedReviewsInput = {
   verificationExpiresAt?: Date | string | null
   registrationReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutUserInput
   teacherProfile?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutPerformedReviewsInput = {
@@ -924,6 +952,7 @@ export type UserUncheckedCreateWithoutPerformedReviewsInput = {
   verificationExpiresAt?: Date | string | null
   registrationReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutUserInput
   teacherProfile?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutPerformedReviewsInput = {
@@ -964,6 +993,7 @@ export type UserUpdateWithoutRegistrationReviewsInput = {
   verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   performedReviews?: Prisma.RegistrationReviewUpdateManyWithoutReviewerNestedInput
   teacherProfile?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRegistrationReviewsInput = {
@@ -988,6 +1018,7 @@ export type UserUncheckedUpdateWithoutRegistrationReviewsInput = {
   verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   performedReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutReviewerNestedInput
   teacherProfile?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserUpsertWithoutPerformedReviewsInput = {
@@ -1023,6 +1054,7 @@ export type UserUpdateWithoutPerformedReviewsInput = {
   verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   registrationReviews?: Prisma.RegistrationReviewUpdateManyWithoutUserNestedInput
   teacherProfile?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPerformedReviewsInput = {
@@ -1047,6 +1079,123 @@ export type UserUncheckedUpdateWithoutPerformedReviewsInput = {
   verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   registrationReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutUserNestedInput
   teacherProfile?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutEvaluationEntriesInput = {
+  id?: string
+  fullName: string
+  email: string
+  role: $Enums.UserRole
+  isActive?: boolean
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  registrationStatus?: $Enums.RegistrationStatus
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.ProfileGender | null
+  phone?: string | null
+  address?: string | null
+  termsAcceptedAt?: Date | string | null
+  profileCompletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  googleSubject?: string | null
+  verificationHash?: string | null
+  verificationExpiresAt?: Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutUserInput
+  performedReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutReviewerInput
+  teacherProfile?: Prisma.TeacherCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutEvaluationEntriesInput = {
+  id?: string
+  fullName: string
+  email: string
+  role: $Enums.UserRole
+  isActive?: boolean
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  registrationStatus?: $Enums.RegistrationStatus
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.ProfileGender | null
+  phone?: string | null
+  address?: string | null
+  termsAcceptedAt?: Date | string | null
+  profileCompletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  googleSubject?: string | null
+  verificationHash?: string | null
+  verificationExpiresAt?: Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutUserInput
+  performedReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutReviewerInput
+  teacherProfile?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEvaluationEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEvaluationEntriesInput, Prisma.UserUncheckedCreateWithoutEvaluationEntriesInput>
+}
+
+export type UserUpsertWithoutEvaluationEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEvaluationEntriesInput, Prisma.UserUncheckedUpdateWithoutEvaluationEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEvaluationEntriesInput, Prisma.UserUncheckedCreateWithoutEvaluationEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEvaluationEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEvaluationEntriesInput, Prisma.UserUncheckedUpdateWithoutEvaluationEntriesInput>
+}
+
+export type UserUpdateWithoutEvaluationEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationStatus?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumProfileGenderFieldUpdateOperationsInput | $Enums.ProfileGender | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUpdateManyWithoutUserNestedInput
+  performedReviews?: Prisma.RegistrationReviewUpdateManyWithoutReviewerNestedInput
+  teacherProfile?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEvaluationEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationStatus?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumProfileGenderFieldUpdateOperationsInput | $Enums.ProfileGender | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutUserNestedInput
+  performedReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  teacherProfile?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -1057,11 +1206,13 @@ export type UserUncheckedUpdateWithoutPerformedReviewsInput = {
 export type UserCountOutputType = {
   registrationReviews: number
   performedReviews: number
+  evaluationEntries: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   registrationReviews?: boolean | UserCountOutputTypeCountRegistrationReviewsArgs
   performedReviews?: boolean | UserCountOutputTypeCountPerformedReviewsArgs
+  evaluationEntries?: boolean | UserCountOutputTypeCountEvaluationEntriesArgs
 }
 
 /**
@@ -1088,6 +1239,13 @@ export type UserCountOutputTypeCountPerformedReviewsArgs<ExtArgs extends runtime
   where?: Prisma.RegistrationReviewWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEvaluationEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvaluationEntryWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1112,6 +1270,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   registrationReviews?: boolean | Prisma.User$registrationReviewsArgs<ExtArgs>
   performedReviews?: boolean | Prisma.User$performedReviewsArgs<ExtArgs>
   teacherProfile?: boolean | Prisma.User$teacherProfileArgs<ExtArgs>
+  evaluationEntries?: boolean | Prisma.User$evaluationEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1186,6 +1345,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   registrationReviews?: boolean | Prisma.User$registrationReviewsArgs<ExtArgs>
   performedReviews?: boolean | Prisma.User$performedReviewsArgs<ExtArgs>
   teacherProfile?: boolean | Prisma.User$teacherProfileArgs<ExtArgs>
+  evaluationEntries?: boolean | Prisma.User$evaluationEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1197,6 +1357,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     registrationReviews: Prisma.$RegistrationReviewPayload<ExtArgs>[]
     performedReviews: Prisma.$RegistrationReviewPayload<ExtArgs>[]
     teacherProfile: Prisma.$TeacherPayload<ExtArgs> | null
+    evaluationEntries: Prisma.$EvaluationEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1615,6 +1776,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   registrationReviews<T extends Prisma.User$registrationReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$registrationReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   performedReviews<T extends Prisma.User$performedReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$performedReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   teacherProfile<T extends Prisma.User$teacherProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$teacherProfileArgs<ExtArgs>>): Prisma.Prisma__TeacherClient<runtime.Types.Result.GetResult<Prisma.$TeacherPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  evaluationEntries<T extends Prisma.User$evaluationEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$evaluationEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2120,6 +2282,30 @@ export type User$teacherProfileArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.TeacherInclude<ExtArgs> | null
   where?: Prisma.TeacherWhereInput
+}
+
+/**
+ * User.evaluationEntries
+ */
+export type User$evaluationEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EvaluationEntry
+   */
+  select?: Prisma.EvaluationEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EvaluationEntry
+   */
+  omit?: Prisma.EvaluationEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvaluationEntryInclude<ExtArgs> | null
+  where?: Prisma.EvaluationEntryWhereInput
+  orderBy?: Prisma.EvaluationEntryOrderByWithRelationInput | Prisma.EvaluationEntryOrderByWithRelationInput[]
+  cursor?: Prisma.EvaluationEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvaluationEntryScalarFieldEnum | Prisma.EvaluationEntryScalarFieldEnum[]
 }
 
 /**

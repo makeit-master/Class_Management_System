@@ -8,6 +8,7 @@ import {
   assessmentRouter,
   gradebookRouter,
 } from "./routes/assessment.routes.js";
+import { evaluationRouter } from "./routes/evaluation.routes.js";
 import { studentRouter } from "./routes/student.routes.js";
 import { enrollmentRouter } from "./routes/enrollment.routes.js";
 import { sessionRouter } from "./routes/session.routes.js";
@@ -29,6 +30,7 @@ app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/classes/:classId/assessments", assessmentRouter);
 app.use("/api/classes/:classId/gradebook", gradebookRouter);
+app.use("/api/classes/:classId/evaluations", evaluationRouter);
 app.use("/api/classes", classRouter);
 app.use("/api/teachers", teacherRouter);
 app.use("/api/students", studentRouter);

@@ -69,3 +69,12 @@ export const StudentGender = {
 } as const
 
 export type StudentGender = (typeof StudentGender)[keyof typeof StudentGender]
+
+
+export const EvaluationEntryKind = {
+  EVALUATION: 'EVALUATION',
+  BONUS: 'BONUS',
+  REVERSAL: 'REVERSAL'
+} as const
+
+export type EvaluationEntryKind = (typeof EvaluationEntryKind)[keyof typeof EvaluationEntryKind]

@@ -73,6 +73,7 @@ model User {
   registrationReviews RegistrationReview[] @relation("Applicant")
   performedReviews RegistrationReview[] @relation("Reviewer")
   teacherProfile Teacher?
+  evaluationEntries EvaluationEntry[]
 }
 
 // Teacher business profile
@@ -158,6 +159,7 @@ model Enrollment {
   attendance Attendance[]
   grades     Grade[]
   periods    EnrollmentPeriod[]
+  evaluationEntries EvaluationEntry[]
 
   @@unique([studentId, classId])
   @@index([classId])
@@ -278,4 +280,36 @@ model RegistrationReview {
   createdAt DateTime @default(now())
   user User @relation("Applicant", fields: [userId], references: [id])
   reviewer User @relation("Reviewer", fields: [reviewerId], references: [id])
+}
+enum EvaluationEntryKind {
+  EVALUATION
+  BONUS
+  REVERSAL
+}
+
+model EvaluationEntry {
+  enrollmentId   String
+  id             String
+  kind           EvaluationEntryKind
+  text           String
+  points         Decimal? @db.Decimal(65, 30)
+  actorId        String
+  actorName      String
+  createdAt      DateTime @default(now())
+  sessionId      String?
+  sessionStartsAt DateTime?
+  periodId       String?
+  periodStartedAt DateTime?
+  periodEndedAt   DateTime?
+  reversesId     String?
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  actor      User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  reverses   EvaluationEntry? @relation("EvaluationReversal", fields: [enrollmentId, reversesId], references: [enrollmentId, id], onDelete: Restrict)
+  reversedBy EvaluationEntry? @relation("EvaluationReversal")
+
+  @@id([enrollmentId, id])
+  @@unique([enrollmentId, reversesId])
+  @@index([enrollmentId, createdAt, id])
+  @@index([actorId])
 }

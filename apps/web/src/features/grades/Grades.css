@@ -120,3 +120,53 @@
 .dark-theme .gradebook-error {
   color: #ff9cac;
 }
+
+.evaluation-panel,
+.evaluation-editor {
+  display: grid;
+  gap: 12px;
+}
+
+.evaluation-editor {
+  max-width: 38rem;
+  min-width: 0;
+  border: 1px solid #8b92a680;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.evaluation-editor textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #8b92a680;
+  border-radius: 7px;
+  padding: 7px 10px;
+  resize: vertical;
+}
+
+.evaluation-panel h3,
+.evaluation-history {
+  margin: 0;
+}
+
+.evaluation-history {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+
+.evaluation-history li {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  border: 1px solid #8b92a680;
+  border-radius: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-note {
+  white-space: pre-wrap;
+}

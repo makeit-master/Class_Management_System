@@ -409,7 +409,8 @@ export const ModelName = {
   Assessment: 'Assessment',
   Grade: 'Grade',
   ClassTuitionRate: 'ClassTuitionRate',
-  RegistrationReview: 'RegistrationReview'
+  RegistrationReview: 'RegistrationReview',
+  EvaluationEntry: 'EvaluationEntry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -425,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview"
+    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1391,6 +1392,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EvaluationEntry: {
+      payload: Prisma.$EvaluationEntryPayload<ExtArgs>
+      fields: Prisma.EvaluationEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EvaluationEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EvaluationEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.EvaluationEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EvaluationEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>
+        }
+        findMany: {
+          args: Prisma.EvaluationEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>[]
+        }
+        create: {
+          args: Prisma.EvaluationEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>
+        }
+        createMany: {
+          args: Prisma.EvaluationEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EvaluationEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.EvaluationEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>
+        }
+        update: {
+          args: Prisma.EvaluationEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.EvaluationEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EvaluationEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EvaluationEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.EvaluationEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvaluationEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.EvaluationEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEvaluationEntry>
+        }
+        groupBy: {
+          args: Prisma.EvaluationEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EvaluationEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvaluationEntryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1609,6 +1684,26 @@ export const RegistrationReviewScalarFieldEnum = {
 export type RegistrationReviewScalarFieldEnum = (typeof RegistrationReviewScalarFieldEnum)[keyof typeof RegistrationReviewScalarFieldEnum]
 
 
+export const EvaluationEntryScalarFieldEnum = {
+  enrollmentId: 'enrollmentId',
+  id: 'id',
+  kind: 'kind',
+  text: 'text',
+  points: 'points',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  createdAt: 'createdAt',
+  sessionId: 'sessionId',
+  sessionStartsAt: 'sessionStartsAt',
+  periodId: 'periodId',
+  periodStartedAt: 'periodStartedAt',
+  periodEndedAt: 'periodEndedAt',
+  reversesId: 'reversesId'
+} as const
+
+export type EvaluationEntryScalarFieldEnum = (typeof EvaluationEntryScalarFieldEnum)[keyof typeof EvaluationEntryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1801,6 +1896,20 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'EvaluationEntryKind'
+ */
+export type EnumEvaluationEntryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationEntryKind'>
+
+
+
+/**
+ * Reference to a field of type 'EvaluationEntryKind[]'
+ */
+export type ListEnumEvaluationEntryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EvaluationEntryKind[]'>
+
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1977,6 +2086,7 @@ export type GlobalOmitConfig = {
   grade?: Prisma.GradeOmit
   classTuitionRate?: Prisma.ClassTuitionRateOmit
   registrationReview?: Prisma.RegistrationReviewOmit
+  evaluationEntry?: Prisma.EvaluationEntryOmit
 }
 
 /* Types for Logging */

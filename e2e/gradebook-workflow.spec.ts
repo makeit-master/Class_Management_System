@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import type {
+  EntryDraft,
+  EvaluationEntry,
+} from "../apps/web/src/features/grades/evaluation.api";
+
 async function openGradebook(page: Page, role: "ADMIN" | "TEACHER") {
   const assessments: {
     id: string;
@@ -224,4 +229,142 @@ test("admin creates, renames and deletes an unused column while scored columns a
   await expect(
     page.getByRole("button", { name: "Edit assessment Quiz" }),
   ).toBeVisible();
+});
+
+test("keeps evaluation and bonus history separate from grades and supports audited reversal", async ({
+  page,
+}) => {
+  await openGradebook(page, "TEACHER");
+  const startedAt = "2026-11-01T09:00:00Z";
+  const sessionStartsAt = "2026-11-30T09:00:00Z";
+  const entries: EvaluationEntry[] = [];
+  const awardIds: string[] = [];
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname;
+    const ok = (data: unknown) =>
+      route.fulfill({ json: { success: true, data } });
+    if (path === "/api/enrollments") {
+      const dropped = url.searchParams.get("status") === "DROPPED";
+      return ok({
+        items: [
+          {
+            id: dropped ? "dropped" : "active",
+            status: dropped ? "DROPPED" : "ACTIVE",
+            student: {
+              fullName: dropped ? "An" : "Linh",
+              studentCode: dropped ? "ST2" : "ST1",
+              archivedAt: null,
+            },
+          },
+        ],
+        pagination: { totalPages: 1 },
+      });
+    }
+    if (path === "/api/classes/class-a/sessions") {
+      expect(url.searchParams.get("status")).toBe("COMPLETED");
+      return ok({
+        items: [
+          { id: "eligible", startsAt: sessionStartsAt },
+          { id: "before-enrollment", startsAt: "2026-10-01T09:00:00Z" },
+        ],
+        pagination: { totalPages: 1 },
+      });
+    }
+    const scope = "/api/classes/class-a/evaluations";
+    if (path === `${scope}/dropped`) {
+      return ok({ writable: false, entries: [], periods: [], bonusTotal: "0" });
+    }
+    if (path === `${scope}/active`) {
+      return ok({
+        writable: true,
+        periods: [{ id: "period", startedAt, endedAt: null }],
+        entries,
+        bonusTotal:
+          entries.some(({ kind }) => kind === "REVERSAL") || !awardIds.length
+            ? "0"
+            : "0.25",
+      });
+    }
+    if (!path.startsWith(`${scope}/active/entries/`)) return route.fallback();
+    expect(request.method()).toBe("PUT");
+    const draft = request.postDataJSON() as EntryDraft;
+    const id = path.split("/").at(-1)!;
+    if (draft.kind === "BONUS") awardIds.push(id);
+    const entry = entries.find((item) => item.id === id) ?? {
+      id,
+      text: draft.text,
+      kind: draft.kind,
+      actorId: "teacher",
+      actorName: "Test Teacher",
+      createdAt: sessionStartsAt,
+      points: draft.kind === "BONUS" ? draft.points : null,
+      sessionId: draft.kind === "EVALUATION" ? (draft.sessionId ?? null) : null,
+      sessionStartsAt:
+        draft.kind === "EVALUATION" && draft.sessionId ? sessionStartsAt : null,
+      periodId: null,
+      periodStartedAt: null,
+      periodEndedAt: null,
+      reversesId: draft.kind === "REVERSAL" ? draft.reversesId : null,
+    };
+    if (!entries.includes(entry)) entries.unshift(entry);
+    if (awardIds.length === 1 && draft.kind === "BONUS") {
+      return route.fulfill({
+        status: 503,
+        json: { success: false, error: { message: "Connection interrupted" } },
+      });
+    }
+    return ok(entry);
+  });
+
+  const evalView = page.getByRole("button", {
+    name: "Evaluations and bonus points",
+  });
+  await evalView.click();
+  const history = page.locator(".evaluation-history");
+  await page.getByRole("button", { name: "Add evaluation" }).click();
+  await page.getByLabel("Evaluation context").selectOption("session");
+  const sessions = page.getByRole("combobox", { name: "Completed session", exact: true });
+  await expect(sessions.getByRole("option")).toHaveCount(2);
+  await sessions.selectOption("eligible");
+  await page.getByLabel("Evaluation note").fill("Helped explain the exercise");
+  await page.getByRole("button", { name: "Save entry" }).click();
+  await expect(history).toContainText("Helped explain the exercise");
+  await expect(history).toContainText("Session on");
+
+  await page.getByRole("button", { name: "Award bonus points" }).click();
+  await page.getByLabel("Points").fill("0.25");
+  await page.getByLabel("Reason").fill("Helped a classmate");
+  const save = page.getByRole("button", { name: "Save entry" });
+  await save.click();
+  await expect(page.getByRole("alert")).toContainText("Connection interrupted");
+  await save.click();
+  await expect(history).toContainText("Bonus +0.25");
+  expect(awardIds).toHaveLength(2);
+  expect(awardIds[1]).toBe(awardIds[0]);
+
+  await history
+    .getByRole("listitem")
+    .filter({ hasText: "Bonus +0.25" })
+    .getByRole("button", { name: "Reverse entry" })
+    .click();
+  await page.getByLabel("Reason").fill("Duplicate award");
+  await save.click();
+  await expect(history).toContainText("Bonus +0.25 (reversed)");
+  await expect(history).toContainText("Duplicate award");
+  await expect(history).toContainText("Test Teacher");
+  await expect(
+    page
+      .locator(".evaluation-panel")
+      .getByText("Bonus total 0", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Student", exact: true }).selectOption("dropped");
+  await expect(page.getByText("This enrollment is read-only.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Award bonus points" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Academic grades" }).click();
+  await expect(page.getByRole("table")).toContainText("7.80");
 });

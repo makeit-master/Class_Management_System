@@ -63,7 +63,8 @@ export const ModelName = {
   Assessment: 'Assessment',
   Grade: 'Grade',
   ClassTuitionRate: 'ClassTuitionRate',
-  RegistrationReview: 'RegistrationReview'
+  RegistrationReview: 'RegistrationReview',
+  EvaluationEntry: 'EvaluationEntry'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -259,6 +260,26 @@ export const RegistrationReviewScalarFieldEnum = {
 } as const
 
 export type RegistrationReviewScalarFieldEnum = (typeof RegistrationReviewScalarFieldEnum)[keyof typeof RegistrationReviewScalarFieldEnum]
+
+
+export const EvaluationEntryScalarFieldEnum = {
+  enrollmentId: 'enrollmentId',
+  id: 'id',
+  kind: 'kind',
+  text: 'text',
+  points: 'points',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  createdAt: 'createdAt',
+  sessionId: 'sessionId',
+  sessionStartsAt: 'sessionStartsAt',
+  periodId: 'periodId',
+  periodStartedAt: 'periodStartedAt',
+  periodEndedAt: 'periodEndedAt',
+  reversesId: 'reversesId'
+} as const
+
+export type EvaluationEntryScalarFieldEnum = (typeof EvaluationEntryScalarFieldEnum)[keyof typeof EvaluationEntryScalarFieldEnum]
 
 
 export const SortOrder = {
