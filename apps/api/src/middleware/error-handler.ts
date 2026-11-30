@@ -1,16 +1,9 @@
+import type { ErrorRequestHandler, RequestHandler } from "express";
 
-import type {
-  ErrorRequestHandler,
-  RequestHandler,
-} from "express";
-
+import { env } from "../config/env.js";
 import { HttpError } from "../utils/http-error.js";
 
-export const notFound: RequestHandler = (
-  _req,
-  _res,
-  next,
-) => {
+export const notFound: RequestHandler = (_req, _res, next) => {
   next(new HttpError(404, "Route not found"));
 };
 
@@ -20,13 +13,8 @@ type BodyParserError = {
   type?: string;
 };
 
-function isMalformedJsonError(
-  error: unknown,
-): error is BodyParserError {
-  if (
-    typeof error !== "object" ||
-    error === null
-  ) {
+function isMalformedJsonError(error: unknown): error is BodyParserError {
+  if (typeof error !== "object" || error === null) {
     return false;
   }
 
@@ -34,8 +22,7 @@ function isMalformedJsonError(
 
   return (
     candidate.type === "entity.parse.failed" &&
-    (candidate.status === 400 ||
-      candidate.statusCode === 400)
+    (candidate.status === 400 || candidate.statusCode === 400)
   );
 }
 
@@ -60,12 +47,13 @@ export const errorHandler: ErrorRequestHandler = (
   // Known application errors, including 401 / 403 / 404.
   if (error instanceof HttpError) {
     const status =
-      error.status >= 400 && error.status < 600
-        ? error.status
-        : 500;
+      error.status >= 400 && error.status < 600 ? error.status : 500;
 
     if (status === 500) {
-      console.error("Unhandled API error:", error);
+      console.error(
+        "Unhandled API error",
+        env.nodeEnv === "production" ? undefined : error,
+      );
 
       res.status(500).json({
         success: false,
@@ -95,7 +83,10 @@ export const errorHandler: ErrorRequestHandler = (
   }
 
   // Unexpected errors must not expose internal details.
-  console.error("Unhandled API error:", error);
+  console.error(
+    "Unhandled API error",
+    env.nodeEnv === "production" ? undefined : error,
+  );
 
   res.status(500).json({
     success: false,

@@ -1,5 +1,6 @@
 import { teacherRouter } from "./routes/teacher.routes.js";
 import express from "express";
+import { env } from "./config/env.js";
 
 import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
@@ -23,6 +24,29 @@ import { errorHandler, notFound } from "./middleware/error-handler.js";
 export const app = express();
 
 app.disable("x-powered-by");
+
+if (env.trustProxyHops > 0) app.set("trust proxy", env.trustProxyHops);
+
+app.use((req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("X-Frame-Options", "DENY");
+  res.set("Referrer-Policy", "no-referrer");
+  res.set("Cache-Control", "no-store");
+  if (env.nodeEnv === "production") {
+    const startedAt = performance.now();
+    res.once("finish", () => {
+      console.info(
+        JSON.stringify({
+          event: "http_request",
+          method: req.method,
+          status: res.statusCode,
+          durationMs: Math.round(performance.now() - startedAt),
+        }),
+      );
+    });
+  }
+  next();
+});
 
 app.use(express.json({ limit: "100kb" }));
 

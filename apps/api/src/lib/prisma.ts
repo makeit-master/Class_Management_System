@@ -9,7 +9,11 @@ export function getPrisma(): PrismaClient {
     throw new Error("Missing DATABASE_URL or DIRECT_URL in apps/api/.env");
   }
   if (!client) {
-    const adapter = new PrismaPg({ connectionString: env.databaseUrl });
+    const adapter = new PrismaPg({
+      connectionString: env.databaseUrl,
+      connectionTimeoutMillis: 5_000,
+      max: 5,
+    });
     client = new PrismaClient({ adapter });
   }
   return client;
