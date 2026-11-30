@@ -31,4 +31,8 @@ dist-ssr
 # Playwright test artifacts
 /playwright-report/
 /test-results/
+/artifacts/auth-ui/
 /playwright/.cache/
+
+# Vercel build output
+/.vercel/
