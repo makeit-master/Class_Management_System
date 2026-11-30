@@ -274,10 +274,6 @@ function StudentEvaluation({
       setSaveError("Enter a note or reason.");
       return;
     }
-    if (draft.kind === "BONUS" && !/[1-9]/.test(draft.points)) {
-      setSaveError("Enter a positive amount of bonus points.");
-      return;
-    }
     const id = entryId ?? crypto.randomUUID();
     setEntryId(id);
     setBusy(true);
@@ -312,18 +308,12 @@ function StudentEvaluation({
   const reversed = new Set(history.entries.map(({ reversesId }) => reversesId));
   return (
     <div className="evaluation-panel">
-      <p>
-        <strong>Bonus total</strong> {history.bonusTotal}
-      </p>
       {saved && <p role="status">Entry saved.</p>}
       {!history.writable && <p>This enrollment is read-only.</p>}
       {history.writable && !draft && (
         <div className="gradebook-actions">
           <button onClick={() => open({ kind: "EVALUATION", text: "" })}>
             Add evaluation
-          </button>
-          <button onClick={() => open({ kind: "BONUS", text: "", points: "" })}>
-            Award bonus points
           </button>
         </div>
       )}
@@ -335,30 +325,12 @@ function StudentEvaluation({
         >
           <fieldset className="evaluation-editor" disabled={busy}>
             <legend>
-              {draft.kind === "REVERSAL"
-                ? "Reverse entry"
-                : draft.kind === "BONUS"
-                  ? "Award bonus points"
-                  : "Add evaluation"}
+              {draft.kind === "REVERSAL" ? "Reverse entry" : "Add evaluation"}
             </legend>
             {draft.kind === "REVERSAL" && (
               <p>
                 The original entry and your reason will stay in the history.
               </p>
-            )}
-            {draft.kind === "BONUS" && (
-              <label>
-                Points
-                <input
-                  required
-                  inputMode="decimal"
-                  pattern="[0-9]{1,35}(\.[0-9]{1,30})?"
-                  value={draft.points}
-                  onChange={(event) =>
-                    edit({ ...draft, points: event.target.value })
-                  }
-                />
-              </label>
             )}
             {draft.kind === "EVALUATION" && (
               <>
@@ -443,7 +415,7 @@ function StudentEvaluation({
           </fieldset>
         </form>
       )}
-      <h3>Evaluation and bonus history</h3>
+      <h3>Evaluation history</h3>
       {!history.entries.length && <p>No entries yet.</p>}
       <ul className="evaluation-history">
         {history.entries.map((entry) => (
@@ -451,7 +423,7 @@ function StudentEvaluation({
             <div>
               <strong>
                 {entry.kind === "BONUS"
-                  ? `Bonus +${entry.points}`
+                  ? `Legacy bonus +${entry.points}`
                   : entry.kind === "REVERSAL"
                     ? "Reversal"
                     : "Evaluation"}
@@ -478,7 +450,7 @@ function StudentEvaluation({
             )}
             {history.writable &&
               !draft &&
-              entry.kind !== "REVERSAL" &&
+              entry.kind === "EVALUATION" &&
               !reversed.has(entry.id) && (
                 <button
                   onClick={() =>

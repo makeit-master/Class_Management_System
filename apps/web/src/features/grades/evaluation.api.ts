@@ -3,12 +3,11 @@ import { apiClient } from "../../lib/api-client";
 type Period = { id: string; startedAt: string; endedAt: string | null };
 export type EntryDraft =
   | { kind: "EVALUATION"; text: string; sessionId?: string; periodId?: string }
-  | { kind: "BONUS"; text: string; points: string }
   | { kind: "REVERSAL"; text: string; reversesId: string };
 
 export type EvaluationEntry = {
   id: string;
-  kind: EntryDraft["kind"];
+  kind: EntryDraft["kind"] | "BONUS";
   text: string;
   points: string | null;
   actorId: string;
@@ -26,7 +25,6 @@ export type EvaluationHistory = {
   writable: boolean;
   periods: Period[];
   entries: EvaluationEntry[];
-  bonusTotal: string;
 };
 
 function historyPath(classId: string, enrollmentId: string) {

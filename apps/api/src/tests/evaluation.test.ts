@@ -11,7 +11,7 @@ const { getPrisma } = await import("../lib/prisma.js");
 const { issueAccessToken } = await import("../auth/token.js");
 const { Prisma } = await import("../../generated/prisma/client.js");
 
-test("M23 scoped history and append-only corrections", async (t) => {
+test("M23.1 scoped evaluation history and read-only legacy bonus records", async (t) => {
   const [classId, enrollmentId, teacherId, sessionId, periodId] = Array.from(
     { length: 5 },
     randomUUID,
@@ -109,18 +109,12 @@ test("M23 scoped history and append-only corrections", async (t) => {
           ),
         };
       },
-      create: async ({
-        data,
-      }: {
-        data: Omit<Entry, "points"> & { points: string | null };
-      }) => {
+      create: async ({ data }: { data: Omit<Entry, "points"> }) => {
         if (failWrite) throw new Error("Simulated M23 write failure");
         assert.equal(data.enrollmentId, enrollmentId);
         assert.ok(!entries.has(data.id));
-        const entry = {
-          ...data,
-          points: data.points === null ? null : new Prisma.Decimal(data.points),
-        };
+        assert.equal("points" in data, false);
+        const entry = { ...data, points: null };
         entries.set(data.id, entry);
         return entry;
       },
@@ -131,7 +125,9 @@ test("M23 scoped history and append-only corrections", async (t) => {
     const object = target as Record<string, unknown>;
     const original = object[key];
     object[key] = replacement;
-    t.after(() => { object[key] = original; });
+    t.after(() => {
+      object[key] = original;
+    });
   }
 
   const db = getPrisma();
@@ -140,20 +136,16 @@ test("M23 scoped history and append-only corrections", async (t) => {
     "$transaction",
     async (run: (client: typeof tx) => Promise<unknown>) => run(tx),
   );
-  mock(
-    db.user,
-    "findUnique",
-    async ({ where }: { where: { id: string } }) => ({
-      id: where.id,
-      fullName: `User ${where.id}`,
-      isActive: true,
-      registrationStatus: "APPROVED",
-      role: where.id === "admin" ? "ADMIN" : "TEACHER",
-      teacherProfile: {
-        id: where.id === "assigned" ? teacherId : "other-teacher",
-      },
-    }),
-  );
+  mock(db.user, "findUnique", async ({ where }: { where: { id: string } }) => ({
+    id: where.id,
+    fullName: `User ${where.id}`,
+    isActive: true,
+    registrationStatus: "APPROVED",
+    role: where.id === "admin" ? "ADMIN" : "TEACHER",
+    teacherProfile: {
+      id: where.id === "assigned" ? teacherId : "other-teacher",
+    },
+  }));
   const server = app.listen(0, "127.0.0.1");
   t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
   await once(server, "listening");
@@ -201,15 +193,10 @@ test("M23 scoped history and append-only corrections", async (t) => {
       await request(400, "admin", { ...note, sessionId, periodId });
       await request(400, "admin", { ...note, text: " " });
       await request(400, "admin", { ...note, actorId: "spoofed" });
-      for (const points of [
-        "0",
-        "-1",
-        "1e3",
-        2,
-        "1.1234567890123456789012345678901",
-      ]) {
-        await request(400, "admin", { kind: "BONUS", text: "Helped", points });
-      }
+      await request(400, "admin", { ...note, points: "0.1" });
+      const bonus = { kind: "BONUS", text: "Helped", points: "0.1" };
+      await request(400, "admin", bonus);
+      await request(400, "assigned", bonus);
       assert.equal(entries.size, 0);
     },
   );
@@ -237,18 +224,76 @@ test("M23 scoped history and append-only corrections", async (t) => {
   );
 
   await t.test(
-    "totals exact points and excludes reversals while preserving actor, reason and original",
+    "preserves legacy bonuses and their reversals as read-only history",
     async () => {
-      const award = { kind: "BONUS", text: "Helped a peer", points: "0.10" };
-      const first = await request(200, "admin", award);
-      await request(200, "admin", { ...award, points: "0.1" }, first.id);
-      await request(409, "assigned", award, first.id);
-      await request(409, "admin", { ...award, points: "0.2" }, first.id);
-      await request(200, "assigned", { ...award, points: "0.2" });
-      assert.equal((await request(200, "assigned")).bonusTotal, "0.3");
+      const legacy = {
+        id: randomUUID(),
+        enrollmentId,
+        kind: "BONUS",
+        text: "Helped a peer",
+        points: new Prisma.Decimal("0.10"),
+        actorId: "admin",
+        actorName: "User admin",
+        createdAt: startsAt,
+      } satisfies Entry;
+      const reversedBonus = {
+        ...legacy,
+        id: randomUUID(),
+        points: new Prisma.Decimal("0.2"),
+      };
+      const legacyReversal = {
+        ...legacy,
+        id: randomUUID(),
+        kind: "REVERSAL",
+        text: "Duplicate award",
+        points: null,
+        reversesId: reversedBonus.id,
+      } satisfies Entry;
+      entries.set(legacy.id, legacy);
+      entries.set(reversedBonus.id, reversedBonus);
+      entries.set(legacyReversal.id, legacyReversal);
+      const before = await request(200, "assigned");
+      assert.equal(before.bonusTotal, "0.1");
+      const historical = before.entries.find(
+        (row: Entry) => row.id === legacy.id,
+      );
+      assert.equal(historical.kind, "BONUS");
+      assert.equal(historical.points, "0.1");
+      assert.equal(historical.actorName, legacy.actorName);
+      assert.equal(historical.text, legacy.text);
+      assert.ok(
+        before.entries.some(
+          (row: Entry) =>
+            row.id === legacyReversal.id && row.reversesId === reversedBonus.id,
+        ),
+      );
+
+      await request(
+        400,
+        "admin",
+        { kind: "BONUS", text: legacy.text, points: "0.1" },
+        legacy.id,
+      );
+      await request(409, "admin", note, legacy.id);
+      await request(409, "assigned", {
+        kind: "REVERSAL",
+        text: "Attempt to reverse a legacy bonus",
+        reversesId: legacy.id,
+      });
+      assert.deepEqual(await request(200, "assigned"), before);
+    },
+  );
+
+  await t.test(
+    "reverses evaluations and preserves the original, audit reason and safe retries",
+    async () => {
+      const first = await request(200, "admin", note);
+      await request(200, "admin", note, first.id);
+      await request(409, "assigned", note, first.id);
+      await request(409, "admin", { ...note, text: "Changed note" }, first.id);
       const correction = {
         kind: "REVERSAL",
-        text: "Award recorded for wrong student",
+        text: "Evaluation recorded for wrong student",
         reversesId: first.id,
       };
       await request(404, "assigned", {
@@ -260,14 +305,13 @@ test("M23 scoped history and append-only corrections", async (t) => {
       await request(409, "admin", correction);
       await request(409, "admin", { ...correction, reversesId: reversal.id });
       const history = await request(200, "admin");
-      assert.equal(history.bonusTotal, "0.2");
-      assert.equal(history.entries.length, 6);
+      assert.equal(history.bonusTotal, "0.1");
       assert.ok(
         history.entries.some(
           (row: Entry) =>
             row.id === first.id &&
             row.actorId === "admin" &&
-            row.text === award.text,
+            row.text === first.text,
         ),
       );
       assert.ok(
@@ -275,7 +319,8 @@ test("M23 scoped history and append-only corrections", async (t) => {
           (row: Entry) =>
             row.id === reversal.id &&
             row.actorId === "assigned" &&
-            row.text === correction.text,
+            row.text === correction.text &&
+            row.reversesId === first.id,
         ),
       );
     },

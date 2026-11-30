@@ -575,7 +575,7 @@ function GradebookClasses({ token }: { token: string }) {
             setView("evaluations");
           }}
         >
-          Evaluations and bonus points
+          Evaluations
         </button>
       </div>
       {view === "grades" ? (

@@ -11,12 +11,6 @@ evaluationRouter.use(requireAuth);
 
 const uuid = z.uuid().transform((id) => id.toLowerCase());
 const text = z.string().trim().min(1).max(2000);
-const bonus = z
-  .string()
-  .trim()
-  .regex(/^\d{1,35}(?:\.\d{1,30})?$/)
-  .refine((value) => new Prisma.Decimal(value).gt(0))
-  .transform((value) => new Prisma.Decimal(value).toFixed());
 const fields = z.discriminatedUnion("kind", [
   z
     .strictObject({
@@ -26,7 +20,6 @@ const fields = z.discriminatedUnion("kind", [
       periodId: uuid.optional(),
     })
     .refine(({ sessionId, periodId }) => !sessionId || !periodId),
-  z.strictObject({ kind: z.literal("BONUS"), text, points: bonus }),
   z.strictObject({ kind: z.literal("REVERSAL"), text, reversesId: uuid }),
 ]);
 type Params = { classId: string; enrollmentId: string };
@@ -46,7 +39,7 @@ const entrySelect = {
   reversesId: true,
 } satisfies Prisma.EvaluationEntrySelect;
 
-// PostgreSQL stores each amount exactly; keep the sum exact across all rows.
+// Keep the legacy API total exact for clients that still read it.
 const Total = Prisma.Decimal.clone({ precision: 100 });
 
 evaluationRouter.get<Params>("/:enrollmentId", async (req, res) => {
@@ -106,7 +99,7 @@ evaluationRouter.put<Params & { entryId: string }>(
       "Invalid enrollment ID",
     );
     const id = valid(uuid, req.params.entryId, "Invalid entry ID");
-    const body = valid(fields, req.body, "Invalid evaluation or bonus entry");
+    const body = valid(fields, req.body, "Invalid evaluation entry");
     const user = req.authUser!;
     const data = await inClass(
       req.params.classId,
@@ -132,7 +125,6 @@ evaluationRouter.put<Params & { entryId: string }>(
         const requested = {
           kind: body.kind,
           text: body.text,
-          points: body.kind === "BONUS" ? body.points : null,
           sessionId:
             body.kind === "EVALUATION" ? (body.sessionId ?? null) : null,
           periodId: body.kind === "EVALUATION" ? (body.periodId ?? null) : null,
@@ -147,7 +139,6 @@ evaluationRouter.put<Params & { entryId: string }>(
             existing.actorId !== user.id ||
             existing.kind !== requested.kind ||
             existing.text !== requested.text ||
-            (existing.points?.toFixed() ?? null) !== requested.points ||
             existing.sessionId !== requested.sessionId ||
             existing.periodId !== requested.periodId ||
             existing.reversesId !== requested.reversesId
@@ -203,7 +194,7 @@ evaluationRouter.put<Params & { entryId: string }>(
             select: { kind: true, reversedBy: { select: { id: true } } },
           });
           if (!original) throw new HttpError(404, "Original entry not found");
-          if (original.kind === "REVERSAL" || original.reversedBy) {
+          if (original.kind !== "EVALUATION" || original.reversedBy) {
             throw new HttpError(409, "Entry cannot be reversed");
           }
         }
