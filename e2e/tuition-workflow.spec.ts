@@ -103,7 +103,10 @@ test("admin reviews, finalizes, voids and replaces an invoice", async ({
         });
       }
       return route.fulfill({
-        json: { success: true, data: { ...invoice, missingAttendance: undefined } },
+        json: {
+          success: true,
+          data: { ...invoice, missingAttendance: undefined },
+        },
       });
     }
     const input = route.request().postDataJSON();
@@ -147,7 +150,9 @@ test("admin reviews, finalizes, voids and replaces an invoice", async ({
   await openTuition(page, "ADMIN");
   await page.getByLabel("Billing month").fill("2026-11");
   await page.getByText("Create a draft", { exact: true }).click();
-  await page.getByRole("combobox", { name: "Student", exact: true }).selectOption(student.id);
+  await page
+    .getByRole("combobox", { name: "Student", exact: true })
+    .selectOption(student.id);
   await page.getByRole("button", { name: "Create draft for 2026-11" }).click();
   const detail = page.getByRole("region", { name: "Invoice details" });
   await expect(detail.getByText("Algebra")).toBeVisible();
@@ -155,12 +160,18 @@ test("admin reviews, finalizes, voids and replaces an invoice", async ({
     detail.getByRole("button", { name: "Finalize invoice" }),
   ).toBeDisabled();
   await Promise.all([
-    page.waitForResponse((response) => response.url().endsWith("/recalculate") && response.ok()),
+    page.waitForResponse(
+      (response) => response.url().endsWith("/recalculate") && response.ok(),
+    ),
     detail.getByRole("button", { name: "Recalculate draft" }).click(),
   ]);
-  await page.getByRole("region", { name: "Invoices for the selected month" })
-    .getByRole("button", { name: /An Nguyen/ }).click();
-  await expect(detail.getByText("Recalculate to refresh attendance warnings.")).toBeVisible();
+  await page
+    .getByRole("region", { name: "Invoices for the selected month" })
+    .getByRole("button", { name: /An Nguyen/ })
+    .click();
+  await expect(
+    detail.getByText("Recalculate to refresh attendance warnings."),
+  ).toBeVisible();
   await detail.getByLabel("I reviewed this draft and its charges.").check();
   await detail.getByRole("button", { name: "Finalize invoice" }).click();
   await expect(detail.getByText("Finalized", { exact: true })).toBeVisible();
@@ -176,7 +187,9 @@ test("admin reviews, finalizes, voids and replaces an invoice", async ({
     detail.getByRole("button", { name: "View previous invoice" }),
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390);
 });
 
 test("admin can create and deactivate a discount code", async ({ page }) => {
@@ -250,15 +263,36 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
     await page.route("**/api/discount-codes", (route) =>
       route.fulfill({ json: { success: true, data: [] } }),
     );
-    await page.route(/\/api\/enrollments\?/, (route) => route.fulfill({
-      json: { success: true, data: { items: [{ id: "enrollment-1", student }], pagination } },
-    }));
-    await page.route(/\/api\/classes\/class-1\/sessions\?/, (route) => route.fulfill({
-      json: { success: true, data: { items: [{ id: "session-1", startsAt: "2026-11-15T08:00:00Z", status: "SCHEDULED" }], pagination } },
-    }));
+    await page.route(/\/api\/enrollments\?/, (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: { items: [{ id: "enrollment-1", student }], pagination },
+        },
+      }),
+    );
+    await page.route(/\/api\/classes\/class-1\/sessions\?/, (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: {
+            items: [
+              {
+                id: "session-1",
+                startsAt: "2026-11-15T08:00:00Z",
+                status: "SCHEDULED",
+              },
+            ],
+            pagination,
+          },
+        },
+      }),
+    );
     await page.route("**/api/enrollments/enrollment-1/free-trials", (route) => {
       expect(route.request().postDataJSON()).toEqual({
-        sessionId: "session-1", reason: "Second trial", isOverride: true,
+        sessionId: "session-1",
+        reason: "Second trial",
+        isOverride: true,
       });
       assigned = true;
       return route.fulfill({ json: { success: true, data: trial } });
@@ -289,7 +323,9 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
       await page
         .getByRole("button", { name: "Free trials", exact: true })
         .click();
-    await page.getByRole("combobox", { name: "Class", exact: true }).selectOption(classroom.id);
+    await page
+      .getByRole("combobox", { name: "Class", exact: true })
+      .selectOption(classroom.id);
     await expect(page.getByText(/Introductory lesson/)).toBeVisible();
     if (role === "TEACHER") {
       await expect(
@@ -306,10 +342,18 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
       );
     } else {
       await page.getByText("Assign a free trial", { exact: true }).click();
-      await page.getByRole("combobox", { name: "Enrolled student" }).selectOption("enrollment-1");
-      await page.getByRole("combobox", { name: "Session", exact: true }).selectOption("session-1");
+      await page
+        .getByRole("combobox", { name: "Enrolled student" })
+        .selectOption("enrollment-1");
+      await page
+        .getByRole("combobox", { name: "Session", exact: true })
+        .selectOption("session-1");
       await page.getByLabel("Trial reason").fill("Second trial");
-      await page.getByRole("checkbox", { name: "Approve an exception to free trial rules" }).check();
+      await page
+        .getByRole("checkbox", {
+          name: "Approve an exception to free trial rules",
+        })
+        .check();
       await page.getByRole("button", { name: "Assign free trial" }).click();
       await expect(page.getByText("Free trial assigned.")).toBeVisible();
       expect(assigned).toBe(true);
@@ -318,5 +362,81 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
       await page.getByRole("button", { name: "Confirm revocation" }).click();
       await expect(page.getByText("Revoked", { exact: true })).toBeVisible();
     }
+  });
+}
+for (const role of ["ADMIN", "TEACHER"] as const) {
+  test(`${role} downloads scoped tuition exports`, async ({ page }) => {
+    await page.route(/\/api\/tuition-invoices\?/, (route) =>
+      route.fulfill({
+        json: { success: true, data: { items: [], totalPages: 0 } },
+      }),
+    );
+    await page.route("**/api/discount-codes", (route) =>
+      route.fulfill({ json: { success: true, data: [] } }),
+    );
+    await page.route(/\/api\/classes\?/, (route) =>
+      route.fulfill({
+        json: { success: true, data: { items: [], pagination } },
+      }),
+    );
+    await page.route(/\/api\/tuition-exports\/invoices\?/, (route) => {
+      expect(route.request().headers().authorization).toMatch(/^Bearer /);
+      const month = new URL(route.request().url()).searchParams.get(
+        "billingMonth",
+      );
+      return route.fulfill({
+        json: {
+          success: true,
+          data: {
+            items:
+              month === "2026-11"
+                ? [
+                    {
+                      id: "invoice-1",
+                      invoiceNumber: "INV-1",
+                      studentCodeSnapshot: student.studentCode,
+                      studentNameSnapshot: student.fullName,
+                      totalVnd: "80000",
+                    },
+                  ]
+                : [],
+            totalPages: 1,
+          },
+        },
+      });
+    });
+    await page.route(
+      "**/api/tuition-exports/invoices/invoice-1/pdf",
+      (route) => {
+        expect(route.request().headers().authorization).toMatch(/^Bearer /);
+        return route.fulfill({
+          contentType: "application/pdf",
+          body: "%PDF-1.4\n%%EOF",
+        });
+      },
+    );
+    await page.route(
+      "**/api/tuition-exports/monthly.csv?billingMonth=2026-11",
+      (route) => {
+        expect(route.request().headers().authorization).toMatch(/^Bearer /);
+        return route.fulfill({
+          contentType: "text/csv; charset=utf-8",
+          body: "Month,Amount VND\r\n2026-11,80000\r\n",
+        });
+      },
+    );
+    await openTuition(page, role);
+    await page.getByRole("button", { name: "Exports", exact: true }).click();
+    await page.getByLabel("Export month").fill("2026-11");
+    const [pdf] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: /An Nguyen.*Download PDF/ }).click(),
+    ]);
+    expect(pdf.suggestedFilename()).toBe("classflow-invoice-invoice-1.pdf");
+    const [csv] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Download monthly CSV" }).click(),
+    ]);
+    expect(csv.suggestedFilename()).toBe("classflow-tuition-2026-11.csv");
   });
 }

@@ -3,10 +3,16 @@ import { ReceiptText } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import InvoicesPanel from "./InvoicesPanel";
 import DiscountsPanel from "./DiscountsPanel";
+import ExportsPanel from "./ExportsPanel";
 import TrialsPanel from "./TrialsPanel";
 import "./TuitionPage.css";
 
-const sections = ["Invoices", "Free trials", "Discount codes"] as const;
+const sections = [
+  "Invoices",
+  "Free trials",
+  "Discount codes",
+  "Exports",
+] as const;
 
 export default function TuitionPage() {
   const { user, token } = useAuth();
@@ -15,7 +21,7 @@ export default function TuitionPage() {
     admin ? "Invoices" : "Free trials",
   );
   if (!token || !user) return null;
-  const active = admin ? section : "Free trials";
+  const active = admin || section === "Exports" ? section : "Free trials";
 
   return (
     <div className="tuition-page">
@@ -28,13 +34,16 @@ export default function TuitionPage() {
           <p>
             {admin
               ? "Review monthly invoices, free trials, and discounts."
-              : "View free trials for your assigned classes."}
+              : "View free trials and export tuition records for your assigned classes."}
           </p>
         </div>
       </header>
-      {admin && (
-        <nav className="tuition-tabs" aria-label="Tuition sections">
-          {sections.map((name) => (
+      <nav className="tuition-tabs" aria-label="Tuition sections">
+        {sections
+          .filter(
+            (name) => admin || name === "Free trials" || name === "Exports",
+          )
+          .map((name) => (
             <button
               type="button"
               key={name}
@@ -44,8 +53,8 @@ export default function TuitionPage() {
               {name}
             </button>
           ))}
-        </nav>
-      )}
+      </nav>
+      {active === "Exports" && <ExportsPanel token={token} admin={admin} />}
       {active === "Invoices" && <InvoicesPanel token={token} />}
       {active === "Discount codes" && <DiscountsPanel token={token} />}
       {active === "Free trials" && <TrialsPanel token={token} admin={admin} />}

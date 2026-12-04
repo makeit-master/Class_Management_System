@@ -34,10 +34,10 @@ export function setUnauthorizedHandler(
   unauthorizedHandler = handler;
 }
 
-export async function apiClient<T>(
+async function requestApi(
   endpoint: string,
-  options: ApiOptions = {},
-): Promise<T> {
+  options: ApiOptions,
+): Promise<Response> {
   const { token, headers, ...rest } = options;
 
   const requestHeaders = new Headers(headers);
@@ -52,21 +52,20 @@ export async function apiClient<T>(
     }
   }
 
-  let response: Response;
-
   try {
-    response = await fetch(`/api${endpoint}`, {
+    return await fetch(`/api${endpoint}`, {
       ...rest,
       headers: requestHeaders,
     });
   } catch {
     throw new ApiError(0, "NETWORK_ERROR", "Cannot connect to the server.");
   }
+}
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
+async function readEnvelope<T>(
+  response: Response,
+  token?: string | null,
+): Promise<T> {
   let result: ApiEnvelope<T>;
 
   try {
@@ -104,4 +103,30 @@ export async function apiClient<T>(
   }
 
   return result.data;
+}
+
+export async function apiClient<T>(
+  endpoint: string,
+  options: ApiOptions = {},
+): Promise<T> {
+  const response = await requestApi(endpoint, options);
+  if (response.status === 204) return undefined as T;
+  return readEnvelope<T>(response, options.token);
+}
+
+export async function apiDownload(
+  endpoint: string,
+  token: string,
+  mime: "application/pdf" | "text/csv",
+): Promise<Blob> {
+  const response = await requestApi(endpoint, { token });
+  if (!response.ok) await readEnvelope(response, token);
+  if (response.headers.get("content-type")?.split(";")[0]?.trim() !== mime) {
+    throw new ApiError(
+      response.status,
+      "INVALID_RESPONSE",
+      "Server did not return the requested file.",
+    );
+  }
+  return response.blob();
 }
