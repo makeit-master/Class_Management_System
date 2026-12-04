@@ -685,208 +685,606 @@ test(
   },
 );
 
-test("M24.4 PostgreSQL discount-code management", { skip: !optedIn }, async (t) => {
-  const url = localDatabaseUrl();
-  process.env.DATABASE_URL = url;
-  process.env.AUTH_JWT_SECRET = "isolated-discount-postgres-tests-only";
-  const { app } = await import("../app.js");
-  const { issueAccessToken } = await import("../auth/token.js");
-  const { getPrisma, disconnectPrisma } = await import("../lib/prisma.js");
-  const { getEligibleDiscountSnapshot } = await import("../services/discount-code.js");
-  const pool = new Pool({ connectionString: url });
-  const server = app.listen(0, "127.0.0.1");
-  t.after(async () => {
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => error ? reject(error) : resolve()),
-    );
-    await Promise.all([pool.end(), disconnectPrisma()]);
-  });
-  await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.once("listening", resolve);
-  });
-  const address = server.address();
-  assert(address && typeof address === "object");
-  const base = `http://127.0.0.1:${address.port}/api/discount-codes`;
-
-  const admin = randomUUID();
-  const editor = randomUUID();
-  const teacher = randomUUID();
-  const students = [randomUUID(), randomUUID()];
-  for (const id of [admin, editor, teacher]) {
-    await pool.query(
-      `INSERT INTO "User" ("id","fullName","email","role","registrationStatus","updatedAt")
-       VALUES ($1,'Fixture',$2,$3,'APPROVED',now())`,
-      [id, `${id}@test.invalid`, id === teacher ? "TEACHER" : "ADMIN"],
-    );
-  }
-  for (const id of students) {
-    await pool.query(
-      `INSERT INTO "Student" ("id","studentCode","fullName","updatedAt")
-       VALUES ($1,$1,'Fixture',now())`, [id],
-    );
-  }
-  const adminToken = await issueAccessToken(admin, "ADMIN");
-  const editorToken = await issueAccessToken(editor, "ADMIN");
-  const teacherToken = await issueAccessToken(teacher, "TEACHER");
-
-  async function request(
-    method: string, path = "", token: string | null = adminToken, body?: object,
-  ) {
-    const response = await fetch(base + path, {
-      method,
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body ? { "Content-Type": "application/json" } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    return { status: response.status, body: await response.json() };
-  }
-
-  const rawCode = randomUUID().toLowerCase();
-  const input = {
-    code: `  ${rawCode}  `, name: "Tuition discount", type: "PERCENTAGE", value: "12.3456",
-    validFrom: "2026-11-29T01:00:00+01:00", validUntil: "2026-12-01T00:00:00Z",
-    globalUsageLimit: 1, perStudentUsageLimit: 1,
-  };
-  let id: string;
-  await t.test("auth, precision, audit, normalized uniqueness and CRUD", async () => {
-    assert.equal((await request("GET", "", null)).status, 401);
-    assert.equal((await request("GET", "", teacherToken)).status, 403);
-    assert.equal((await request("POST", "", teacherToken, input)).status, 403);
-    for (const invalid of [
-      { code: "straße" }, { value: "12.34567" }, { value: "100.0001" },
-      { value: 12.34 }, { globalUsageLimit: 0 }, { globalUsageLimit: 2_147_483_648 },
-      { validUntil: input.validFrom }, { validUntil: "2026-12-01T00:00:00.0001Z" },
-      { type: "FIXED_AMOUNT", value: "9223372036854775808" },
-      { type: "FIXED_AMOUNT", value: "1.0001" },
-      { createdById: teacher },
-    ]) {
-      const result = await request("POST", "", adminToken, { ...input, ...invalid });
-      assert.equal(result.status, 400, JSON.stringify(result));
-    }
-    const responses = await Promise.all([
-      request("POST", "", adminToken, input),
-      request("POST", "", adminToken, { ...input, code: rawCode.toUpperCase() }),
-    ]);
-    assert.deepEqual(responses.map((result) => result.status).sort(), [201, 409]);
-    const data = responses.find((response) => response.status === 201)!.body.data;
-    id = data.id;
-    assert.equal(data.code, rawCode.toUpperCase());
-    assert.equal(data.value, "12.3456");
-    assert.equal(data.validFrom, "2026-11-29T00:00:00.000Z");
-    assert.equal(data.createdById, admin);
-    assert.equal(data.updatedById, admin);
-    assert.equal((await request("GET", `/${id}`)).body.data.id, id);
-    assert((await request("GET")).body.data.some((item: { id: string }) => item.id === id));
-    assert.equal((await request("GET", `/${randomUUID()}`)).status, 404);
-    assert.equal((await request("PATCH", `/${id}`, teacherToken, { isActive: false })).status, 403);
-    assert.equal((await request("PATCH", `/${id}`, adminToken, {})).status, 400);
-    assert.equal((await request("PATCH", `/${id}`, adminToken, { type: "FIXED_AMOUNT" })).status, 400);
-    const edited = await request("PATCH", `/${id}`, editorToken, { description: "Updated" });
-    assert.equal(edited.status, 200);
-    assert.equal(edited.body.data.createdById, admin);
-    assert.equal(edited.body.data.updatedById, editor);
-  });
-
-  const prisma = getPrisma();
-  const check = (student: string, at: string) => prisma.$transaction(
-    (tx) => getEligibleDiscountSnapshot(tx, id, student, new Date(at)),
-  );
-  const start = "2026-11-29T00:00:00Z";
-  await t.test("inclusive start, exclusive end, null bounds and deactivation", async () => {
-    const snapshot = await check(students[0], start);
-    assert.equal(snapshot.valueSnapshot.toString(), input.value);
-    assert.equal(snapshot.codeSnapshot, rawCode.toUpperCase());
-    assert.equal(snapshot.typeSnapshot, input.type);
-    await assert.rejects(check(students[0], "2026-11-28T23:59:59.999Z"), { status: 409 });
-    await assert.rejects(check(students[0], input.validUntil), { status: 409 });
-    assert.equal((await request("PATCH", `/${id}`, adminToken, { isActive: false })).status, 200);
-    await assert.rejects(check(students[0], start), { status: 409 });
-    const updated = await request("PATCH", `/${id}`, adminToken, { isActive: true, validFrom: null });
-    assert.equal(updated.status, 200);
-    assert.equal(updated.body.data.validFrom, null);
-    await check(students[0], "2026-11-28T23:59:59.999Z");
-  });
-
-  await t.test("concurrent final-slot check, per-student quota and reversed history", async () => {
-    async function finalizedFixture(student: string, billingMonth = month) {
-      const invoice = await draft(pool, student, admin, { month: billingMonth });
-      await pool.query(
-        `UPDATE "TuitionInvoice" SET "status"='FINALIZED',"finalizedById"=$2,"finalizedAt"=$3,
-         "updatedAt"=$3,"draftSourceHash"=repeat('a',64),"draftCalculatedAt"=$3 WHERE id=$1`,
-        [invoice, admin, finalized],
+test(
+  "M24.4 PostgreSQL discount-code management",
+  { skip: !optedIn },
+  async (t) => {
+    const url = localDatabaseUrl();
+    process.env.DATABASE_URL = url;
+    process.env.AUTH_JWT_SECRET = "isolated-discount-postgres-tests-only";
+    const { app } = await import("../app.js");
+    const { issueAccessToken } = await import("../auth/token.js");
+    const { getPrisma, disconnectPrisma } = await import("../lib/prisma.js");
+    const { getEligibleDiscountSnapshot } =
+      await import("../services/discount-code.js");
+    const pool = new Pool({ connectionString: url });
+    const server = app.listen(0, "127.0.0.1");
+    t.after(async () => {
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
       );
-      return invoice;
+      await Promise.all([pool.end(), disconnectPrisma()]);
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.once("listening", resolve);
+    });
+    const address = server.address();
+    assert(address && typeof address === "object");
+    const base = `http://127.0.0.1:${address.port}/api/discount-codes`;
+
+    const admin = randomUUID();
+    const editor = randomUUID();
+    const teacher = randomUUID();
+    const students = [randomUUID(), randomUUID()];
+    for (const id of [admin, editor, teacher]) {
+      await pool.query(
+        `INSERT INTO "User" ("id","fullName","email","role","registrationStatus","updatedAt")
+       VALUES ($1,'Fixture',$2,$3,'APPROVED',now())`,
+        [id, `${id}@test.invalid`, id === teacher ? "TEACHER" : "ADMIN"],
+      );
+    }
+    for (const id of students) {
+      await pool.query(
+        `INSERT INTO "Student" ("id","studentCode","fullName","updatedAt")
+       VALUES ($1,$1,'Fixture',now())`,
+        [id],
+      );
+    }
+    const adminToken = await issueAccessToken(admin, "ADMIN");
+    const editorToken = await issueAccessToken(editor, "ADMIN");
+    const teacherToken = await issueAccessToken(teacher, "TEACHER");
+
+    async function request(
+      method: string,
+      path = "",
+      token: string | null = adminToken,
+      body?: object,
+    ) {
+      const response = await fetch(base + path, {
+        method,
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return { status: response.status, body: await response.json() };
     }
 
-    // Insert redemption fixtures under the same lock to exercise the quota race.
-    function redeemFixture(studentId: string, invoiceId: string) {
-      return prisma.$transaction(async (tx) => {
-        const snapshot = await getEligibleDiscountSnapshot(tx, id, studentId, new Date(finalized + "Z"));
-        return tx.discountRedemption.create({ data: {
-          ...snapshot, studentId, invoiceId, appliedAt: new Date(finalized + "Z"),
-          discountAmountVnd: 0n,
-        } });
+    const rawCode = randomUUID().toLowerCase();
+    const input = {
+      code: `  ${rawCode}  `,
+      name: "Tuition discount",
+      type: "PERCENTAGE",
+      value: "12.3456",
+      validFrom: "2026-11-29T01:00:00+01:00",
+      validUntil: "2026-12-01T00:00:00Z",
+      globalUsageLimit: 1,
+      perStudentUsageLimit: 1,
+    };
+    let id: string;
+    await t.test(
+      "auth, precision, audit, normalized uniqueness and CRUD",
+      async () => {
+        assert.equal((await request("GET", "", null)).status, 401);
+        assert.equal((await request("GET", "", teacherToken)).status, 403);
+        assert.equal(
+          (await request("POST", "", teacherToken, input)).status,
+          403,
+        );
+        for (const invalid of [
+          { code: "straße" },
+          { value: "12.34567" },
+          { value: "100.0001" },
+          { value: 12.34 },
+          { globalUsageLimit: 0 },
+          { globalUsageLimit: 2_147_483_648 },
+          { validUntil: input.validFrom },
+          { validUntil: "2026-12-01T00:00:00.0001Z" },
+          { type: "FIXED_AMOUNT", value: "9223372036854775808" },
+          { type: "FIXED_AMOUNT", value: "1.0001" },
+          { createdById: teacher },
+        ]) {
+          const result = await request("POST", "", adminToken, {
+            ...input,
+            ...invalid,
+          });
+          assert.equal(result.status, 400, JSON.stringify(result));
+        }
+        const responses = await Promise.all([
+          request("POST", "", adminToken, input),
+          request("POST", "", adminToken, {
+            ...input,
+            code: rawCode.toUpperCase(),
+          }),
+        ]);
+        assert.deepEqual(
+          responses.map((result) => result.status).sort(),
+          [201, 409],
+        );
+        const data = responses.find((response) => response.status === 201)!.body
+          .data;
+        id = data.id;
+        assert.equal(data.code, rawCode.toUpperCase());
+        assert.equal(data.value, "12.3456");
+        assert.equal(data.validFrom, "2026-11-29T00:00:00.000Z");
+        assert.equal(data.createdById, admin);
+        assert.equal(data.updatedById, admin);
+        assert.equal((await request("GET", `/${id}`)).body.data.id, id);
+        assert(
+          (await request("GET")).body.data.some(
+            (item: { id: string }) => item.id === id,
+          ),
+        );
+        assert.equal((await request("GET", `/${randomUUID()}`)).status, 404);
+        assert.equal(
+          (await request("PATCH", `/${id}`, teacherToken, { isActive: false }))
+            .status,
+          403,
+        );
+        assert.equal(
+          (await request("PATCH", `/${id}`, adminToken, {})).status,
+          400,
+        );
+        assert.equal(
+          (
+            await request("PATCH", `/${id}`, adminToken, {
+              type: "FIXED_AMOUNT",
+            })
+          ).status,
+          400,
+        );
+        const edited = await request("PATCH", `/${id}`, editorToken, {
+          description: "Updated",
+        });
+        assert.equal(edited.status, 200);
+        assert.equal(edited.body.data.createdById, admin);
+        assert.equal(edited.body.data.updatedById, editor);
+      },
+    );
+
+    const prisma = getPrisma();
+    const check = (student: string, at: string) =>
+      prisma.$transaction((tx) =>
+        getEligibleDiscountSnapshot(tx, id, student, new Date(at)),
+      );
+    const start = "2026-11-29T00:00:00Z";
+    await t.test(
+      "inclusive start, exclusive end, null bounds and deactivation",
+      async () => {
+        const snapshot = await check(students[0], start);
+        assert.equal(snapshot.valueSnapshot.toString(), input.value);
+        assert.equal(snapshot.codeSnapshot, rawCode.toUpperCase());
+        assert.equal(snapshot.typeSnapshot, input.type);
+        await assert.rejects(check(students[0], "2026-11-28T23:59:59.999Z"), {
+          status: 409,
+        });
+        await assert.rejects(check(students[0], input.validUntil), {
+          status: 409,
+        });
+        assert.equal(
+          (await request("PATCH", `/${id}`, adminToken, { isActive: false }))
+            .status,
+          200,
+        );
+        await assert.rejects(check(students[0], start), { status: 409 });
+        const updated = await request("PATCH", `/${id}`, adminToken, {
+          isActive: true,
+          validFrom: null,
+        });
+        assert.equal(updated.status, 200);
+        assert.equal(updated.body.data.validFrom, null);
+        await check(students[0], "2026-11-28T23:59:59.999Z");
+      },
+    );
+
+    await t.test(
+      "concurrent final-slot check, per-student quota and reversed history",
+      async () => {
+        async function finalizedFixture(student: string, billingMonth = month) {
+          const invoice = await draft(pool, student, admin, {
+            month: billingMonth,
+          });
+          await pool.query(
+            `UPDATE "TuitionInvoice" SET "status"='FINALIZED',"finalizedById"=$2,"finalizedAt"=$3,
+         "updatedAt"=$3,"draftSourceHash"=repeat('a',64),"draftCalculatedAt"=$3 WHERE id=$1`,
+            [invoice, admin, finalized],
+          );
+          return invoice;
+        }
+
+        // Insert redemption fixtures under the same lock to exercise the quota race.
+        function redeemFixture(studentId: string, invoiceId: string) {
+          return prisma.$transaction(async (tx) => {
+            const snapshot = await getEligibleDiscountSnapshot(
+              tx,
+              id,
+              studentId,
+              new Date(finalized + "Z"),
+            );
+            return tx.discountRedemption.create({
+              data: {
+                ...snapshot,
+                studentId,
+                invoiceId,
+                appliedAt: new Date(finalized + "Z"),
+                discountAmountVnd: 0n,
+              },
+            });
+          });
+        }
+
+        const invoices = await Promise.all(
+          students.map((student) => finalizedFixture(student)),
+        );
+        const competing = await Promise.allSettled(
+          students.map((studentId, index) =>
+            redeemFixture(studentId, invoices[index]),
+          ),
+        );
+        const winners = competing.filter(
+          (result) => result.status === "fulfilled",
+        );
+        const losers = competing.filter(
+          (result) => result.status === "rejected",
+        );
+        assert.equal(winners.length, 1);
+        assert.equal(losers.length, 1);
+        assert.match(losers[0].reason.message, /global usage limit/);
+        const redemption = winners[0].value;
+        assert.equal(
+          (
+            await request("PATCH", `/${id}`, adminToken, {
+              globalUsageLimit: null,
+            })
+          ).status,
+          200,
+        );
+        await assert.rejects(
+          check(redemption.studentId, start),
+          /per-student usage limit/,
+        );
+        await check(
+          students.find((student) => student !== redemption.studentId)!,
+          start,
+        );
+
+        await pool.query(
+          `UPDATE "TuitionInvoice" SET "status"='VOIDED',"voidedById"=$2,"voidedAt"=$3,
+       "updatedAt"=$3,"voidReason"='Fixture correction' WHERE id=$1`,
+          [redemption.invoiceId, admin, voided],
+        );
+        await pool.query(
+          `UPDATE "DiscountRedemption" SET status='REVERSED',"reversedAt"=$2 WHERE id=$1`,
+          [redemption.id, voided],
+        );
+        await check(redemption.studentId, voided + "Z");
+        const history = await prisma.discountRedemption.findUniqueOrThrow({
+          where: { id: redemption.id },
+        });
+        assert.equal(history.status, "REVERSED");
+        assert.equal(history.valueSnapshot.toString(), input.value);
+
+        const edit = await request("PATCH", `/${id}`, adminToken, {
+          code: `edited-${rawCode}`,
+          value: "20",
+          perStudentUsageLimit: null,
+        });
+        assert.equal(edit.status, 200);
+        const retained = await prisma.discountRedemption.findUniqueOrThrow({
+          where: { id: redemption.id },
+        });
+        assert.equal(retained.codeSnapshot, rawCode.toUpperCase());
+        assert.equal(retained.valueSnapshot.toString(), input.value);
+
+        for (const billingMonth of ["2026-08", "2026-09"]) {
+          const invoiceId = await finalizedFixture(
+            redemption.studentId,
+            billingMonth,
+          );
+          await redeemFixture(redemption.studentId, invoiceId);
+        }
+        const raised = await request("PATCH", `/${id}`, adminToken, {
+          globalUsageLimit: 3,
+          perStudentUsageLimit: 3,
+        });
+        assert.equal(raised.status, 200);
+        const tooLowGlobal = await request("PATCH", `/${id}`, adminToken, {
+          globalUsageLimit: 1,
+        });
+        assert.equal(tooLowGlobal.status, 409);
+        const tooLowPerStudent = await request("PATCH", `/${id}`, adminToken, {
+          perStudentUsageLimit: 1,
+        });
+        assert.equal(tooLowPerStudent.status, 409);
+        const current = await request("GET", `/${id}`);
+        assert.equal(current.status, 200);
+        assert.equal(current.body.data.globalUsageLimit, 3);
+        assert.equal(current.body.data.perStudentUsageLimit, 3);
+        const full = await request("PATCH", `/${id}`, adminToken, {
+          globalUsageLimit: 2,
+          perStudentUsageLimit: 2,
+        });
+        assert.equal(full.status, 200);
+      },
+    );
+  },
+);
+
+test(
+  "M24.5 PostgreSQL draft invoice calculation",
+  { skip: !optedIn },
+  async (t) => {
+    const url = localDatabaseUrl();
+    process.env.DATABASE_URL = url;
+    process.env.AUTH_JWT_SECRET = "isolated-draft-postgres-tests-only";
+    const { app } = await import("../app.js");
+    const { issueAccessToken } = await import("../auth/token.js");
+    const { getPrisma, disconnectPrisma } = await import("../lib/prisma.js");
+    const prisma = getPrisma();
+    const server = app.listen(0, "127.0.0.1");
+    t.after(async () => {
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+      await disconnectPrisma();
+    });
+    await new Promise<void>((resolve, reject) => {
+      server.once("listening", resolve);
+      server.once("error", reject);
+    });
+    const address = server.address();
+    assert(address && typeof address === "object");
+
+    const [admin, teacherUser] = await Promise.all(
+      (["ADMIN", "TEACHER"] as const).map((role) =>
+        prisma.user.create({
+          data: {
+            fullName: role,
+            email: `${randomUUID()}@test.invalid`,
+            role,
+            registrationStatus: "APPROVED",
+          },
+        }),
+      ),
+    );
+    const teacher = await prisma.teacher.create({
+      data: { userId: teacherUser.id },
+    });
+    const student = await prisma.student.create({
+      data: {
+        studentCode: randomUUID(),
+        fullName: "Archived student",
+        archivedAt: new Date(),
+      },
+    });
+    const [history, missing] = await Promise.all(
+      ["History", "Missing rate"].map(async (name) => {
+        const targetClass = await prisma.class.create({
+          data: { name, teacherId: teacher.id, archivedAt: new Date() },
+        });
+        return prisma.enrollment.create({
+          data: {
+            classId: targetClass.id,
+            studentId: student.id,
+            status: "DROPPED",
+            periods: {
+              create: [
+                {
+                  startedAt: new Date("2026-10-31T17:00:00Z"),
+                  endedAt: new Date("2026-11-10T00:00:00Z"),
+                },
+                {
+                  startedAt: new Date("2026-11-20T00:00:00Z"),
+                  endedAt: new Date("2026-11-30T17:00:00Z"),
+                },
+              ],
+            },
+          },
+        });
+      }),
+    );
+    await prisma.classTuitionRate.createMany({
+      data: [
+        { classId: history.classId, effectiveMonth: "2026-10", amountVnd: 101 },
+        { classId: history.classId, effectiveMonth: "2026-12", amountVnd: 900 },
+      ],
+    });
+
+    async function session(
+      enrollment: typeof history,
+      instant: string,
+      attendance?: "PRESENT" | "ABSENT",
+      status: "COMPLETED" | "SCHEDULED" = "COMPLETED",
+    ) {
+      const startsAt = new Date(instant);
+      return prisma.classSession.create({
+        data: {
+          classId: enrollment.classId,
+          startsAt,
+          endsAt: new Date(+startsAt + 3_600_000),
+          status,
+          attendance: attendance
+            ? { create: { enrollmentId: enrollment.id, status: attendance } }
+            : undefined,
+        },
       });
     }
-
-    const invoices = await Promise.all(students.map((student) => finalizedFixture(student)));
-    const competing = await Promise.allSettled(students.map((studentId, index) =>
-      redeemFixture(studentId, invoices[index]),
-    ));
-    const winners = competing.filter((result) => result.status === "fulfilled");
-    const losers = competing.filter((result) => result.status === "rejected");
-    assert.equal(winners.length, 1);
-    assert.equal(losers.length, 1);
-    assert.match(losers[0].reason.message, /global usage limit/);
-    const redemption = winners[0].value;
-    assert.equal((await request("PATCH", `/${id}`, adminToken, { globalUsageLimit: null })).status, 200);
-    await assert.rejects(check(redemption.studentId, start), /per-student usage limit/);
-    await check(students.find((student) => student !== redemption.studentId)!, start);
-
-    await pool.query(
-      `UPDATE "TuitionInvoice" SET "status"='VOIDED',"voidedById"=$2,"voidedAt"=$3,
-       "updatedAt"=$3,"voidReason"='Fixture correction' WHERE id=$1`,
-      [redemption.invoiceId, admin, voided],
+    const trialSession = await session(
+      history,
+      "2026-10-31T17:00:00Z",
+      "PRESENT",
     );
-    await pool.query(
-      `UPDATE "DiscountRedemption" SET status='REVERSED',"reversedAt"=$2 WHERE id=$1`,
-      [redemption.id, voided],
+    const billable = await session(history, "2026-11-20T00:00:00Z", "PRESENT");
+    await session(history, "2026-10-31T16:59:59Z", "PRESENT");
+    await session(history, "2026-11-10T00:00:00Z", "PRESENT");
+    await session(history, "2026-11-30T17:00:00Z", "PRESENT");
+    await session(history, "2026-11-03T00:00:00Z", "ABSENT");
+    await session(history, "2026-11-04T00:00:00Z", "PRESENT", "SCHEDULED");
+    const unmarked = await session(history, "2026-11-05T00:00:00Z");
+    const missingPrice = await session(
+      missing,
+      "2026-11-05T00:00:00Z",
+      "PRESENT",
     );
-    await check(redemption.studentId, voided + "Z");
-    const history = await prisma.discountRedemption.findUniqueOrThrow({ where: { id: redemption.id } });
-    assert.equal(history.status, "REVERSED");
-    assert.equal(history.valueSnapshot.toString(), input.value);
-
-    const edit = await request("PATCH", `/${id}`, adminToken, {
-      code: `edited-${rawCode}`, value: "20", perStudentUsageLimit: null,
+    const trial = await prisma.freeTrial.create({
+      data: {
+        enrollmentId: history.id,
+        classId: history.classId,
+        sessionId: trialSession.id,
+        reason: "Fixture",
+        createdById: admin.id,
+      },
     });
-    assert.equal(edit.status, 200);
-    const retained = await prisma.discountRedemption.findUniqueOrThrow({ where: { id: redemption.id } });
-    assert.equal(retained.codeSnapshot, rawCode.toUpperCase());
-    assert.equal(retained.valueSnapshot.toString(), input.value);
-
-    for (const billingMonth of ["2026-08", "2026-09"]) {
-      const invoiceId = await finalizedFixture(redemption.studentId, billingMonth);
-      await redeemFixture(redemption.studentId, invoiceId);
+    const code = await prisma.discountCode.create({
+      data: {
+        code: randomUUID().toUpperCase(),
+        name: "Half",
+        type: "PERCENTAGE",
+        value: "50",
+        globalUsageLimit: 1,
+        createdById: admin.id,
+        updatedById: admin.id,
+      },
+    });
+    const token = await issueAccessToken(admin.id, "ADMIN");
+    const teacherToken = await issueAccessToken(teacherUser.id, "TEACHER");
+    const port = address.port;
+  async function post(path: string, body: object, accessToken = token) {
+      const response = await fetch(
+        `http://127.0.0.1:${port}/api/tuition-invoices${path}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        },
+      );
+      return { status: response.status, data: (await response.json()).data };
     }
-    const raised = await request("PATCH", `/${id}`, adminToken, {
-      globalUsageLimit: 3, perStudentUsageLimit: 3,
+    const payload = {
+      studentId: student.id,
+      billingMonth: "2026-11",
+      selectedDiscountId: code.id,
+    };
+    assert.equal((await post("", payload, teacherToken)).status, 403);
+    assert.equal(
+      (await post("", { ...payload, billingMonth: "2026-13" })).status,
+      400,
+    );
+
+    const attempts = await Promise.all([post("", payload), post("", payload)]);
+    assert.deepEqual(attempts.map(({ status }) => status).sort(), [201, 409]);
+    const { data } = attempts.find(({ status }) => status === 201)!;
+    assert.equal(data.status, "DRAFT");
+    assert.equal(data.studentNameSnapshot, "Archived student");
+    assert.deepEqual(
+      [data.subtotalVnd, data.discountAmountVnd, data.totalVnd],
+      ["101", "51", "50"],
+    );
+    assert.deepEqual(data.missingAttendance, [
+      { enrollmentId: history.id, sessionId: unmarked.id },
+    ]);
+    assert.deepEqual(data.missingRates, [missing.classId]);
+    assert.equal(data.items.length, 2);
+    const priced = data.items.find(
+      (item: { classId: string }) => item.classId === history.classId,
+    );
+    const unpriced = data.items.find(
+      (item: { classId: string }) => item.classId === missing.classId,
+    );
+    assert.deepEqual(
+      [
+        priced.classNameSnapshot,
+        priced.effectiveRateMonth,
+        priced.ratePerSessionVnd,
+        priced.attendedSessions,
+        priced.freeTrialSessions,
+        priced.billableSessions,
+        priced.amountVnd,
+      ],
+      ["History", "2026-10", "101", 2, 1, 1, "101"],
+    );
+    assert.deepEqual(
+      priced.sessions.map(
+        (row: {
+          sessionId: string;
+          freeTrialId: string;
+          amountVnd: string;
+        }) => [row.sessionId, row.freeTrialId, row.amountVnd],
+      ),
+      [
+        [trialSession.id, trial.id, "0"],
+        [billable.id, null, "101"],
+      ],
+    );
+    assert.equal(
+      priced.sessions[0].sessionStartsAtSnapshot,
+      "2026-10-31T17:00:00.000Z",
+    );
+    assert.equal(unpriced.ratePerSessionVnd, null);
+    assert.equal(unpriced.sessions[0].sessionId, missingPrice.id);
+
+    const recalculate = `/${data.id}/recalculate`;
+    await prisma.discountCode.update({
+      where: { id: code.id },
+      data: { isActive: false },
     });
-    assert.equal(raised.status, 200);
-    const tooLowGlobal = await request("PATCH", `/${id}`, adminToken, { globalUsageLimit: 1 });
-    assert.equal(tooLowGlobal.status, 409);
-    const tooLowPerStudent = await request("PATCH", `/${id}`, adminToken, { perStudentUsageLimit: 1 });
-    assert.equal(tooLowPerStudent.status, 409);
-    const current = await request("GET", `/${id}`);
-    assert.equal(current.status, 200);
-    assert.equal(current.body.data.globalUsageLimit, 3);
-    assert.equal(current.body.data.perStudentUsageLimit, 3);
-    const full = await request("PATCH", `/${id}`, adminToken, {
-      globalUsageLimit: 2, perStudentUsageLimit: 2,
+    assert.equal((await post(recalculate, {})).status, 409);
+    const unchanged = await prisma.tuitionInvoice.findUniqueOrThrow({
+      where: { id: data.id },
     });
-    assert.equal(full.status, 200);
-  });
-});
+    assert.equal(unchanged.draftRevision, data.draftRevision);
+    assert.equal(unchanged.totalVnd, 50n);
+
+    await prisma.classTuitionRate.create({
+      data: {
+        classId: missing.classId,
+        effectiveMonth: "2026-11",
+        amountVnd: 20,
+      },
+    });
+    await prisma.freeTrial.update({
+      where: { id: trial.id },
+      data: {
+        revokedById: admin.id,
+        revokedAt: new Date(),
+        revocationReason: "Fixture",
+      },
+    });
+    const fixed = await prisma.discountCode.create({
+      data: {
+        code: randomUUID().toUpperCase(),
+        name: "Fixed",
+        type: "FIXED_AMOUNT",
+        value: "1000",
+        createdById: admin.id,
+        updatedById: admin.id,
+      },
+    });
+    const refreshed = await post(recalculate, { selectedDiscountId: fixed.id });
+    assert.equal(refreshed.status, 200);
+    assert.equal(refreshed.data.id, data.id);
+    assert(refreshed.data.draftRevision > data.draftRevision);
+    assert.deepEqual(
+      [
+        refreshed.data.subtotalVnd,
+        refreshed.data.discountAmountVnd,
+        refreshed.data.totalVnd,
+      ],
+      ["222", "222", "0"],
+    );
+    assert.deepEqual(refreshed.data.missingRates, []);
+    assert.equal(
+      await prisma.discountRedemption.count({ where: { invoiceId: data.id } }),
+      0,
+    );
+    const cleared = await post(recalculate, { selectedDiscountId: null });
+    assert.equal(cleared.status, 200);
+    assert.equal(cleared.data.selectedDiscountId, null);
+    assert.equal(cleared.data.totalVnd, "222");
+  },
+);
