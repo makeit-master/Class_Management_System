@@ -17,6 +17,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LayoutDashboard,
+  ReceiptText,
 } from "lucide-react";
 
 import { canAccessPage } from "../../auth/permissions";
@@ -49,6 +50,7 @@ const groups = [
     items: [
       { label: "Attendance", icon: CheckCheck },
       { label: "Reports", icon: BarChart3 },
+      { label: "Tuition", icon: ReceiptText },
       { label: "Grades", icon: TrendingUp },
       { label: "Schedule", icon: CalendarDays },
     ],

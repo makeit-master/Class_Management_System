@@ -1,0 +1,239 @@
+.tuition-page {
+  max-width: 1360px;
+  margin: 0 auto;
+  color: var(--text);
+  min-width: 0;
+  font-size: 13px;
+}
+
+.tuition-page :is(h2, h3, h4, p) {
+  margin: 0;
+}
+.tuition-page p,
+.tuition-page small {
+  color: var(--secondary);
+}
+.tuition-heading,
+.tuition-tabs,
+.tuition-bar,
+.tuition-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tuition-heading {
+  margin-bottom: 24px;
+}
+.tuition-heading h2 {
+  font-size: 25px;
+  letter-spacing: -0.035em;
+}
+.tuition-heading p {
+  margin-top: 4px;
+}
+.tuition-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--violet);
+  background: var(--violet-bg);
+}
+
+.tuition-tabs {
+  margin-bottom: 18px;
+}
+.tuition-page :is(button, input, textarea, select) {
+  font: inherit;
+}
+.tuition-page :is(button, input:not([type="checkbox"]), textarea, select) {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--elevated);
+  color: var(--text);
+  padding: 8px 12px;
+}
+.tuition-page :is(input:not([type="checkbox"]), textarea, select) {
+  width: 100%;
+  min-width: 0;
+}
+.tuition-page textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+.tuition-page button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tuition-page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.tuition-page :is(button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+.tuition-page :is(button[aria-pressed="true"], .tuition-primary) {
+  color: var(--violet);
+  background: var(--violet-bg);
+  border-color: var(--violet);
+}
+.tuition-page button:not(:disabled):hover {
+  border-color: var(--violet);
+}
+.tuition-page .tuition-danger,
+.tuition-page .tuition-error {
+  color: var(--danger, #e27284);
+}
+
+.tuition-stack,
+.tuition-card,
+.tuition-form {
+  display: grid;
+  gap: 14px;
+}
+.tuition-stack {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.tuition-card {
+  min-width: 0;
+  align-content: start;
+  padding: clamp(14px, 2.1vw, 23px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+}
+.tuition-bar {
+  justify-content: space-between;
+}
+.tuition-bar label {
+  min-width: 180px;
+}
+.tuition-invoice-grid {
+  display: grid;
+  grid-template-columns: minmax(235px, 1fr) minmax(340px, 1.7fr);
+  align-items: start;
+  gap: 14px;
+}
+.tuition-fields,
+.tuition-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 12px;
+}
+.tuition-form {
+  margin-top: 8px;
+}
+.tuition-form > button {
+  justify-self: start;
+}
+.tuition-page label {
+  display: grid;
+  gap: 6px;
+  color: var(--secondary);
+  font-weight: 550;
+}
+.tuition-page .tuition-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tuition-list,
+.tuition-line ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  margin: 0;
+}
+.tuition-list button,
+.tuition-line li {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tuition-list button span {
+  display: grid;
+  gap: 4px;
+}
+.tuition-list button strong:last-child,
+.tuition-totals dd {
+  font-variant-numeric: tabular-nums;
+}
+.tuition-reference {
+  overflow-wrap: anywhere;
+}
+.tuition-totals {
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+  margin: 0;
+}
+.tuition-totals div,
+.tuition-line {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--elevated);
+}
+.tuition-totals dt {
+  color: var(--secondary);
+}
+.tuition-totals dd {
+  margin: 5px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.tuition-status {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+.tuition-status[data-status="DRAFT"] {
+  color: var(--violet);
+  background: var(--violet-bg);
+}
+.tuition-status[data-status="FINALIZED"] {
+  color: var(--text);
+  background: var(--elevated);
+}
+.tuition-warning,
+.tuition-error {
+  border-left: 3px solid currentColor;
+  padding: 9px 12px;
+}
+.tuition-page .tuition-warning {
+  color: var(--violet);
+  background: var(--violet-bg);
+}
+.tuition-page summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.tuition-line summary span {
+  display: block;
+  margin-top: 5px;
+  color: var(--secondary);
+  font-weight: 450;
+}
+.tuition-line p,
+.tuition-line ul,
+.tuition-trial details {
+  margin-top: 8px;
+}
+@media (max-width: 940px) {
+  .tuition-invoice-grid {
+    grid-template-columns: 1fr;
+  }
+}

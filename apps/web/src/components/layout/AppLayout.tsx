@@ -7,6 +7,7 @@ import ClassesPage from "../../features/classes/ClassesPage";
 import StudentsPage from "../../features/students/StudentsPage";
 import TeachersPage from "../../features/teachers/TeachersPage";
 import SessionListPage from "../../features/attendance/SessionListPage";
+import TuitionPage from "../../features/tuition/TuitionPage";
 import ReportsPage from "../../features/reports/ReportsPage";
 import SchedulePage from "../../features/schedule/SchedulePage";
 import GradesPage from "../../features/grades/GradesPage";
@@ -98,6 +99,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
       case "Reports":
         return <ReportsPage />;
+
+      case "Tuition":
+        return <TuitionPage />;
 
       case "Grades":
         return <GradesPage />;

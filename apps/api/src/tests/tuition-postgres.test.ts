@@ -1165,6 +1165,15 @@ test(
       );
       return { status: response.status, data: (await response.json()).data };
     }
+    async function read(path: string, accessToken = token) {
+      const response = await fetch(
+        `http://127.0.0.1:${port}/api/tuition-invoices${path}`,
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
+      return { status: response.status, data: (await response.json()).data };
+    }
     const payload = {
       studentId: student.id,
       billingMonth: "2026-11",
@@ -1476,6 +1485,41 @@ test(
         const next = await post(`/${replacement.id}/replacement`, {});
         assert.equal(next.status, 201);
         assert.equal(next.data.replacesInvoiceId, replacement.id);
+
+        const listPath = "?billingMonth=2026-11&page=1";
+        assert.equal((await read(listPath, teacherToken)).status, 403);
+        assert.equal(
+          (await read(`/${replacement.id}`, teacherToken)).status,
+          403,
+        );
+        assert.equal((await read("?billingMonth=2026-13")).status, 400);
+        const month = await read(listPath);
+        assert.equal(month.status, 200);
+        const studentInvoices = month.data.items.filter(
+          (row: { studentCodeSnapshot: string }) =>
+            row.studentCodeSnapshot === student.studentCode,
+        );
+        assert.deepEqual(
+          studentInvoices.map(
+            (row: { id: string; status: string; totalVnd: string }) => [
+              row.id,
+              row.status,
+              row.totalVnd,
+            ],
+          ),
+          [
+            [next.data.id, "DRAFT", "232"],
+            [replacement.id, "VOIDED", "232"],
+            [data.id, "VOIDED", "0"],
+          ],
+        );
+        assert.equal(month.data.totalPages, 1);
+        const originalDetail = await read(`/${data.id}`);
+        assert.equal(originalDetail.status, 200);
+        assert.equal(originalDetail.data.replacedById, replacement.id);
+        assert.equal(originalDetail.data.redemption.status, "REVERSED");
+        assert.equal(originalDetail.data.redemption.discountAmountVnd, "222");
+        assert.equal((await read(`/${randomUUID()}`)).status, 404);
       },
     );
 

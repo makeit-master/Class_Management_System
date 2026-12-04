@@ -31,6 +31,7 @@ const subtitles: Record<string, string> = {
   Teachers: "Meet the people making a difference.",
   Attendance: "Every day counts. Keep track of who’s here.",
   Reports: "Monthly attendance and tuition at a glance.",
+  Tuition: "Invoices and free trials",
   Grades: "Turn progress into possibility.",
   Schedule: "A clear view of the week ahead.",
   Settings: "Make ClassFlow work your way.",

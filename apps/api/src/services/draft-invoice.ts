@@ -607,3 +607,60 @@ export async function createReplacementDraft(
     throwInvoiceWriteError(error);
   }
 }
+
+export async function listInvoices(billingMonth: string, page: number) {
+  const db = getPrisma();
+  const limit = 20;
+  const where = { billingMonth };
+  const [items, total] = await db.$transaction(
+    [
+      db.tuitionInvoice.findMany({
+        where,
+        select: {
+          id: true,
+          invoiceNumber: true,
+          billingMonth: true,
+          studentNameSnapshot: true,
+          studentCodeSnapshot: true,
+          status: true,
+          totalVnd: true,
+        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      db.tuitionInvoice.count({ where }),
+    ],
+    { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+  );
+  return {
+    items: items.map((item) => ({
+      ...item,
+      totalVnd: item.totalVnd.toString(),
+    })),
+    totalPages: Math.ceil(total / limit),
+  };
+}
+
+export async function getInvoice(invoiceId: string) {
+  const saved = await getPrisma().tuitionInvoice.findUnique({
+    where: { id: invoiceId },
+    include: {
+      ...invoiceDetail,
+      redemption: true,
+      replacedBy: { select: { id: true } },
+    },
+  });
+  if (!saved) throw new HttpError(404, "Invoice not found.");
+  const { redemption, replacedBy, ...invoice } = saved;
+  return {
+    ...invoiceDto(invoice),
+    redemption: redemptionDto(redemption),
+    replacedById: replacedBy?.id ?? null,
+    missingRates: invoice.items
+      .filter(
+        (item) => item.ratePerSessionVnd === null && item.billableSessions > 0,
+      )
+      .map((item) => item.classId),
+  };
+}

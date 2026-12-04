@@ -9,6 +9,7 @@ export default defineConfig({
     "monthly-reports.spec.ts",
     "schedule-workflow.spec.ts",
     "gradebook-workflow.spec.ts",
+    "tuition-workflow.spec.ts",
   ],
   use: { baseURL: "http://127.0.0.1:5184", ...devices["Desktop Chrome"] },
   webServer: {

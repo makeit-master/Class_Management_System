@@ -9,6 +9,7 @@ export type AppPermission =
   | "teachers:manage"
   | "attendance:view"
   | "attendance:edit"
+  | "tuition:view"
   | "grades:view"
   | "schedule:view"
   | "settings:manage";
@@ -21,6 +22,7 @@ const rolePermissions: Record<AppRole, readonly AppPermission[]> = {
     "teachers:manage",
     "attendance:view",
     "attendance:edit",
+    "tuition:view",
     "grades:view",
     "schedule:view",
     "settings:manage",
@@ -32,6 +34,7 @@ const rolePermissions: Record<AppRole, readonly AppPermission[]> = {
     "students:view",
     "attendance:view",
     "attendance:edit",
+    "tuition:view",
     "grades:view",
     "schedule:view",
   ],
@@ -50,6 +53,7 @@ export const pagePermissions: Record<string, AppPermission> = {
   Teachers: "teachers:manage",
   Attendance: "attendance:view",
   Reports: "attendance:view",
+  Tuition: "tuition:view",
   Grades: "grades:view",
   Schedule: "schedule:view",
   Settings: "settings:manage",

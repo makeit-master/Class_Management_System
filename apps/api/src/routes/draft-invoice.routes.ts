@@ -6,6 +6,8 @@ import {
   calculateDraftInvoice,
   createReplacementDraft,
   finalizeDraftInvoice,
+  getInvoice,
+  listInvoices,
   voidInvoice,
 } from "../services/draft-invoice.js";
 import { monthBounds } from "../services/monthly-attendance.js";
@@ -14,20 +16,35 @@ import { valid } from "../utils/grade-class-scope.js";
 const selection = z.strictObject({
   selectedDiscountId: z.uuid().nullable().optional(),
 });
-const createDraft = selection.extend({
-  studentId: z.uuid(),
-  billingMonth: z.string().refine((month) => {
-    try {
-      monthBounds(month);
-      return true;
-    } catch {
-      return false;
-    }
-  }),
+const billingMonth = z.string().refine((month) => {
+  try {
+    monthBounds(month);
+    return true;
+  } catch {
+    return false;
+  }
+});
+const createDraft = selection.extend({ studentId: z.uuid(), billingMonth });
+const invoiceQuery = z.strictObject({
+  billingMonth,
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
 });
 
 export const draftInvoiceRouter = Router();
 draftInvoiceRouter.use(requireAuth, requireRole("ADMIN"));
+
+draftInvoiceRouter.get("/", async (req, res) => {
+  const query = valid(invoiceQuery, req.query, "Invalid invoice filters.");
+  res.json({
+    success: true,
+    data: await listInvoices(query.billingMonth, query.page),
+  });
+});
+
+draftInvoiceRouter.get("/:id", async (req, res) => {
+  const invoiceId = valid(z.uuid(), req.params.id, "Invalid invoice ID.");
+  res.json({ success: true, data: await getInvoice(invoiceId) });
+});
 
 draftInvoiceRouter.post("/", async (req, res) => {
   const body = valid(createDraft, req.body, "Invalid draft invoice payload.");
