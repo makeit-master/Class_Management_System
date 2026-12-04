@@ -440,3 +440,57 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
     expect(csv.suggestedFilename()).toBe("classflow-tuition-2026-11.csv");
   });
 }
+test("teacher sees a download error if access changes after the export list loads", async ({
+  page,
+}) => {
+  await page.route(/\/api\/classes\?/, (route) =>
+    route.fulfill({
+      json: { success: true, data: { items: [], pagination } },
+    }),
+  );
+  await page.route(/\/api\/tuition-exports\/invoices\?/, (route) =>
+    route.fulfill({
+      json: {
+        success: true,
+        data: {
+          items: [
+            {
+              id: "invoice-1",
+              invoiceNumber: "INV-1",
+              studentCodeSnapshot: student.studentCode,
+              studentNameSnapshot: student.fullName,
+              totalVnd: "80000",
+            },
+          ],
+          totalPages: 1,
+        },
+      },
+    }),
+  );
+  let attempts = 0;
+  await page.route("**/api/tuition-exports/invoices/invoice-1/pdf", (route) => {
+    attempts += 1;
+    return route.fulfill({
+      status: 404,
+      json: {
+        success: false,
+        error: {
+          code: "NOT_FOUND",
+          message: "Finalized invoice not available.",
+        },
+      },
+    });
+  });
+  const downloaded: string[] = [];
+  page.on("download", (file) => downloaded.push(file.suggestedFilename()));
+  await openTuition(page, "TEACHER");
+  await page.getByRole("button", { name: "Exports", exact: true }).click();
+  const pdf = page.getByRole("button", { name: /An Nguyen.*Download PDF/ });
+  await pdf.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Finalized invoice not available.",
+  );
+  await expect(pdf).toBeEnabled();
+  expect(attempts).toBe(1);
+  expect(downloaded).toEqual([]);
+});

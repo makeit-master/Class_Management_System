@@ -295,6 +295,9 @@ test("report errors can be retried and an empty month is clearly displayed", asy
 }) => {
   let failing = true;
   await openReports(page);
+  await expect(
+    page.getByRole("region", { name: "Monthly report", exact: true }),
+  ).toBeVisible();
   await page.route(`**/api/classes/${classId}/attendance/monthly?*`, (route) =>
     route.fulfill(
       failing
@@ -325,9 +328,6 @@ test("report errors can be retried and an empty month is clearly displayed", asy
           },
     ),
   );
-  await expect(
-    page.getByRole("region", { name: "Monthly report", exact: true }),
-  ).toBeVisible();
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Report temporarily unavailable",

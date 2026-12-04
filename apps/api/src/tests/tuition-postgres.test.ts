@@ -641,6 +641,73 @@ test(
           );
         },
       );
+      await t.test(
+        "M24.10 non-owner access is denied by ACL and RLS",
+        async () => {
+          const role = `classflow_rls_${randomUUID().replaceAll("-", "")}`;
+          const tables = [
+            "TuitionInvoice",
+            "InvoiceItem",
+            "InvoiceSessionSnapshot",
+            "FreeTrial",
+            "DiscountCode",
+            "DiscountRedemption",
+          ];
+          const qualified = tables
+            .map((table) => `public."${table}"`)
+            .join(", ");
+          // The role, grants, and test policy are rolled back with the enclosing transaction.
+          await db.query(`CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOBYPASSRLS`);
+          await db.query(`GRANT USAGE ON SCHEMA public TO ${role}`);
+          try {
+            await db.query(`SET LOCAL ROLE ${role}`);
+            for (const table of tables)
+              await rejects(
+                () => db.query(`SELECT 1 FROM public."${table}" LIMIT 1`),
+                "42501",
+              );
+
+            await db.query("RESET ROLE");
+            await db.query(`GRANT SELECT, INSERT ON ${qualified} TO ${role}`);
+            await db.query(`SET LOCAL ROLE ${role}`);
+            for (const table of tables) {
+              const visible = await db.query(
+                `SELECT count(*)::int AS count FROM public."${table}"`,
+              );
+              assert.equal(visible.rows[0].count, 0, table);
+            }
+            await rejects(
+              () => draft(db, otherStudent, actor, { month: "2026-08" }),
+              "42501",
+            );
+            const permissions = await db.query(
+              `SELECT current_user AS role, row_security_active('public."TuitionInvoice"') AS rls,
+             has_table_privilege('public."TuitionInvoice"', 'DELETE') AS can_delete,
+             has_table_privilege('public."TuitionInvoice"', 'TRUNCATE') AS can_truncate`,
+            );
+            assert.deepEqual(permissions.rows, [
+              { role, rls: true, can_delete: false, can_truncate: false },
+            ]);
+
+            await db.query("RESET ROLE");
+            await db.query(
+              `CREATE POLICY classflow_test_invoice_read ON public."TuitionInvoice" FOR SELECT TO ${role} USING (true)`,
+            );
+            await db.query(`SET LOCAL ROLE ${role}`);
+            const allowed = await db.query(
+              'SELECT id FROM public."TuitionInvoice" WHERE id=$1',
+              [invoice],
+            );
+            assert.equal(allowed.rows[0]?.id, invoice);
+            await rejects(
+              () => draft(db, otherStudent, actor, { month: "2026-08" }),
+              "42501",
+            );
+          } finally {
+            await db.query("RESET ROLE");
+          }
+        },
+      );
     } finally {
       await db.query("ROLLBACK");
       db.release();
@@ -1695,5 +1762,212 @@ test(
       assert.equal((await send(pdfPath(mixed.id), teacherToken)).status, 200);
       assert.equal((await send(pdfPath(outside.id), colleagueToken)).status, 404);
     });
+
+    await t.test(
+      "M24.10 ledger routes validate the current role and active account",
+      async () => {
+        const protectedRoutes = [
+          ["GET", "/tuition-invoices?billingMonth=2026-11"],
+          ["POST", "/tuition-invoices"],
+          ["GET", `/tuition-invoices/${data.id}`],
+          ["POST", `/tuition-invoices/${data.id}/recalculate`],
+          ["POST", `/tuition-invoices/${data.id}/finalize`],
+          ["POST", `/tuition-invoices/${data.id}/void`],
+          ["POST", `/tuition-invoices/${data.id}/replacement`],
+          ["GET", "/discount-codes"],
+          ["POST", "/discount-codes"],
+          ["GET", `/discount-codes/${code.id}`],
+          ["PATCH", `/discount-codes/${code.id}`],
+          ["POST", `/enrollments/${history.id}/free-trials`],
+          ["POST", `/free-trials/${trial.id}/revoke`],
+        ] as const;
+        const teacherWithAdminClaim = await issueAccessToken(
+          teacherUser.id,
+          "ADMIN",
+        );
+        async function request(
+          method: string,
+          path: string,
+          accessToken?: string,
+        ) {
+          return fetch(`http://127.0.0.1:${port}/api${path}`, {
+            method,
+            headers: accessToken
+              ? { Authorization: `Bearer ${accessToken}` }
+              : {},
+          });
+        }
+        for (const [method, path] of protectedRoutes) {
+          const [anonymous, teacherClaim] = await Promise.all([
+            request(method, path),
+            request(method, path, teacherWithAdminClaim),
+          ]);
+          assert.equal(anonymous.status, 401, `${method} ${path}`);
+          assert.equal(teacherClaim.status, 403, `${method} ${path}`);
+        }
+
+        const exports = "/tuition-exports/monthly.csv?billingMonth=2026-12";
+        const unassigned = await prisma.user.create({
+          data: {
+            fullName: "Unassigned teacher",
+            email: `${randomUUID()}@test.invalid`,
+            role: "TEACHER",
+            registrationStatus: "APPROVED",
+          },
+        });
+        const unassignedToken = await issueAccessToken(
+          unassigned.id,
+          "TEACHER",
+        );
+        assert.equal(
+          (await request("GET", exports, unassignedToken)).status,
+          403,
+        );
+        await prisma.teacher.create({ data: { userId: unassigned.id } });
+        assert.equal(
+          (await request("GET", exports, unassignedToken)).status,
+          200,
+        );
+        await prisma.user.update({
+          where: { id: unassigned.id },
+          data: { isActive: false },
+        });
+        for (const path of [
+          exports,
+          "/tuition-exports/invoices?billingMonth=2026-12",
+          `/tuition-exports/invoices/${data.id}/pdf`,
+        ]) {
+          assert.equal(
+            (await request("GET", path, unassignedToken)).status,
+            401,
+          );
+        }
+        assert.equal((await request("GET", exports, teacherToken)).status, 200);
+      },
+    );
+
+    await t.test(
+      "M24.10 redemption write failures roll back finalize and void",
+      async () => {
+        const pupil = await prisma.student.create({
+          data: {
+            studentCode: randomUUID(),
+            fullName: "Atomic rollback fixture",
+          },
+        });
+        const draft = await post("", {
+          studentId: pupil.id,
+          billingMonth: "2026-12",
+          selectedDiscountId: fixed.id,
+        });
+        assert.equal(draft.status, 201);
+        const invoiceId = String(draft.data.id);
+        assert.match(invoiceId, /^[0-9a-f-]{36}$/);
+        const { finalizeDraftInvoice, voidInvoice } =
+          await import("../services/draft-invoice.js");
+        const db = new Pool({ connectionString: url });
+        const name = `reject_redemption_${randomUUID().replaceAll("-", "")}`;
+        const parent = 'public."DiscountRedemption"';
+        async function failWrite(
+          operation: "INSERT" | "UPDATE",
+          action: () => Promise<unknown>,
+        ) {
+          // Target only this fixture. The application uses another connection.
+          await db.query(`
+          CREATE TRIGGER ${name} BEFORE ${operation} ON ${parent}
+          FOR EACH ROW WHEN (NEW."invoiceId" = '${invoiceId}'::uuid)
+          EXECUTE FUNCTION public.${name}()
+        `);
+          try {
+            await assert.rejects(
+              action,
+              /M24.10 fixture rejected redemption write/,
+            );
+          } finally {
+            await db.query(`DROP TRIGGER ${name} ON ${parent}`);
+          }
+        }
+        try {
+          await db.query(`
+          CREATE FUNCTION public.${name}() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN RAISE EXCEPTION 'M24.10 fixture rejected redemption write'; END;
+          $$
+        `);
+          const commit = () =>
+            finalizeDraftInvoice(invoiceId, draft.data.draftRevision, admin.id);
+          await failWrite("INSERT", commit);
+          const afterFailedFinalize =
+            await prisma.tuitionInvoice.findUniqueOrThrow({
+              where: { id: invoiceId },
+              include: { redemption: true },
+            });
+          assert.equal(afterFailedFinalize.status, "DRAFT");
+          assert.equal(afterFailedFinalize.selectedDiscountId, fixed.id);
+          assert.equal(afterFailedFinalize.finalizedAt, null);
+          assert.equal(afterFailedFinalize.redemption, null);
+
+          const finalized = await commit();
+          assert.equal(finalized.status, "FINALIZED");
+          const cancel = () =>
+            voidInvoice(invoiceId, "Atomic rollback fixture", admin.id);
+          await failWrite("UPDATE", cancel);
+          const afterFailedVoid = await prisma.tuitionInvoice.findUniqueOrThrow(
+            {
+              where: { id: invoiceId },
+              include: { redemption: true },
+            },
+          );
+          assert.equal(afterFailedVoid.status, "FINALIZED");
+          assert.equal(afterFailedVoid.voidedAt, null);
+          assert.equal(afterFailedVoid.redemption?.status, "APPLIED");
+          assert.equal(afterFailedVoid.redemption?.reversedAt, null);
+          assert.equal((await cancel()).redemption?.status, "REVERSED");
+        } finally {
+          await db.query(`DROP FUNCTION IF EXISTS public.${name}()`);
+          await db.end();
+        }
+      },
+    );
+
+    await t.test(
+      "M24.10 recalculation and finalization cannot both accept the same review revision",
+      async () => {
+        const pupil = await prisma.student.create({
+          data: {
+            studentCode: randomUUID(),
+            fullName: "Concurrent revision fixture",
+          },
+        });
+        const draft = await post("", {
+          studentId: pupil.id,
+          billingMonth: "2026-12",
+        });
+        assert.equal(draft.status, 201);
+        const id = String(draft.data.id);
+        const recalculate = `/${id}/recalculate`;
+        const finalize = `/${id}/finalize`;
+        const expectedRevision = draft.data.draftRevision;
+        const [updated, closed] = await Promise.all([
+          post(recalculate, {}),
+          post(finalize, { expectedRevision }),
+        ]);
+        assert.deepEqual([updated.status, closed.status].sort(), [200, 409]);
+        const stored = await prisma.tuitionInvoice.findUniqueOrThrow({
+          where: { id },
+        });
+        if (updated.status === 200) {
+          assert.equal(stored.status, "DRAFT");
+          assert(stored.draftRevision > expectedRevision);
+          assert.equal(
+            (await post(finalize, { expectedRevision: stored.draftRevision }))
+              .status,
+            200,
+          );
+        } else {
+          assert.equal(stored.status, "FINALIZED");
+          assert.equal(stored.draftRevision, expectedRevision);
+        }
+      },
+    );
   },
 );
