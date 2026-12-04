@@ -124,9 +124,10 @@ export async function getEligibleDiscountSnapshot(
   tx: Prisma.TransactionClient,
   id: string,
   studentId: string,
-  at: Date,
+  clock: Date | (() => Date),
 ) {
   await lockDiscountCode(tx, id);
+  const at = typeof clock === "function" ? clock() : clock;
   const code = await tx.discountCode.findUniqueOrThrow({ where: { id } });
   if (
     !code.isActive ||

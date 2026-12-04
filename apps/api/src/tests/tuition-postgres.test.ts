@@ -1151,7 +1151,7 @@ test(
     const token = await issueAccessToken(admin.id, "ADMIN");
     const teacherToken = await issueAccessToken(teacherUser.id, "TEACHER");
     const port = address.port;
-  async function post(path: string, body: object, accessToken = token) {
+    async function post(path: string, body: object, accessToken = token) {
       const response = await fetch(
         `http://127.0.0.1:${port}/api/tuition-invoices${path}`,
         {
@@ -1228,6 +1228,12 @@ test(
     assert.equal(unpriced.ratePerSessionVnd, null);
     assert.equal(unpriced.sessions[0].sessionId, missingPrice.id);
 
+    const finalize = `/${data.id}/finalize`;
+    const review = { expectedRevision: data.draftRevision };
+    assert.match(data.draftSourceHash, /^[a-f0-9]{64}$/);
+    assert.equal((await post(finalize, review, teacherToken)).status, 403);
+    assert.equal((await post(finalize, { expectedRevision: -1 })).status, 400);
+    assert.equal((await post(finalize, review)).status, 409);
     const recalculate = `/${data.id}/recalculate`;
     await prisma.discountCode.update({
       where: { id: code.id },
@@ -1286,5 +1292,134 @@ test(
     assert.equal(cleared.status, 200);
     assert.equal(cleared.data.selectedDiscountId, null);
     assert.equal(cleared.data.totalVnd, "222");
+
+    await t.test(
+      "M24.6 rejects stale revisions and changed sources without closing the draft",
+      async () => {
+        assert.equal((await post(finalize, review)).status, 409);
+        await prisma.attendance.create({
+          data: {
+            enrollmentId: history.id,
+            sessionId: unmarked.id,
+            status: "ABSENT",
+          },
+        });
+        assert.equal(
+          (
+            await post(finalize, {
+              expectedRevision: cleared.data.draftRevision,
+            })
+          ).status,
+          409,
+        );
+        const stillDraft = await prisma.tuitionInvoice.findUniqueOrThrow({
+          where: { id: data.id },
+        });
+        assert.equal(stillDraft.status, "DRAFT");
+        assert.equal(stillDraft.draftRevision, cleared.data.draftRevision);
+        assert.equal(
+          await prisma.discountRedemption.count({
+            where: { invoiceId: data.id },
+          }),
+          0,
+        );
+      },
+    );
+
+    await t.test(
+      "M24.6 finalizes once with audit fields and an immutable redemption snapshot",
+      async () => {
+        const draft = await post(recalculate, { selectedDiscountId: fixed.id });
+        assert.equal(draft.status, 200);
+        const payload = { expectedRevision: draft.data.draftRevision };
+        const attempts = await Promise.all([
+          post(finalize, payload),
+          post(finalize, payload),
+        ]);
+        assert.deepEqual(
+          attempts.map(({ status }) => status).sort(),
+          [200, 409],
+        );
+        const { data: finalized } = attempts.find(
+          ({ status }) => status === 200,
+        )!;
+        assert.equal(finalized.status, "FINALIZED");
+        assert.equal(finalized.finalizedById, admin.id);
+        assert.equal(finalized.draftRevision, draft.data.draftRevision);
+        assert.equal(finalized.draftSourceHash, draft.data.draftSourceHash);
+        assert.deepEqual(finalized.items, draft.data.items);
+        assert.equal(finalized.selectedDiscountId, null);
+        assert.equal(finalized.redemption.discountCodeId, fixed.id);
+        assert.equal(finalized.redemption.valueSnapshot, "1000");
+        assert.equal(finalized.redemption.discountAmountVnd, "222");
+        assert.equal(finalized.redemption.appliedAt, finalized.finalizedAt);
+        assert.equal(
+          await prisma.discountRedemption.count({
+            where: { invoiceId: data.id },
+          }),
+          1,
+        );
+        assert.equal((await post(recalculate, {})).status, 409);
+      },
+    );
+
+    await t.test(
+      "M24.6 consumes one shared discount slot even for a zero-amount redemption",
+      async () => {
+        await prisma.discountCode.update({
+          where: { id: code.id },
+          data: { isActive: true },
+        });
+        const drafts = await Promise.all(
+          [1, 2].map(async () => {
+            const other = await prisma.student.create({
+              data: {
+                studentCode: randomUUID(),
+                fullName: "Quota fixture",
+              },
+            });
+            return post("", { ...payload, studentId: other.id });
+          }),
+        );
+        assert.deepEqual(
+          drafts.map(({ status }) => status),
+          [201, 201],
+        );
+        const attempts = await Promise.all(
+          drafts.map(({ data }) =>
+            post(`/${data.id}/finalize`, {
+              expectedRevision: data.draftRevision,
+            }),
+          ),
+        );
+        assert.deepEqual(
+          attempts.map(({ status }) => status).sort(),
+          [200, 409],
+        );
+        const loser =
+          drafts[attempts.findIndex(({ status }) => status === 409)].data;
+        assert.equal(
+          (
+            await post(`/${loser.id}/finalize`, {
+              expectedRevision: loser.draftRevision,
+            })
+          ).status,
+          409,
+        );
+        const redemptions = await prisma.discountRedemption.findMany({
+          where: { discountCodeId: code.id },
+        });
+        assert.equal(redemptions.length, 1);
+        assert.equal(redemptions[0].discountAmountVnd, 0n);
+        assert.equal(
+          (
+            await prisma.tuitionInvoice.findUniqueOrThrow({
+              where: { id: loser.id },
+            })
+          ).status,
+          "DRAFT",
+        );
+      },
+    );
   },
 );

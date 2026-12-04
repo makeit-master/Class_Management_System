@@ -283,6 +283,16 @@ export async function listEnrollmentFreeTrials(
   );
 }
 
+// Publish a row version to invalidate a finalization snapshot that waited for this lock.
+async function markEnrollmentTrialChange(
+  tx: Prisma.TransactionClient,
+  enrollmentId: string,
+) {
+  await tx.$executeRaw`
+    UPDATE "Enrollment" SET "status" = "status" WHERE "id" = ${enrollmentId}
+  `;
+}
+
 export async function designateFreeTrial(input: {
   enrollmentId: string;
   sessionId: string;
@@ -463,6 +473,7 @@ export async function designateFreeTrial(input: {
         );
       }
 
+      await markEnrollmentTrialChange(tx, enrollmentId);
       const created = await tx.freeTrial.create({
         data: {
           enrollmentId,
@@ -538,6 +549,7 @@ export async function revokeFreeTrial(input: {
       const revokedAt =
         now.getTime() < existing.createdAt.getTime() ? existing.createdAt : now;
 
+      await markEnrollmentTrialChange(tx, target.enrollmentId);
       const updated = await tx.freeTrial.update({
         where: { id: freeTrialId },
         data: {

@@ -142,6 +142,10 @@ test("M24.3 free trial management, authorization, limits, and session/attendance
   }
 
   const tx = {
+    $executeRaw: async (parts: TemplateStringsArray) => {
+      assert.match(parts.join("?"), /UPDATE "Enrollment"/);
+      return 1;
+    },
     $queryRaw: async (parts: TemplateStringsArray, id: string) => {
       const sql = parts.join("?");
       if (sql.includes('FROM "Class"')) {

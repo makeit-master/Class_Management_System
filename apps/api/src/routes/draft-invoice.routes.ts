@@ -2,7 +2,10 @@ import { Router } from "express";
 import { z } from "zod";
 
 import { requireAuth, requireRole } from "../middleware/require-auth.js";
-import { calculateDraftInvoice } from "../services/draft-invoice.js";
+import {
+  calculateDraftInvoice,
+  finalizeDraftInvoice,
+} from "../services/draft-invoice.js";
 import { monthBounds } from "../services/monthly-attendance.js";
 import { valid } from "../utils/grade-class-scope.js";
 
@@ -41,5 +44,24 @@ draftInvoiceRouter.post("/:id/recalculate", async (req, res) => {
     "Invalid invoice discount selection.",
   );
   const data = await calculateDraftInvoice({ invoiceId, ...body });
+  res.json({ success: true, data });
+});
+
+const finalizeDraft = z.strictObject({
+  expectedRevision: z.number().int().min(0).max(2_147_483_647),
+});
+
+draftInvoiceRouter.post("/:id/finalize", async (req, res) => {
+  const invoiceId = valid(z.uuid(), req.params.id, "Invalid invoice ID.");
+  const { expectedRevision } = valid(
+    finalizeDraft,
+    req.body,
+    "Invalid finalize payload.",
+  );
+  const data = await finalizeDraftInvoice(
+    invoiceId,
+    expectedRevision,
+    req.authUser!.id,
+  );
   res.json({ success: true, data });
 });

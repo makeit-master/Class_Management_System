@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { Prisma } from "../../generated/prisma/client.js";
 import { getPrisma } from "../lib/prisma.js";
@@ -25,24 +25,49 @@ type DraftRequest = { selectedDiscountId?: string | null } & (
   | { studentId: string; billingMonth: string; actorId: string }
 );
 
-async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
-  let invoice;
-  if ("invoiceId" in request) {
-    const [locked] = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT "id" FROM "TuitionInvoice" WHERE "id" = ${request.invoiceId}::uuid FOR UPDATE
-    `;
-    if (!locked) throw new HttpError(404, "Invoice not found.");
-    invoice = await tx.tuitionInvoice.findUniqueOrThrow({
-      where: { id: locked.id },
-    });
-    if (invoice.status !== "DRAFT")
-      throw new HttpError(409, "Invoice is not a draft.");
+function throwInvoiceWriteError(error: unknown): never {
+  const adapterError =
+    error instanceof Prisma.PrismaClientKnownRequestError
+      ? error.meta?.driverAdapterError
+      : error;
+  const cause =
+    adapterError instanceof Error
+      ? (adapterError.cause as { originalCode?: string } | undefined)
+      : undefined;
+  if (
+    (error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2034") ||
+    cause?.originalCode === "40001" ||
+    cause?.originalCode === "40P01"
+  ) {
+    throw new HttpError(
+      409,
+      "Invoice data changed concurrently. Please retry.",
+    );
   }
+  throw error;
+}
 
-  const studentId =
-    "studentId" in request ? request.studentId : invoice!.studentId;
-  const billingMonth =
-    "billingMonth" in request ? request.billingMonth : invoice!.billingMonth;
+async function lockDraft(tx: Prisma.TransactionClient, invoiceId: string) {
+  const [locked] = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "TuitionInvoice" WHERE "id" = ${invoiceId}::uuid FOR UPDATE
+  `;
+  if (!locked) throw new HttpError(404, "Invoice not found.");
+  const invoice = await tx.tuitionInvoice.findUniqueOrThrow({
+    where: { id: invoiceId },
+  });
+  if (invoice.status !== "DRAFT")
+    throw new HttpError(409, "Invoice is not a draft.");
+  return invoice;
+}
+
+async function readCalculation(
+  tx: Prisma.TransactionClient,
+  studentId: string,
+  billingMonth: string,
+  selectedDiscountId: string | null,
+  clock = () => new Date(),
+) {
   const bounds = monthBounds(billingMonth);
   const student = await tx.student.findUnique({
     where: { id: studentId },
@@ -103,6 +128,7 @@ async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
   const missingAttendance: Array<{ enrollmentId: string; sessionId: string }> =
     [];
   const missingRates: string[] = [];
+  const attendanceSource = [];
   const items = [];
   let subtotalVnd = 0n;
   for (const enrollment of enrollments) {
@@ -127,6 +153,12 @@ async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
       const attendance = session.attendance.find(
         ({ enrollmentId }) => enrollmentId === enrollment.id,
       );
+      attendanceSource.push({
+        enrollmentId: enrollment.id,
+        sessionId: session.id,
+        startsAt: session.startsAt,
+        status: attendance?.status ?? null,
+      });
       if (!attendance)
         missingAttendance.push({
           enrollmentId: enrollment.id,
@@ -169,16 +201,12 @@ async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
     });
   }
 
-  const selectedDiscountId =
-    request.selectedDiscountId === undefined
-      ? (invoice?.selectedDiscountId ?? null)
-      : request.selectedDiscountId;
   const discount = selectedDiscountId
     ? await getEligibleDiscountSnapshot(
         tx,
         selectedDiscountId,
         studentId,
-        new Date(),
+        clock,
       )
     : null;
   const discountAmountVnd = discount
@@ -196,6 +224,87 @@ async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
     studentNameSnapshot: student.fullName,
     studentCodeSnapshot: student.studentCode,
   };
+
+  return {
+    items,
+    totals,
+    discount,
+    attendanceSource,
+    missingAttendance,
+    missingRates,
+  };
+}
+
+function sourceHash(source: unknown) {
+  const canonical = JSON.stringify(source, (_key, value: unknown) => {
+    if (typeof value === "bigint") return value.toString();
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return Object.fromEntries(
+        Object.entries(value).sort(([left], [right]) =>
+          left < right ? -1 : left > right ? 1 : 0,
+        ),
+      );
+    }
+    return value;
+  });
+  return createHash("sha256").update(canonical).digest("hex");
+}
+
+const invoiceDetail = {
+  items: {
+    orderBy: { classId: "asc" },
+    include: {
+      sessions: {
+        orderBy: [{ sessionStartsAtSnapshot: "asc" }, { sessionId: "asc" }],
+      },
+    },
+  },
+} satisfies Prisma.TuitionInvoiceInclude;
+
+async function readInvoiceDetail(tx: Prisma.TransactionClient, id: string) {
+  return tx.tuitionInvoice.findUniqueOrThrow({
+    where: { id },
+    include: invoiceDetail,
+  });
+}
+
+function invoiceDto(saved: Awaited<ReturnType<typeof readInvoiceDetail>>) {
+  return {
+    ...saved,
+    subtotalVnd: saved.subtotalVnd.toString(),
+    discountAmountVnd: saved.discountAmountVnd.toString(),
+    totalVnd: saved.totalVnd.toString(),
+    items: saved.items.map((item) => ({
+      ...item,
+      ratePerSessionVnd: item.ratePerSessionVnd?.toString() ?? null,
+      amountVnd: item.amountVnd.toString(),
+      sessions: item.sessions.map((session) => ({
+        ...session,
+        amountVnd: session.amountVnd.toString(),
+      })),
+    })),
+  };
+}
+
+async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
+  let invoice =
+    "invoiceId" in request ? await lockDraft(tx, request.invoiceId) : null;
+  const studentId =
+    "studentId" in request ? request.studentId : invoice!.studentId;
+  const billingMonth =
+    "billingMonth" in request ? request.billingMonth : invoice!.billingMonth;
+  const selectedDiscountId =
+    request.selectedDiscountId === undefined
+      ? (invoice?.selectedDiscountId ?? null)
+      : request.selectedDiscountId;
+  const calculation = await readCalculation(
+    tx,
+    studentId,
+    billingMonth,
+    selectedDiscountId,
+  );
+  const { totals, items, discount, missingAttendance, missingRates } =
+    calculation;
 
   if ("actorId" in request) {
     invoice = await tx.tuitionInvoice.create({
@@ -236,40 +345,121 @@ async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
     });
   }
 
-  const saved = await tx.tuitionInvoice.findUniqueOrThrow({
+  await tx.tuitionInvoice.update({
     where: { id: invoice.id },
-    include: {
-      items: {
-        orderBy: { classId: "asc" },
-        include: {
-          sessions: {
-            orderBy: [{ sessionStartsAtSnapshot: "asc" }, { sessionId: "asc" }],
-          },
-        },
-      },
+    data: {
+      draftSourceHash: sourceHash(calculation),
+      draftCalculatedAt: new Date(),
     },
   });
   return {
-    ...saved,
-    subtotalVnd: saved.subtotalVnd.toString(),
-    discountAmountVnd: saved.discountAmountVnd.toString(),
-    totalVnd: saved.totalVnd.toString(),
+    ...invoiceDto(await readInvoiceDetail(tx, invoice.id)),
     selectedDiscount: discount && {
       ...discount,
       valueSnapshot: discount.valueSnapshot.toString(),
     },
-    items: saved.items.map((item) => ({
-      ...item,
-      ratePerSessionVnd: item.ratePerSessionVnd?.toString() ?? null,
-      amountVnd: item.amountVnd.toString(),
-      sessions: item.sessions.map((session) => ({
-        ...session,
-        amountVnd: session.amountVnd.toString(),
-      })),
-    })),
     missingAttendance,
     missingRates,
   };
+}
+
+export async function finalizeDraftInvoice(
+  invoiceId: string,
+  expectedRevision: number,
+  actorId: string,
+) {
+  try {
+    return await getPrisma().$transaction(
+      async (tx) => {
+        const invoice = await lockDraft(tx, invoiceId);
+        const review =
+          "Draft changed. Recalculate and review before finalizing.";
+        if (
+          invoice.draftRevision !== expectedRevision ||
+          !invoice.draftSourceHash
+        )
+          throw new HttpError(409, review);
+
+        // Coordinate trial designation/revocation with finalization in enrollment order.
+        await tx.$queryRaw`
+        SELECT "id" FROM "Enrollment" WHERE "studentId" = ${invoice.studentId}
+        ORDER BY "id" FOR UPDATE
+      `;
+        let discountCheckedAt: Date | undefined;
+        const calculation = await readCalculation(
+          tx,
+          invoice.studentId,
+          invoice.billingMonth,
+          invoice.selectedDiscountId,
+          () => (discountCheckedAt = new Date()),
+        );
+        if (sourceHash(calculation) !== invoice.draftSourceHash)
+          throw new HttpError(409, review);
+        if (calculation.missingRates.length > 0)
+          throw new HttpError(
+            409,
+            "A billable session is missing a tuition rate.",
+          );
+
+        const stored = await readInvoiceDetail(tx, invoiceId);
+        const storedItems = stored.items.map(
+          ({ id: _id, invoiceId: _invoiceId, sessions, ...item }) => ({
+            ...item,
+            sessions: sessions.map(
+              ({ id: _snapshotId, invoiceItemId: _itemId, ...session }) =>
+                session,
+            ),
+          }),
+        );
+        const storedTotals = {
+          subtotalVnd: invoice.subtotalVnd,
+          discountAmountVnd: invoice.discountAmountVnd,
+          totalVnd: invoice.totalVnd,
+          selectedDiscountId: invoice.selectedDiscountId,
+          studentNameSnapshot: invoice.studentNameSnapshot,
+          studentCodeSnapshot: invoice.studentCodeSnapshot,
+        };
+        if (
+          sourceHash({ items: storedItems, totals: storedTotals }) !==
+          sourceHash({ items: calculation.items, totals: calculation.totals })
+        )
+          throw new HttpError(409, review);
+
+        const finalizedAt = discountCheckedAt ?? new Date();
+        await tx.tuitionInvoice.update({
+          where: { id: invoiceId },
+          data: {
+            status: "FINALIZED",
+            finalizedById: actorId,
+            finalizedAt,
+            selectedDiscountId: null,
+          },
+        });
+        const redemption =
+          calculation.discount &&
+          (await tx.discountRedemption.create({
+            data: {
+              ...calculation.discount,
+              invoiceId,
+              studentId: invoice.studentId,
+              discountAmountVnd: invoice.discountAmountVnd,
+              appliedAt: finalizedAt,
+            },
+          }));
+        return {
+          ...invoiceDto(await readInvoiceDetail(tx, invoiceId)),
+          redemption: redemption && {
+            ...redemption,
+            valueSnapshot: redemption.valueSnapshot.toString(),
+            discountAmountVnd: redemption.discountAmountVnd.toString(),
+          },
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+  } catch (error) {
+    throwInvoiceWriteError(error);
+  }
 }
 
 export async function calculateDraftInvoice(request: DraftRequest) {
@@ -285,13 +475,7 @@ export async function calculateDraftInvoice(request: DraftRequest) {
           "An active invoice already exists for this student and month.",
         );
       }
-      if (error.code === "P2034") {
-        throw new HttpError(
-          409,
-          "Invoice data changed concurrently. Please retry.",
-        );
-      }
     }
-    throw error;
+    throwInvoiceWriteError(error);
   }
 }
