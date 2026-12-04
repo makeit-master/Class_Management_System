@@ -36,7 +36,10 @@ function validateTerms(
   }
 }
 
-async function lockDiscountCode(tx: Prisma.TransactionClient, id: string) {
+export async function lockDiscountCode(
+  tx: Prisma.TransactionClient,
+  id: string,
+) {
   const [row] = await tx.$queryRaw<{ id: string }[]>`
     SELECT "id" FROM "DiscountCode" WHERE "id" = ${id}::uuid FOR UPDATE
   `;

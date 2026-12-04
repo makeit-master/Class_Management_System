@@ -1364,6 +1364,122 @@ test(
     );
 
     await t.test(
+      "M24.7 voids once, keeps snapshots and creates one linked replacement",
+      async () => {
+        const voidPath = `/${data.id}/void`;
+        const replacePath = `/${data.id}/replacement`;
+        const finalized = await prisma.tuitionInvoice.findUniqueOrThrow({
+          where: { id: data.id },
+          include: { items: { include: { sessions: true } }, redemption: true },
+        });
+        assert.equal((await post(replacePath, {})).status, 409);
+        assert.equal((await post(voidPath, { reason: " " })).status, 400);
+        assert.equal(
+          (await post(voidPath, { reason: "Correction" }, teacherToken)).status,
+          403,
+        );
+
+        const reasons = { reason: "  Applied wrong tuition  " };
+        const voids = await Promise.all([
+          post(voidPath, reasons),
+          post(voidPath, reasons),
+        ]);
+        assert.deepEqual(voids.map(({ status }) => status).sort(), [200, 409]);
+        const { data: voided } = voids.find(({ status }) => status === 200)!;
+        assert.equal(voided.status, "VOIDED");
+        assert.equal(voided.voidedById, admin.id);
+        assert.equal(voided.voidReason, "Applied wrong tuition");
+        assert.equal(voided.finalizedById, finalized.finalizedById);
+        assert.equal(voided.draftSourceHash, finalized.draftSourceHash);
+        assert.equal(voided.discountAmountVnd, "222");
+        assert.equal(voided.redemption.id, finalized.redemption?.id);
+        assert.equal(voided.redemption.status, "REVERSED");
+        assert.equal(voided.redemption.discountAmountVnd, "222");
+        assert.equal(voided.redemption.reversedAt, voided.voidedAt);
+
+        assert.equal(
+          (
+            await post("", {
+              studentId: student.id,
+              billingMonth: data.billingMonth,
+            })
+          ).status,
+          409,
+        );
+        assert.equal((await post(replacePath, {}, teacherToken)).status, 403);
+        assert.equal(
+          (await post(replacePath, { studentId: randomUUID() })).status,
+          400,
+        );
+        assert.equal(
+          (await post(replacePath, { selectedDiscountId: randomUUID() }))
+            .status,
+          404,
+        );
+        assert.equal(
+          await prisma.tuitionInvoice.count({
+            where: { replacesInvoiceId: data.id },
+          }),
+          0,
+        );
+
+        await prisma.classTuitionRate.update({
+          where: {
+            classId_effectiveMonth: {
+              classId: missing.classId,
+              effectiveMonth: "2026-11",
+            },
+          },
+          data: { amountVnd: 30 },
+        });
+        const replacements = await Promise.all([
+          post(replacePath, {}),
+          post(replacePath, {}),
+        ]);
+        assert.deepEqual(
+          replacements.map(({ status }) => status).sort(),
+          [201, 409],
+        );
+        const { data: replacement } = replacements.find(
+          ({ status }) => status === 201,
+        )!;
+        assert.equal(replacement.status, "DRAFT");
+        assert.equal(replacement.replacesInvoiceId, data.id);
+        assert.equal(replacement.studentId, data.studentId);
+        assert.equal(replacement.billingMonth, data.billingMonth);
+        assert.notEqual(replacement.invoiceNumber, data.invoiceNumber);
+        assert.equal(replacement.selectedDiscountId, null);
+        assert.equal(replacement.totalVnd, "232");
+        assert.equal(
+          (await post(`/${replacement.id}/void`, reasons)).status,
+          409,
+        );
+        assert.equal(
+          (
+            await post(`/${replacement.id}/finalize`, {
+              expectedRevision: replacement.draftRevision,
+            })
+          ).status,
+          200,
+        );
+
+        const previous = await prisma.tuitionInvoice.findUniqueOrThrow({
+          where: { id: data.id },
+          include: { items: { include: { sessions: true } } },
+        });
+        assert.deepEqual(previous.items, finalized.items);
+        assert.equal(
+          (await post(`/${replacement.id}/void`, reasons)).status,
+          200,
+        );
+        assert.equal((await post(replacePath, {})).status, 409);
+        const next = await post(`/${replacement.id}/replacement`, {});
+        assert.equal(next.status, 201);
+        assert.equal(next.data.replacesInvoiceId, replacement.id);
+      },
+    );
+
+    await t.test(
       "M24.6 consumes one shared discount slot even for a zero-amount redemption",
       async () => {
         await prisma.discountCode.update({
@@ -1411,6 +1527,13 @@ test(
         });
         assert.equal(redemptions.length, 1);
         assert.equal(redemptions[0].discountAmountVnd, 0n);
+        const released = await post(`/${redemptions[0].invoiceId}/void`, {
+          reason: "Correction",
+        });
+        assert.equal(released.status, 200);
+        assert.equal(released.data.redemption.status, "REVERSED");
+        assert.equal(released.data.redemption.discountAmountVnd, "0");
+
         assert.equal(
           (
             await prisma.tuitionInvoice.findUniqueOrThrow({
@@ -1419,6 +1542,19 @@ test(
           ).status,
           "DRAFT",
         );
+        const retried = await post(`/${loser.id}/finalize`, {
+          expectedRevision: loser.draftRevision,
+        });
+        assert.equal(retried.status, 200);
+        const statuses = await prisma.discountRedemption.findMany({
+          where: { discountCodeId: code.id },
+          select: { status: true },
+          orderBy: { status: "asc" },
+        });
+        assert.deepEqual(statuses, [
+          { status: "APPLIED" },
+          { status: "REVERSED" },
+        ]);
       },
     );
   },

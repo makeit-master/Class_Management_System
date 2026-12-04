@@ -4,7 +4,9 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../middleware/require-auth.js";
 import {
   calculateDraftInvoice,
+  createReplacementDraft,
   finalizeDraftInvoice,
+  voidInvoice,
 } from "../services/draft-invoice.js";
 import { monthBounds } from "../services/monthly-attendance.js";
 import { valid } from "../utils/grade-class-scope.js";
@@ -64,4 +66,28 @@ draftInvoiceRouter.post("/:id/finalize", async (req, res) => {
     req.authUser!.id,
   );
   res.json({ success: true, data });
+});
+
+const voidBody = z.strictObject({ reason: z.string().trim().min(1) });
+
+draftInvoiceRouter.post("/:id/void", async (req, res) => {
+  const invoiceId = valid(z.uuid(), req.params.id, "Invalid invoice ID.");
+  const { reason } = valid(voidBody, req.body, "A void reason is required.");
+  const data = await voidInvoice(invoiceId, reason, req.authUser!.id);
+  res.json({ success: true, data });
+});
+
+draftInvoiceRouter.post("/:id/replacement", async (req, res) => {
+  const invoiceId = valid(z.uuid(), req.params.id, "Invalid invoice ID.");
+  const { selectedDiscountId } = valid(
+    selection,
+    req.body ?? {},
+    "Invalid replacement payload.",
+  );
+  const data = await createReplacementDraft(
+    invoiceId,
+    selectedDiscountId,
+    req.authUser!.id,
+  );
+  res.status(201).json({ success: true, data });
 });

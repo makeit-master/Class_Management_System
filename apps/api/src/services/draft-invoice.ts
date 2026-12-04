@@ -3,7 +3,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "../../generated/prisma/client.js";
 import { getPrisma } from "../lib/prisma.js";
 import { HttpError } from "../utils/http-error.js";
-import { getEligibleDiscountSnapshot } from "./discount-code.js";
+import {
+  getEligibleDiscountSnapshot,
+  lockDiscountCode,
+} from "./discount-code.js";
 import { monthBounds } from "./monthly-attendance.js";
 
 export function draftDiscountAmount(
@@ -22,7 +25,11 @@ export function draftDiscountAmount(
 
 type DraftRequest = { selectedDiscountId?: string | null } & (
   | { invoiceId: string }
-  | { studentId: string; billingMonth: string; actorId: string }
+  | {
+      studentId: string;
+      billingMonth: string;
+      actorId: string;
+    }
 );
 
 function throwInvoiceWriteError(error: unknown): never {
@@ -48,14 +55,16 @@ function throwInvoiceWriteError(error: unknown): never {
   throw error;
 }
 
-async function lockDraft(tx: Prisma.TransactionClient, invoiceId: string) {
+async function lockInvoice(tx: Prisma.TransactionClient, invoiceId: string) {
   const [locked] = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT "id" FROM "TuitionInvoice" WHERE "id" = ${invoiceId}::uuid FOR UPDATE
   `;
   if (!locked) throw new HttpError(404, "Invoice not found.");
-  const invoice = await tx.tuitionInvoice.findUniqueOrThrow({
-    where: { id: invoiceId },
-  });
+  return tx.tuitionInvoice.findUniqueOrThrow({ where: { id: invoiceId } });
+}
+
+async function lockDraft(tx: Prisma.TransactionClient, invoiceId: string) {
+  const invoice = await lockInvoice(tx, invoiceId);
   if (invoice.status !== "DRAFT")
     throw new HttpError(409, "Invoice is not a draft.");
   return invoice;
@@ -286,13 +295,41 @@ function invoiceDto(saved: Awaited<ReturnType<typeof readInvoiceDetail>>) {
   };
 }
 
-async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
+function redemptionDto(
+  redemption: Prisma.DiscountRedemptionGetPayload<object> | null,
+) {
+  return (
+    redemption && {
+      ...redemption,
+      valueSnapshot: redemption.valueSnapshot.toString(),
+      discountAmountVnd: redemption.discountAmountVnd.toString(),
+    }
+  );
+}
+
+async function calculate(
+  tx: Prisma.TransactionClient,
+  request: DraftRequest,
+  replacesInvoiceId?: string,
+) {
   let invoice =
     "invoiceId" in request ? await lockDraft(tx, request.invoiceId) : null;
   const studentId =
     "studentId" in request ? request.studentId : invoice!.studentId;
   const billingMonth =
     "billingMonth" in request ? request.billingMonth : invoice!.billingMonth;
+  if ("actorId" in request && !replacesInvoiceId) {
+    const prior = await tx.tuitionInvoice.findFirst({
+      where: { studentId, billingMonth },
+      select: { id: true },
+    });
+    if (prior)
+      throw new HttpError(
+        409,
+        "An invoice already exists for this student and month. Use the replacement workflow for a voided invoice.",
+      );
+  }
+
   const selectedDiscountId =
     request.selectedDiscountId === undefined
       ? (invoice?.selectedDiscountId ?? null)
@@ -314,6 +351,7 @@ async function calculate(tx: Prisma.TransactionClient, request: DraftRequest) {
         billingMonth,
         invoiceNumber: randomUUID(),
         createdById: request.actorId,
+        replacesInvoiceId,
       },
     });
   } else {
@@ -448,11 +486,7 @@ export async function finalizeDraftInvoice(
           }));
         return {
           ...invoiceDto(await readInvoiceDetail(tx, invoiceId)),
-          redemption: redemption && {
-            ...redemption,
-            valueSnapshot: redemption.valueSnapshot.toString(),
-            discountAmountVnd: redemption.discountAmountVnd.toString(),
-          },
+          redemption: redemptionDto(redemption),
         };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
@@ -476,6 +510,100 @@ export async function calculateDraftInvoice(request: DraftRequest) {
         );
       }
     }
+    throwInvoiceWriteError(error);
+  }
+}
+
+export async function voidInvoice(
+  invoiceId: string,
+  reason: string,
+  actorId: string,
+) {
+  try {
+    return await getPrisma().$transaction(
+      async (tx) => {
+        const invoice = await lockInvoice(tx, invoiceId);
+        if (invoice.status !== "FINALIZED" || !invoice.finalizedAt)
+          throw new HttpError(409, "Only finalized invoices can be voided.");
+
+        const redemption = await tx.discountRedemption.findUnique({
+          where: { invoiceId },
+        });
+        if (redemption) await lockDiscountCode(tx, redemption.discountCodeId);
+        if (!redemption && invoice.discountAmountVnd > 0n)
+          throw new HttpError(409, "Invoice discount history is incomplete.");
+
+        const voidedAt = new Date(
+          Math.max(Date.now(), invoice.finalizedAt.getTime()),
+        );
+        await tx.tuitionInvoice.update({
+          where: { id: invoiceId },
+          data: {
+            status: "VOIDED",
+            voidedAt,
+            voidedById: actorId,
+            voidReason: reason,
+          },
+        });
+        const reversed =
+          redemption &&
+          (await tx.discountRedemption.update({
+            where: { id: redemption.id, status: "APPLIED" },
+            data: { status: "REVERSED", reversedAt: voidedAt },
+          }));
+        return {
+          ...invoiceDto(await readInvoiceDetail(tx, invoiceId)),
+          redemption: redemptionDto(reversed),
+        };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
+    );
+  } catch (error) {
+    throwInvoiceWriteError(error);
+  }
+}
+
+export async function createReplacementDraft(
+  invoiceId: string,
+  selectedDiscountId: string | null | undefined,
+  actorId: string,
+) {
+  try {
+    return await getPrisma().$transaction(
+      async (tx) => {
+        const original = await lockInvoice(tx, invoiceId);
+        if (original.status !== "VOIDED")
+          throw new HttpError(409, "Only voided invoices can be replaced.");
+
+        const existing = await tx.tuitionInvoice.findUnique({
+          where: { replacesInvoiceId: invoiceId },
+          select: { id: true },
+        });
+        if (existing)
+          throw new HttpError(409, "This invoice already has a replacement.");
+
+        return calculate(
+          tx,
+          {
+            studentId: original.studentId,
+            billingMonth: original.billingMonth,
+            selectedDiscountId,
+            actorId,
+          },
+          original.id,
+        );
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    )
+      throw new HttpError(
+        409,
+        "A replacement or another active invoice already exists.",
+      );
     throwInvoiceWriteError(error);
   }
 }

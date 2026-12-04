@@ -78,7 +78,8 @@ function mapFreeTrialRow(row: FreeTrialRow): FreeTrialDto {
     row.session.status === "COMPLETED" &&
     row.session.attendance[0]?.status === "PRESENT";
   const consumed =
-    lockedByInvoice || (row.revokedAt === null && attendedPresent);
+    row.snapshots.some((s) => s.invoiceItem.invoice.status !== "DRAFT") ||
+    (row.revokedAt === null && attendedPresent);
 
   return {
     id: row.id,
@@ -439,7 +440,7 @@ export async function designateFreeTrial(input: {
 
       // Enforce default limit (1 per student per class) unless ADMIN sets isOverride.
       // Count distinct sessions that either have an active free trial or were consumed
-      // in a finalized invoice (never double-counting replacement invoices).
+      // in a finalized or voided invoice (never double-counting replacement invoices).
       const priorTrials = await tx.freeTrial.findMany({
         where: { enrollmentId },
         select: {
@@ -458,10 +459,10 @@ export async function designateFreeTrial(input: {
 
       const usedSessionIds = new Set<string>();
       for (const trial of priorTrials) {
-        const inFinalizedInvoice = trial.snapshots.some(
-          (s) => s.invoiceItem.invoice.status === "FINALIZED",
+        const inHistoricalInvoice = trial.snapshots.some(
+          (s) => s.invoiceItem.invoice.status !== "DRAFT",
         );
-        if (trial.revokedAt === null || inFinalizedInvoice) {
+        if (trial.revokedAt === null || inHistoricalInvoice) {
           usedSessionIds.add(trial.sessionId);
         }
       }

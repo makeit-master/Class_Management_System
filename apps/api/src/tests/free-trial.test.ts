@@ -100,7 +100,7 @@ test("M24.3 free trial management, authorization, limits, and session/attendance
   const trials = new Map<string, TrialRecord>();
   const attendances = new Map<string, "PRESENT" | "ABSENT">();
   const finalizedSnapshots = new Set<string>(); // key: `${enrollmentId}:${sessionId}`
-  const finalizedTrialIds = new Set<string>();
+  const trialInvoiceStatuses = new Map<string, "FINALIZED" | "VOIDED">();
 
   const periods = [
     {
@@ -116,7 +116,7 @@ test("M24.3 free trial management, authorization, limits, and session/attendance
     const attStatus = attendances.get(
       `${trial.enrollmentId}:${trial.sessionId}`,
     );
-    const isFinalized = finalizedTrialIds.has(trial.id);
+    const invoiceStatus = trialInvoiceStatuses.get(trial.id);
     return {
       ...trial,
       enrollment: {
@@ -135,8 +135,8 @@ test("M24.3 free trial management, authorization, limits, and session/attendance
           ? [{ status: attStatus, enrollmentId: trial.enrollmentId }]
           : [],
       },
-      snapshots: isFinalized
-        ? [{ invoiceItem: { invoice: { status: "FINALIZED" as const } } }]
+      snapshots: invoiceStatus
+        ? [{ invoiceItem: { invoice: { status: invoiceStatus } } }]
         : [],
     };
   }
@@ -685,7 +685,7 @@ test("M24.3 free trial management, authorization, limits, and session/attendance
       const activeTrialOnSession2 = [...trials.values()].find(
         (tr) => tr.sessionId === session2Id && tr.revokedAt === null,
       )!;
-      finalizedTrialIds.add(activeTrialOnSession2.id);
+      trialInvoiceStatuses.set(activeTrialOnSession2.id, "FINALIZED");
       finalizedSnapshots.add(`${enrollmentId}:${session2Id}`);
 
       const revokeFinalized = await api(
@@ -695,6 +695,18 @@ test("M24.3 free trial management, authorization, limits, and session/attendance
         { revocationReason: "Too late" },
       );
       assert.equal(revokeFinalized.status, 409);
+
+      trialInvoiceStatuses.set(activeTrialOnSession2.id, "VOIDED");
+      finalizedSnapshots.delete(`${enrollmentId}:${session2Id}`);
+      const revokeAfterVoid = await api(
+        "POST",
+        `/free-trials/${activeTrialOnSession2.id}/revoke`,
+        adminToken,
+        { revocationReason: "Correct replacement calculation" },
+      );
+      assert.equal(revokeAfterVoid.status, 200);
+      assert.equal(revokeAfterVoid.json.data.consumed, true);
+      assert.equal(revokeAfterVoid.json.data.lockedByInvoice, false);
     },
   );
 });
