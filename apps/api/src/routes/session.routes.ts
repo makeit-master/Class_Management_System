@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getPrisma } from "../lib/prisma.js";
 import { requireAuth, requireRole } from "../middleware/require-auth.js";
 import { findSessionConflict } from "../services/session-conflict.js";
+import { hasActiveNonOverrideFreeTrial } from "../services/free-trial.js";
 
 export const sessionRouter = Router();
 
@@ -256,6 +257,7 @@ sessionRouter.get(
             _count: {
               select: {
                 attendance: true,
+                freeTrials: { where: { revokedAt: null } },
               },
             },
           },
@@ -571,7 +573,7 @@ sessionRouter.patch(
               },
 
               _count: {
-                select: { attendance: true },
+                select: { attendance: true, freeTrials: true },
               },
             },
           });
@@ -784,6 +786,16 @@ sessionRouter.patch(
           409,
           "SESSION_HAS_ATTENDANCE",
           "Cannot cancel a session with attendance.",
+        );
+        return;
+      }
+
+      if (((existing._count as { freeTrials?: number }).freeTrials ?? 0) > 0) {
+        sendError(
+          res,
+          409,
+          "SESSION_HAS_FREE_TRIAL",
+          "Cannot cancel a session with an active free trial.",
         );
         return;
       }
@@ -1120,6 +1132,17 @@ sessionRouter.put(
           const markedAt = new Date();
 
           for (const record of records) {
+            if (
+              record.status === "ABSENT" &&
+              (await hasActiveNonOverrideFreeTrial(
+                tx,
+                record.enrollmentId,
+                sessionId,
+              ))
+            ) {
+              return { kind: "FREE_TRIAL_CONFLICT" } as const;
+            }
+
             await tx.attendance.upsert({
               where: {
                 enrollmentId_sessionId: {
@@ -1175,6 +1198,15 @@ sessionRouter.put(
             400,
             "INVALID_ENROLLMENTS",
             "One or more students are not eligible for this session.",
+          );
+          return;
+
+        case "FREE_TRIAL_CONFLICT":
+          sendError(
+            res,
+            409,
+            "FREE_TRIAL_CONFLICT",
+            "Cannot mark student ABSENT while a non-override free trial is active for this session. Revoke the free trial first.",
           );
           return;
       }
@@ -1475,7 +1507,7 @@ sessionRouter.delete(
                 select: { archivedAt: true },
               },
               _count: {
-                select: { attendance: true },
+                select: { attendance: true, freeTrials: true },
               },
             },
           });
@@ -1490,6 +1522,12 @@ sessionRouter.delete(
 
           if (existing._count.attendance > 0) {
             return "HAS_ATTENDANCE" as const;
+          }
+
+          if (
+            ((existing._count as { freeTrials?: number }).freeTrials ?? 0) > 0
+          ) {
+            return "HAS_FREE_TRIAL" as const;
           }
 
           const deleted = await tx.classSession.deleteMany({
@@ -1532,6 +1570,15 @@ sessionRouter.delete(
             409,
             "SESSION_HAS_ATTENDANCE",
             "Cannot delete a session with attendance.",
+          );
+          return;
+
+        case "HAS_FREE_TRIAL":
+          sendError(
+            res,
+            409,
+            "SESSION_HAS_FREE_TRIAL",
+            "Cannot delete a session with free trial history.",
           );
           return;
 
