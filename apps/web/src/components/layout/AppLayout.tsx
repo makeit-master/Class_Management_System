@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
+import SystemActivityPage from "../../features/activity/SystemActivityPage";
 import DashboardPage from "../../features/dashboard/DashboardPage";
 import ClassesPage from "../../features/classes/ClassesPage";
 import StudentsPage from "../../features/students/StudentsPage";
@@ -59,7 +60,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
     };
   }, [locale]);
 
-  useEffect(() => { setBrowserLanguage(language); }, [language]);
+  useEffect(() => {
+    setBrowserLanguage(language);
+  }, [language]);
 
   const handleNavigate = (page: string) => {
     if (!canAccessPage(user, page)) {
@@ -109,6 +112,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
             <DashboardPage navigate={handleNavigate} />
           </>
         );
+
+      case "System activity":
+        return <SystemActivityPage />;
 
       case "Classes":
         return <ClassesPage />;
@@ -186,11 +192,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         />
 
         <main className="main-content">
-          {themeError && (
-            <p role="alert">
-              {t("Could not save the theme.")}
-            </p>
-          )}
+          {themeError && <p role="alert">{t("Could not save the theme.")}</p>}
           {renderPage()}
         </main>
       </div>

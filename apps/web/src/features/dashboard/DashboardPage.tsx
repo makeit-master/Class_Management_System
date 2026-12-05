@@ -17,6 +17,7 @@ import { apiClient } from "../../lib/api-client";
 import { useLocale } from "../../lib/i18n";
 import AttendanceTrend, { type AttendanceDay } from "./AttendanceTrend";
 import TeacherOverview, { type TeacherProfile } from "./TeacherOverview";
+import { activityLabel } from "../activity/activity-labels";
 import "./Dashboard.css";
 
 type Period = "this-week" | "last-week";
@@ -39,10 +40,12 @@ type Dashboard = {
   }[];
   activity: {
     id: string;
-    kind: "ENROLLED" | "ATTENDANCE" | "STUDENT_CREATED";
+    kind: "ENROLLED" | "ATTENDANCE" | "STUDENT_CREATED" | "SYSTEM";
     at: string;
     studentName: string | null;
     actorName?: string;
+    action?: string;
+    entityType?: string;
     className: string | null;
   }[];
   asOf: string;
@@ -123,7 +126,7 @@ function exportKpis(data: Dashboard) {
 export default function DashboardPage({
   navigate,
 }: {
-  navigate: (page: "Schedule" | "Settings") => void;
+  navigate: (page: "Schedule" | "Settings" | "System activity") => void;
 }) {
   const { token, user } = useAuth();
   const { errorText, t, locale } = useLocale();
@@ -368,10 +371,19 @@ export default function DashboardPage({
               title={t("Recent activity")}
               subtitle={t(
                 user?.role === "ADMIN"
-                  ? "New students, enrollments and attendance activity over the last 14 days."
+                  ? "Recent changes across ClassFlow."
                   : "Enrollment starts and latest attendance marks over the last 14 days.",
               )}
             />
+            {user?.role === "ADMIN" && (
+              <button
+                type="button"
+                className="card-footer-link"
+                onClick={() => navigate("System activity")}
+              >
+                {t("View system activity")} <ArrowRight size={15} />
+              </button>
+            )}
             {!data.activity.length && (
               <p className="muted">{t("No recent activity.")}</p>
             )}
@@ -390,7 +402,24 @@ export default function DashboardPage({
                   <div className="activity-copy">
                     <p>
                       {item.kind === "STUDENT_CREATED" ? (
-                        <>{t("Added student")} <b>{item.studentName}</b>{" · "}{item.actorName}</>
+                        <>
+                          {t("Added student")} <b>{item.studentName}</b>
+                          {" · "}
+                          {item.actorName}
+                        </>
+                      ) : item.kind === "SYSTEM" ? (
+                        <>
+                          {activityLabel(
+                            item.action ?? "UPDATE",
+                            item.entityType ?? "",
+                            t,
+                          )}
+                          : <b>{item.studentName}</b>
+                          {item.className && " · " + item.className} ·{" "}
+                          {item.actorName === "System"
+                            ? t("System")
+                            : item.actorName}
+                        </>
                       ) : item.kind === "ENROLLED" ? (
                         <>
                           <b>{item.studentName}</b> {t("enrolled in")}{" "}

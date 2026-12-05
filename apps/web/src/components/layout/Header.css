@@ -279,8 +279,17 @@
     padding: 18px 20px;
     gap: 8px;
   }
+  .app-container .header-leading,
+  .app-container .header-title {
+    min-width: 0;
+  }
+  .app-container .header-menu-button,
+  .app-container .header-actions {
+    flex-shrink: 0;
+  }
   .app-container .header-title h1 {
     font-size: 23px;
+    overflow-wrap: anywhere;
   }
   .app-container .header-title p,
   .app-container .search-shortcut {

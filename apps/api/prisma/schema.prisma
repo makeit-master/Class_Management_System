@@ -107,6 +107,10 @@ model SystemActivity {
   actorId    String
   actorName  String
   occurredAt DateTime @default(now())
+  entityType String   @default("Student")
+  action     String   @default("CREATE")
+  relatedName String?
+  changes    Json?
 
   @@index([occurredAt, id])
 }

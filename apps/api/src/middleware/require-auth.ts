@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { auditActor } from "../lib/audit-context.js";
 import { getPrisma } from "../lib/prisma.js";
 import { HttpError } from "../utils/http-error.js";
 import { verifyAccessToken } from "../auth/token.js";
@@ -64,7 +65,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
       theme: user.theme,
       teacherId: user.teacherProfile?.id ?? null,
     };
-    next();
+    auditActor.run({ id: user.id, fullName: user.fullName }, next);
   } catch (error) {
     next(error);
   }

@@ -112,31 +112,34 @@ export async function getDashboard(
           },
         },
       });
-      const enrollment = await tx.enrollmentPeriod.findMany({
-        where: {
-          enrollment: { class: classScope },
-          OR: [
-            { startedAt: { lte: now, gte: new Date(+now - 14 * day) } },
-            { endedAt: { lte: now, gte: new Date(+now - 14 * day) } },
-          ],
-        },
-        // Activity uses period timestamps rather than the original enrollment date.
-        orderBy: [{ startedAt: "desc" }, { id: "desc" }],
-        take: limit,
-        select: {
-          id: true,
-          startedAt: true,
-          enrollment: {
-            select: {
-              student: { select: { fullName: true } },
-              class: { select: { name: true } },
-            },
-          },
-        },
-      });
-      const marks = await tx.$queryRaw<
-        { id: string; className: string; at: Date }[]
-      >`
+      const enrollment =
+        user.role === "TEACHER"
+          ? await tx.enrollmentPeriod.findMany({
+              where: {
+                enrollment: { class: classScope },
+                OR: [
+                  { startedAt: { lte: now, gte: new Date(+now - 14 * day) } },
+                  { endedAt: { lte: now, gte: new Date(+now - 14 * day) } },
+                ],
+              },
+              // Activity uses period timestamps rather than the original enrollment date.
+              orderBy: [{ startedAt: "desc" }, { id: "desc" }],
+              take: limit,
+              select: {
+                id: true,
+                startedAt: true,
+                enrollment: {
+                  select: {
+                    student: { select: { fullName: true } },
+                    class: { select: { name: true } },
+                  },
+                },
+              },
+            })
+          : [];
+      const marks =
+        user.role === "TEACHER"
+          ? await tx.$queryRaw<{ id: string; className: string; at: Date }[]>`
       SELECT s.id, c.name AS "className", max(a."markedAt") AS at
       FROM "Attendance" a JOIN "ClassSession" s ON s.id=a."sessionId"
       JOIN "Class" c ON c.id=s."classId"
@@ -144,26 +147,48 @@ export async function getDashboard(
       WHERE c."archivedAt" IS NULL ${teacherFilter}
         AND a."markedAt" >= (${new Date(+now - 14 * day).toISOString()}::timestamptz AT TIME ZONE 'UTC') AND a."markedAt" <= (${now.toISOString()}::timestamptz AT TIME ZONE 'UTC')
       GROUP BY s.id,c.name ORDER BY at DESC,s.id LIMIT ${limit}
-    `;
-      const studentCreations = user.role === "ADMIN"
-        ? await tx.systemActivity.findMany({
-            where: {
-              kind: "STUDENT_CREATED",
-              occurredAt: { gte: new Date(+now - 14 * day), lte: now },
-            },
-            orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
-            take: limit,
-            select: { id: true, entityName: true, actorName: true, occurredAt: true },
-          })
-        : [];
+    `
+          : [];
+      const systemActivity =
+        user.role === "ADMIN"
+          ? await tx.systemActivity.findMany({
+              where: {
+                entityType: {
+                  notIn: [
+                    "EnrollmentPeriod",
+                    "InvoiceItem",
+                    "InvoiceSessionSnapshot",
+                  ],
+                },
+                occurredAt: { gte: new Date(+now - 14 * day), lte: now },
+              },
+              orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+              take: limit,
+              select: {
+                id: true,
+                kind: true,
+                action: true,
+                entityType: true,
+                entityName: true,
+                relatedName: true,
+                actorName: true,
+                occurredAt: true,
+              },
+            })
+          : [];
       const activity = [
-        ...studentCreations.map((entry) => ({
+        ...systemActivity.map((entry) => ({
           id: `system-${entry.id}`,
-          kind: "STUDENT_CREATED" as const,
+          kind:
+            entry.kind === "STUDENT_CREATED"
+              ? ("STUDENT_CREATED" as const)
+              : ("SYSTEM" as const),
+          action: entry.action,
+          entityType: entry.entityType,
           at: entry.occurredAt,
           studentName: entry.entityName,
           actorName: entry.actorName,
-          className: null,
+          className: entry.relatedName,
         })),
         ...enrollment.map((e) => ({
           id: `enrollment-${e.id}`,

@@ -3,6 +3,7 @@ import type { AuthUser } from "./auth-api";
 export type AppRole = AuthUser["role"];
 
 export type AppPermission =
+  | "activity:view"
   | "dashboard:view"
   | "classes:view"
   | "students:view"
@@ -16,6 +17,7 @@ export type AppPermission =
 
 const rolePermissions: Record<AppRole, readonly AppPermission[]> = {
   ADMIN: [
+    "activity:view",
     "dashboard:view",
     "classes:view",
     "students:view",
@@ -49,6 +51,7 @@ export function can(user: AuthUser | null, permission: AppPermission): boolean {
 
 export const pagePermissions: Record<string, AppPermission> = {
   Dashboard: "dashboard:view",
+  "System activity": "activity:view",
   Classes: "classes:view",
   Students: "students:view",
   Teachers: "teachers:manage",

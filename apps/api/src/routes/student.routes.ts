@@ -312,39 +312,25 @@ studentRouter.post("/", requireRole("ADMIN"), async (req, res, next) => {
 
     const prisma = getPrisma();
 
-    const student = await prisma.$transaction(async (tx) => {
-      const actor = req.authUser!;
-      const student = await tx.student.create({
-        data: {
-          studentCode: input.studentCode,
-          fullName: input.fullName,
-          email: input.email ?? null,
-          phone: input.phone ?? null,
+    const student = await prisma.student.create({
+      data: {
+        studentCode: input.studentCode,
+        fullName: input.fullName,
+        email: input.email ?? null,
+        phone: input.phone ?? null,
 
-          dateOfBirth: input.dateOfBirth
-            ? new Date(`${input.dateOfBirth}T00:00:00.000Z`)
-            : null,
+        dateOfBirth: input.dateOfBirth
+          ? new Date(`${input.dateOfBirth}T00:00:00.000Z`)
+          : null,
 
-          gender: input.gender ?? null,
-          parentName: input.parentName ?? null,
-          parentPhone: input.parentPhone ?? null,
-          address: input.address ?? null,
-          notes: input.notes ?? null,
-        },
+        gender: input.gender ?? null,
+        parentName: input.parentName ?? null,
+        parentPhone: input.parentPhone ?? null,
+        address: input.address ?? null,
+        notes: input.notes ?? null,
+      },
 
-        select: studentSelect,
-      });
-      await tx.systemActivity.create({
-        data: {
-          kind: "STUDENT_CREATED",
-          entityId: student.id,
-          entityName: student.fullName,
-          actorId: actor.id,
-          actorName: actor.fullName,
-          occurredAt: student.createdAt,
-        },
-      });
-      return student;
+      select: studentSelect,
     });
 
     res.status(201).json({

@@ -2579,6 +2579,62 @@ test(
         const adminActivity = await readDashboard(adminAccess);
         assert(adminActivity.some((event: { kind: string; studentName: string; actorName: string }) =>
           event.kind === "STUDENT_CREATED" && event.studentName === student.fullName && event.actorName === admin.fullName));
+        const auditEndpoint = endpoint + "/activity";
+        assert.equal((await fetch(auditEndpoint, {
+          headers: { Authorization: `Bearer ${assignedToken}` },
+        })).status, 403);
+        const beforeRead = await prisma.systemActivity.count({ where: { entityId: student.id } });
+        assert.equal((await fetch(studentEndpoint + "/" + student.id, {
+          headers: { Authorization: `Bearer ${adminAccess}` },
+        })).status, 200);
+        assert.equal(await prisma.systemActivity.count({ where: { entityId: student.id } }), beforeRead);
+        const patch = await fetch(studentEndpoint + "/" + student.id, {
+          method: "PATCH",
+          headers: { Authorization: `Bearer ${adminAccess}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ fullName: "Tên sau khi sửa", email: "private@test.invalid" }),
+        });
+        assert.equal(patch.status, 200);
+        const changed = await prisma.systemActivity.findFirstOrThrow({
+          where: { entityId: student.id, action: "UPDATE" },
+        });
+        assert.equal(changed.actorId, admin.id);
+        assert.deepEqual(changed.changes, { fullName: { before: student.fullName, after: "Tên sau khi sửa" } });
+        const auditResponse = await fetch(auditEndpoint + "?entityType=Student&action=UPDATE", {
+          headers: { Authorization: `Bearer ${adminAccess}` },
+        });
+        assert.equal(auditResponse.status, 200);
+        const auditList = (await auditResponse.json()).data.items;
+        assert(auditList.some((row: { id: string }) => row.id === changed.id));
+        const classroom = await prisma.class.findFirstOrThrow({ where: { name: labels[0] } });
+        const mutation = (path: string, method: string, payload?: object) =>
+          fetch(`http://127.0.0.1:${port}/api${path}`, {
+            method, headers: { Authorization: `Bearer ${adminAccess}`, "Content-Type": "application/json" },
+            body: payload && JSON.stringify(payload),
+          });
+        const enrollment = await mutation("/enrollments", "POST", { studentId: student.id, classId: classroom.id });
+        assert.equal(enrollment.status, 201);
+        const enrolled = await prisma.systemActivity.findFirstOrThrow({
+          where: { actorId: admin.id, entityType: "Enrollment", action: "ENROLL", relatedName: classroom.name, entityName: "Tên sau khi sửa" },
+        });
+        assert.equal(enrolled.relatedName, classroom.name);
+        const onboarded = await mutation("/teachers", "POST", {
+          fullName: "Audit Teacher", email: `${randomUUID()}@test.invalid`, password: "Test-provisioning-123",
+        });
+        assert.equal(onboarded.status, 201);
+        const newTeacher = (await onboarded.json()).data;
+        assert.equal(await prisma.systemActivity.count({
+          where: { entityId: newTeacher.id, entityType: "Teacher", action: "CREATE", actorId: admin.id },
+        }), 1);
+        assert.equal((await mutation("/students/" + student.id + "/archive", "PATCH")).status, 200);
+        assert.equal(await prisma.systemActivity.count({
+          where: { entityId: student.id, action: "ARCHIVE", actorId: admin.id },
+        }), 1);
+        const uncommittedId = randomUUID();
+        await assert.rejects(prisma.$transaction(async (tx) => {
+          await tx.student.create({ data: { id: uncommittedId, studentCode: randomUUID(), fullName: "Audit rollback" } });
+          throw new Error("rollback audit fixture");
+        }), /rollback audit fixture/);
+        assert.equal(await prisma.systemActivity.count({ where: { entityId: uncommittedId } }), 0);
         const teacherActivity = await readDashboard(assignedToken);
         assert(!teacherActivity.some((event: { kind: string }) => event.kind === "STUDENT_CREATED"));
 

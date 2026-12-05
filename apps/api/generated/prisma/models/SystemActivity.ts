@@ -32,6 +32,9 @@ export type SystemActivityMinAggregateOutputType = {
   actorId: string | null
   actorName: string | null
   occurredAt: Date | null
+  entityType: string | null
+  action: string | null
+  relatedName: string | null
 }
 
 export type SystemActivityMaxAggregateOutputType = {
@@ -42,6 +45,9 @@ export type SystemActivityMaxAggregateOutputType = {
   actorId: string | null
   actorName: string | null
   occurredAt: Date | null
+  entityType: string | null
+  action: string | null
+  relatedName: string | null
 }
 
 export type SystemActivityCountAggregateOutputType = {
@@ -52,6 +58,10 @@ export type SystemActivityCountAggregateOutputType = {
   actorId: number
   actorName: number
   occurredAt: number
+  entityType: number
+  action: number
+  relatedName: number
+  changes: number
   _all: number
 }
 
@@ -64,6 +74,9 @@ export type SystemActivityMinAggregateInputType = {
   actorId?: true
   actorName?: true
   occurredAt?: true
+  entityType?: true
+  action?: true
+  relatedName?: true
 }
 
 export type SystemActivityMaxAggregateInputType = {
@@ -74,6 +87,9 @@ export type SystemActivityMaxAggregateInputType = {
   actorId?: true
   actorName?: true
   occurredAt?: true
+  entityType?: true
+  action?: true
+  relatedName?: true
 }
 
 export type SystemActivityCountAggregateInputType = {
@@ -84,6 +100,10 @@ export type SystemActivityCountAggregateInputType = {
   actorId?: true
   actorName?: true
   occurredAt?: true
+  entityType?: true
+  action?: true
+  relatedName?: true
+  changes?: true
   _all?: true
 }
 
@@ -167,6 +187,10 @@ export type SystemActivityGroupByOutputType = {
   actorId: string
   actorName: string
   occurredAt: Date
+  entityType: string
+  action: string
+  relatedName: string | null
+  changes: runtime.JsonValue | null
   _count: SystemActivityCountAggregateOutputType | null
   _min: SystemActivityMinAggregateOutputType | null
   _max: SystemActivityMaxAggregateOutputType | null
@@ -198,6 +222,10 @@ export type SystemActivityWhereInput = {
   actorId?: Prisma.StringFilter<"SystemActivity"> | string
   actorName?: Prisma.StringFilter<"SystemActivity"> | string
   occurredAt?: Prisma.DateTimeFilter<"SystemActivity"> | Date | string
+  entityType?: Prisma.StringFilter<"SystemActivity"> | string
+  action?: Prisma.StringFilter<"SystemActivity"> | string
+  relatedName?: Prisma.StringNullableFilter<"SystemActivity"> | string | null
+  changes?: Prisma.JsonNullableFilter<"SystemActivity">
 }
 
 export type SystemActivityOrderByWithRelationInput = {
@@ -208,6 +236,10 @@ export type SystemActivityOrderByWithRelationInput = {
   actorId?: Prisma.SortOrder
   actorName?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
+  action?: Prisma.SortOrder
+  relatedName?: Prisma.SortOrderInput | Prisma.SortOrder
+  changes?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type SystemActivityWhereUniqueInput = Prisma.AtLeast<{
@@ -221,6 +253,10 @@ export type SystemActivityWhereUniqueInput = Prisma.AtLeast<{
   actorId?: Prisma.StringFilter<"SystemActivity"> | string
   actorName?: Prisma.StringFilter<"SystemActivity"> | string
   occurredAt?: Prisma.DateTimeFilter<"SystemActivity"> | Date | string
+  entityType?: Prisma.StringFilter<"SystemActivity"> | string
+  action?: Prisma.StringFilter<"SystemActivity"> | string
+  relatedName?: Prisma.StringNullableFilter<"SystemActivity"> | string | null
+  changes?: Prisma.JsonNullableFilter<"SystemActivity">
 }, "id">
 
 export type SystemActivityOrderByWithAggregationInput = {
@@ -231,6 +267,10 @@ export type SystemActivityOrderByWithAggregationInput = {
   actorId?: Prisma.SortOrder
   actorName?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
+  action?: Prisma.SortOrder
+  relatedName?: Prisma.SortOrderInput | Prisma.SortOrder
+  changes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SystemActivityCountOrderByAggregateInput
   _max?: Prisma.SystemActivityMaxOrderByAggregateInput
   _min?: Prisma.SystemActivityMinOrderByAggregateInput
@@ -247,6 +287,10 @@ export type SystemActivityScalarWhereWithAggregatesInput = {
   actorId?: Prisma.StringWithAggregatesFilter<"SystemActivity"> | string
   actorName?: Prisma.StringWithAggregatesFilter<"SystemActivity"> | string
   occurredAt?: Prisma.DateTimeWithAggregatesFilter<"SystemActivity"> | Date | string
+  entityType?: Prisma.StringWithAggregatesFilter<"SystemActivity"> | string
+  action?: Prisma.StringWithAggregatesFilter<"SystemActivity"> | string
+  relatedName?: Prisma.StringNullableWithAggregatesFilter<"SystemActivity"> | string | null
+  changes?: Prisma.JsonNullableWithAggregatesFilter<"SystemActivity">
 }
 
 export type SystemActivityCreateInput = {
@@ -257,6 +301,10 @@ export type SystemActivityCreateInput = {
   actorId: string
   actorName: string
   occurredAt?: Date | string
+  entityType?: string
+  action?: string
+  relatedName?: string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityUncheckedCreateInput = {
@@ -267,6 +315,10 @@ export type SystemActivityUncheckedCreateInput = {
   actorId: string
   actorName: string
   occurredAt?: Date | string
+  entityType?: string
+  action?: string
+  relatedName?: string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityUpdateInput = {
@@ -277,6 +329,10 @@ export type SystemActivityUpdateInput = {
   actorId?: Prisma.StringFieldUpdateOperationsInput | string
   actorName?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  relatedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityUncheckedUpdateInput = {
@@ -287,6 +343,10 @@ export type SystemActivityUncheckedUpdateInput = {
   actorId?: Prisma.StringFieldUpdateOperationsInput | string
   actorName?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  relatedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityCreateManyInput = {
@@ -297,6 +357,10 @@ export type SystemActivityCreateManyInput = {
   actorId: string
   actorName: string
   occurredAt?: Date | string
+  entityType?: string
+  action?: string
+  relatedName?: string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityUpdateManyMutationInput = {
@@ -307,6 +371,10 @@ export type SystemActivityUpdateManyMutationInput = {
   actorId?: Prisma.StringFieldUpdateOperationsInput | string
   actorName?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  relatedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityUncheckedUpdateManyInput = {
@@ -317,6 +385,10 @@ export type SystemActivityUncheckedUpdateManyInput = {
   actorId?: Prisma.StringFieldUpdateOperationsInput | string
   actorName?: Prisma.StringFieldUpdateOperationsInput | string
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entityType?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  relatedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  changes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type SystemActivityCountOrderByAggregateInput = {
@@ -327,6 +399,10 @@ export type SystemActivityCountOrderByAggregateInput = {
   actorId?: Prisma.SortOrder
   actorName?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
+  action?: Prisma.SortOrder
+  relatedName?: Prisma.SortOrder
+  changes?: Prisma.SortOrder
 }
 
 export type SystemActivityMaxOrderByAggregateInput = {
@@ -337,6 +413,9 @@ export type SystemActivityMaxOrderByAggregateInput = {
   actorId?: Prisma.SortOrder
   actorName?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
+  action?: Prisma.SortOrder
+  relatedName?: Prisma.SortOrder
 }
 
 export type SystemActivityMinOrderByAggregateInput = {
@@ -347,6 +426,9 @@ export type SystemActivityMinOrderByAggregateInput = {
   actorId?: Prisma.SortOrder
   actorName?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
+  entityType?: Prisma.SortOrder
+  action?: Prisma.SortOrder
+  relatedName?: Prisma.SortOrder
 }
 
 
@@ -359,6 +441,10 @@ export type SystemActivitySelect<ExtArgs extends runtime.Types.Extensions.Intern
   actorId?: boolean
   actorName?: boolean
   occurredAt?: boolean
+  entityType?: boolean
+  action?: boolean
+  relatedName?: boolean
+  changes?: boolean
 }, ExtArgs["result"]["systemActivity"]>
 
 export type SystemActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -369,6 +455,10 @@ export type SystemActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   actorId?: boolean
   actorName?: boolean
   occurredAt?: boolean
+  entityType?: boolean
+  action?: boolean
+  relatedName?: boolean
+  changes?: boolean
 }, ExtArgs["result"]["systemActivity"]>
 
 export type SystemActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -379,6 +469,10 @@ export type SystemActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   actorId?: boolean
   actorName?: boolean
   occurredAt?: boolean
+  entityType?: boolean
+  action?: boolean
+  relatedName?: boolean
+  changes?: boolean
 }, ExtArgs["result"]["systemActivity"]>
 
 export type SystemActivitySelectScalar = {
@@ -389,9 +483,13 @@ export type SystemActivitySelectScalar = {
   actorId?: boolean
   actorName?: boolean
   occurredAt?: boolean
+  entityType?: boolean
+  action?: boolean
+  relatedName?: boolean
+  changes?: boolean
 }
 
-export type SystemActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "entityId" | "entityName" | "actorId" | "actorName" | "occurredAt", ExtArgs["result"]["systemActivity"]>
+export type SystemActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "entityId" | "entityName" | "actorId" | "actorName" | "occurredAt" | "entityType" | "action" | "relatedName" | "changes", ExtArgs["result"]["systemActivity"]>
 
 export type $SystemActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SystemActivity"
@@ -404,6 +502,10 @@ export type $SystemActivityPayload<ExtArgs extends runtime.Types.Extensions.Inte
     actorId: string
     actorName: string
     occurredAt: Date
+    entityType: string
+    action: string
+    relatedName: string | null
+    changes: runtime.JsonValue | null
   }, ExtArgs["result"]["systemActivity"]>
   composites: {}
 }
@@ -834,6 +936,10 @@ export interface SystemActivityFieldRefs {
   readonly actorId: Prisma.FieldRef<"SystemActivity", 'String'>
   readonly actorName: Prisma.FieldRef<"SystemActivity", 'String'>
   readonly occurredAt: Prisma.FieldRef<"SystemActivity", 'DateTime'>
+  readonly entityType: Prisma.FieldRef<"SystemActivity", 'String'>
+  readonly action: Prisma.FieldRef<"SystemActivity", 'String'>
+  readonly relatedName: Prisma.FieldRef<"SystemActivity", 'String'>
+  readonly changes: Prisma.FieldRef<"SystemActivity", 'Json'>
 }
 
 

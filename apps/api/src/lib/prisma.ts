@@ -1,4 +1,4 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { AuditedPrismaPg } from "./audit-adapter.js";
 import { PrismaClient } from "../../generated/prisma/client.js";
 import { env } from "../config/env.js";
 
@@ -9,7 +9,7 @@ export function getPrisma(): PrismaClient {
     throw new Error("Missing DATABASE_URL or DIRECT_URL in apps/api/.env");
   }
   if (!client) {
-    const adapter = new PrismaPg({
+    const adapter = new AuditedPrismaPg({
       connectionString: env.databaseUrl,
       connectionTimeoutMillis: 5_000,
       max: 5,

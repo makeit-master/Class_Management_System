@@ -25,6 +25,7 @@ type HeaderProps = {
 };
 
 const subtitles: Record<string, string> = {
+  "System activity": "Review changes made in ClassFlow.",
   Dashboard: "Here's what's happening at your school today.",
   Classes: "A little structure. A world of possibilities.",
   Students: "Every student, every milestone, all in one place.",

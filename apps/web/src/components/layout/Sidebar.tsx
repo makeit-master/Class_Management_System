@@ -17,6 +17,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LayoutDashboard,
+  History,
   ReceiptText,
 } from "lucide-react";
 
@@ -41,6 +42,7 @@ const groups = [
     title: "OVERVIEW",
     items: [
       { label: "Dashboard", icon: LayoutDashboard },
+      { label: "System activity", icon: History },
       { label: "Classes", icon: BookOpen },
       { label: "Students", icon: UsersRound },
       { label: "Teachers", icon: GraduationCap },
@@ -129,7 +131,11 @@ export default function Sidebar({
         <div className="profile-info sidebar-label">
           <strong>{t("School workspace")}</strong>
           <span>
-            {t(user?.role === "ADMIN" ? "Administrator access" : "Teacher access")}
+            {t(
+              user?.role === "ADMIN"
+                ? "Administrator access"
+                : "Teacher access",
+            )}
           </span>
         </div>
       </div>
@@ -172,10 +178,12 @@ export default function Sidebar({
           <button
             type="button"
             onClick={() =>
-              window.alert(t("Please contact your school administrator for help."))
+              window.alert(
+                t("Please contact your school administrator for help."),
+              )
             }
           >
-            {t("Visit help center")}{" "} <ArrowUpRight size={14} />
+            {t("Visit help center")} <ArrowUpRight size={14} />
           </button>
         </div>
         {/* Theme toggle */}
