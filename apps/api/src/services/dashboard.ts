@@ -23,24 +23,41 @@ export function dashboardWeek(now: Date, period: "this-week" | "last-week") {
   return { from, to, dates };
 }
 
+export function dashboardClassScope(user: AuthUser) {
+  if (user.role === "TEACHER" && !user.teacherId)
+    throw new HttpError(403, "Teacher profile required.");
+  return {
+    archivedAt: null,
+    ...(user.role === "TEACHER" ? { teacherId: user.teacherId! } : {}),
+  } satisfies Prisma.ClassWhereInput;
+}
+
 export async function getDashboard(
   user: AuthUser,
   period: "this-week" | "last-week",
   now = new Date(),
 ) {
-  if (user.role === "TEACHER" && !user.teacherId)
-    throw new HttpError(403, "Teacher profile required.");
-  const teacherId = user.role === "TEACHER" ? user.teacherId! : undefined;
-  const classScope = {
-    archivedAt: null,
-    ...(teacherId ? { teacherId } : {}),
-  } satisfies Prisma.ClassWhereInput;
+  const classScope = dashboardClassScope(user);
+  const teacherId = classScope.teacherId;
   const teacherFilter = teacherId
     ? Prisma.sql`AND c."teacherId" = ${teacherId}`
     : Prisma.empty;
   const { from, to, dates } = dashboardWeek(now, period);
+  const comparisonFrom = new Date(+from - 7 * day);
+  const comparison =
+    user.role === "ADMIN" ? dashboardWeek(from, "last-week") : null;
   return getPrisma().$transaction(
     async (tx) => {
+      const teacherProfile = teacherId
+        ? await tx.teacher.findUnique({
+            where: { id: teacherId, userId: user.id },
+            select: {
+              employeeCode: true,
+              subject: true,
+              user: { select: { fullName: true, email: true, isActive: true } },
+            },
+          })
+        : null;
       const students = await tx.student.count({
         where: {
           archivedAt: null,
@@ -71,13 +88,13 @@ export async function getDashboard(
       JOIN "Attendance" a ON a."sessionId"=s.id
       JOIN "Enrollment" e ON e.id=a."enrollmentId" AND e."classId"=c.id
       WHERE c."archivedAt" IS NULL ${teacherFilter} AND s.status='COMPLETED'
-        AND s."startsAt" >= (${from.toISOString()}::timestamptz AT TIME ZONE 'UTC') AND s."startsAt" < (${to.toISOString()}::timestamptz AT TIME ZONE 'UTC')
+        AND s."startsAt" >= (${(comparison ? comparisonFrom : from).toISOString()}::timestamptz AT TIME ZONE 'UTC') AND s."startsAt" < (${to.toISOString()}::timestamptz AT TIME ZONE 'UTC')
       GROUP BY 1 ORDER BY 1
     `;
       const byDate = new Map(daily.map((row) => [row.date, row]));
-      const attendance = dates.map(
-        (date) => byDate.get(date) ?? { date, present: 0, marked: 0 },
-      );
+      const attendanceFor = (week: string[]) =>
+        week.map((date) => byDate.get(date) ?? { date, present: 0, marked: 0 });
+      const attendance = attendanceFor(dates);
       const upcoming = await tx.classSession.findMany({
         where: { class: classScope, status: "SCHEDULED", endsAt: { gt: now } },
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
@@ -148,6 +165,16 @@ export async function getDashboard(
         .slice(0, limit);
       return {
         students,
+        teacherProfile: teacherProfile && {
+          fullName: teacherProfile.user.fullName,
+          email: teacherProfile.user.email,
+          isActive: teacherProfile.user.isActive,
+          employeeCode: teacherProfile.employeeCode,
+          subject: teacherProfile.subject,
+        },
+        comparisonAttendance: comparison
+          ? attendanceFor(comparison.dates)
+          : null,
         classes,
         teachers,
         attendance,

@@ -14,15 +14,18 @@ import Button from "../../components/ui/Button";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { apiClient } from "../../lib/api-client";
 import { useLocale } from "../../lib/i18n";
+import AttendanceTrend, { type AttendanceDay } from "./AttendanceTrend";
+import TeacherOverview, { type TeacherProfile } from "./TeacherOverview";
 import "./Dashboard.css";
 
 type Period = "this-week" | "last-week";
-type AttendanceDay = { date: string; present: number; marked: number };
 type Dashboard = {
   students: number;
   classes: number;
   teachers: number | null;
   attendance: AttendanceDay[];
+  comparisonAttendance?: AttendanceDay[] | null;
+  teacherProfile?: TeacherProfile | null;
   upcoming: {
     id: string;
     startsAt: string;
@@ -118,9 +121,9 @@ function exportKpis(data: Dashboard) {
 export default function DashboardPage({
   navigate,
 }: {
-  navigate: (page: "Schedule") => void;
+  navigate: (page: "Schedule" | "Settings") => void;
 }) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { errorText, t, locale } = useLocale();
   const dateFormat = new Intl.DateTimeFormat(locale, {
     timeZone: zone,
@@ -181,8 +184,21 @@ export default function DashboardPage({
       ? result
       : undefined;
   const data = current?.data;
+  const percentage = new Intl.NumberFormat(locale, {
+    style: "percent",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const displayRate = (day: AttendanceDay) =>
+    day.marked ? percentage.format(day.present / day.marked) : "—";
   return (
     <div className="dashboard-figma">
+      {user?.role === "TEACHER" && data?.teacherProfile && (
+        <TeacherOverview
+          profile={data.teacherProfile}
+          onOpenProfile={() => navigate("Settings")}
+        />
+      )}
       <div className="page-toolbar dashboard-toolbar">
         <div className="greeting">
           <h2>
@@ -191,8 +207,7 @@ export default function DashboardPage({
           </h2>
           {data && (
             <p>
-              {dateFormat.format(new Date(data.asOf))} ·{" "}
-              {t("Vietnam time")}
+              {dateFormat.format(new Date(data.asOf))} · {t("Vietnam time")}
             </p>
           )}
         </div>
@@ -221,11 +236,7 @@ export default function DashboardPage({
           <option value="last-week">{t("Last week")}</option>
         </select>
       </label>
-      {!current && (
-        <p role="status">
-          {t("Loading dashboard…")}
-        </p>
-      )}
+      {!current && <p role="status">{t("Loading dashboard…")}</p>}
       {current?.error && (
         <div className="card dashboard-message" role="alert">
           {errorText(current.error)}{" "}
@@ -236,10 +247,7 @@ export default function DashboardPage({
       )}
       {data && (
         <>
-          <section
-            className="stats-grid"
-            aria-label={t("Dashboard KPIs")}
-          >
+          <section className="stats-grid" aria-label={t("Dashboard KPIs")}>
             {dashboardMetrics(data).map((metric) => (
               <div className="stat-card card" key={metric.title}>
                 <div className="stat-top">
@@ -274,12 +282,22 @@ export default function DashboardPage({
                   "Present out of marked attendance in completed sessions.",
                 )}
               />
-              {data.attendance.some((item) => item.marked) ? (
+              {user?.role === "ADMIN" &&
+              data.comparisonAttendance &&
+              [...data.attendance, ...data.comparisonAttendance].some(
+                (item) => item.marked,
+              ) ? (
+                <AttendanceTrend
+                  attendance={data.attendance}
+                  comparison={data.comparisonAttendance}
+                  weekday={weekday}
+                  formatRate={displayRate}
+                  t={t}
+                />
+              ) : data.attendance.some((item) => item.marked) ? (
                 <ul
                   className="dashboard-attendance"
-                  aria-label={t(
-                    "Daily attendance rates",
-                  )}
+                  aria-label={t("Daily attendance rates")}
                 >
                   {data.attendance.map((item) => (
                     <li key={item.date}>
@@ -295,26 +313,20 @@ export default function DashboardPage({
                           }}
                         />
                       </div>
-                      <span>{rate(item.present, item.marked)}</span>
+                      <span>{displayRate(item)}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="muted">
-                  {t(
-                    "No marked attendance for this week.",
-                  )}
+                  {t("No marked attendance for this week.")}
                 </p>
               )}
             </section>
             <section className="card upcoming-card">
-              <SectionHeading
-                title={t("Upcoming sessions")}
-              />
+              <SectionHeading title={t("Upcoming sessions")} />
               {!data.upcoming.length && (
-                <p className="muted">
-                  {t("No upcoming sessions.")}
-                </p>
+                <p className="muted">{t("No upcoming sessions.")}</p>
               )}
               <div className="class-timeline">
                 {data.upcoming.map((item) => (
@@ -345,8 +357,7 @@ export default function DashboardPage({
                 type="button"
                 onClick={() => navigate("Schedule")}
               >
-                {t("View full schedule")}{" "}
-                <ArrowRight size={15} />
+                {t("View full schedule")} <ArrowRight size={15} />
               </button>
             </section>
           </div>
@@ -358,9 +369,7 @@ export default function DashboardPage({
               )}
             />
             {!data.activity.length && (
-              <p className="muted">
-                {t("No recent activity.")}
-              </p>
+              <p className="muted">{t("No recent activity.")}</p>
             )}
             <div className="activity-list">
               {data.activity.map((item) => (
@@ -376,12 +385,12 @@ export default function DashboardPage({
                     <p>
                       {item.kind === "ENROLLED" ? (
                         <>
-                          <b>{item.studentName}</b> {" "}{t("enrolled in")}{" "}
+                          <b>{item.studentName}</b> {t("enrolled in")}{" "}
                           <b>{item.className}</b>
                         </>
                       ) : (
                         <>
-                          {t("Attendance marked for")}{" "} <b>{item.className}</b>
+                          {t("Attendance marked for")} <b>{item.className}</b>
                         </>
                       )}
                     </p>

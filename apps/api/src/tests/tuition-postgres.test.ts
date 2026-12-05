@@ -2412,7 +2412,7 @@ test(
           },
         });
         const assignedTeacher = await prisma.teacher.create({
-          data: { userId: assignedUser.id },
+          data: { userId: assignedUser.id, employeeCode: randomUUID(), subject: "Math" },
         });
         const assignedToken = await issueAccessToken(
           assignedUser.id,
@@ -2480,6 +2480,11 @@ test(
         );
         assert.equal(result.students, 1);
         assert.equal(result.teachers, null);
+        assert.equal(result.comparisonAttendance, null);
+        assert.deepEqual(result.teacherProfile, {
+          fullName: assignedUser.fullName, email: assignedUser.email, isActive: true,
+          employeeCode: assignedTeacher.employeeCode, subject: "Math",
+        });
         assert.deepEqual(result.attendance[0], {
           date: "2031-03-10",
           marked: 1,
@@ -2504,6 +2509,10 @@ test(
           now,
         );
         assert(school.teachers && school.teachers >= 2);
+        assert.equal(school.teacherProfile, null);
+        assert.deepEqual(school.comparisonAttendance?.at(-1), {
+          date: "2031-03-09", marked: 2, present: 2,
+        });
         assert.deepEqual(school.attendance[0], {
           date: "2031-03-10",
           marked: 3,
@@ -2514,6 +2523,23 @@ test(
           new Set(labels),
         );
         const endpoint = `http://127.0.0.1:${port}/api/dashboard`;
+        const { getDashboardNotifications } = await import("../services/dashboard-notifications.js");
+        const notificationTime = new Date("2031-03-10T02:00:00Z");
+        const teacherReminders = await getDashboardNotifications({
+          id: assignedUser.id, role: "TEACHER", teacherId: assignedTeacher.id,
+          email: assignedUser.email, fullName: assignedUser.fullName,
+        }, notificationTime);
+        assert.deepEqual(teacherReminders.map((item) => item.kind === "REGISTRATION" ? item.kind : item.className), [labels[0]]);
+        await prisma.user.create({ data: {
+          role: "STUDENT", fullName: "Pending dashboard registration", email: `${randomUUID()}@test.invalid`,
+          registrationStatus: "PENDING", isActive: false,
+        } });
+        const adminReminders = await getDashboardNotifications({
+          id: admin.id, role: "ADMIN", teacherId: null, email: admin.email, fullName: admin.fullName,
+        }, notificationTime);
+        assert.equal(adminReminders[0]?.kind, "REGISTRATION");
+        assert.deepEqual(new Set(adminReminders.flatMap((item) => item.kind === "UPCOMING" ? [item.className] : [])), new Set(labels));
+        assert.equal((await fetch(endpoint + "/notifications")).status, 401);
         assert.equal((await fetch(endpoint)).status, 401);
         assert.equal(
           (

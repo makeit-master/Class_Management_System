@@ -45,6 +45,10 @@ test("teacher sees rendered dashboard metrics and downloads the selected period"
           students: 12,
           classes: 2,
           teachers: null,
+          teacherProfile: {
+            fullName: "Test Teacher", email: "teacher@example.test",
+            employeeCode: "GV-012", subject: "Mathematics", isActive: true,
+          },
           asOf: "2031-03-10T00:00:00Z",
           attendance: [
             {
@@ -78,6 +82,12 @@ test("teacher sees rendered dashboard metrics and downloads the selected period"
   await expect(metrics).toContainText("75.0%");
   await expect(metrics).toContainText("12");
   await expect(metrics).not.toContainText("Active teachers");
+  const identity = page.getByRole("region", { name: "Teacher information" });
+  await expect(identity).toContainText("GV-012");
+  await expect(identity).toContainText("teacher@example.test");
+  await expect(identity).toContainText("Active");
+  await page.setViewportSize({ width: 390, height: 840 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   for (const width of [1440, 809]) {
     await page.setViewportSize({ width, height: 900 });
     const period = await page
@@ -113,4 +123,60 @@ test("teacher sees rendered dashboard metrics and downloads the selected period"
   expect(csv).toContain("Active students,12");
   expect(csv).toContain("2031-03-03,0,0,");
   expect(csv).not.toContain("Active teachers");
+});
+
+test("admin sees attendance comparison and real notification read state", async ({ page }) => {
+  await page.addInitScript(() => {
+    const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }));
+    sessionStorage.setItem("classflow_access_token", `test.${payload}.test`);
+  });
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ status: 501, json: { success: false } }),
+  );
+  await page.route("**/api/auth/me", (route) => route.fulfill({
+    json: { success: true, data: { user: {
+      id: "admin", fullName: "Test Admin", email: "admin@example.test", role: "ADMIN", language: "vi",
+    } } },
+  }));
+  await page.route("**/api/auth/registrations", (route) => route.fulfill({
+    json: { success: true, data: [] },
+  }));
+  await page.route(/\/api\/dashboard\?/, (route) => {
+    const week = (begin: number, present: number, marked: number) =>
+      Array.from({ length: 7 }, (_, index) => ({
+        date: `2031-03-${String(begin + index).padStart(2, "0")}`,
+        present: index === 0 ? present : 0,
+        marked: index === 0 ? marked : 0,
+      }));
+    return route.fulfill({ json: { success: true, data: {
+      students: 12, classes: 2, teachers: 3, asOf: "2031-03-10T00:00:00Z",
+      attendance: week(10, 3, 4), comparisonAttendance: week(3, 1, 2), upcoming: [], activity: [],
+    } } });
+  });
+  await page.route("**/api/dashboard/notifications", (route) => route.fulfill({
+    json: { success: true, data: [
+      { id: "pending", kind: "REGISTRATION", count: 2, at: "2031-03-10T00:00:00Z" },
+      { id: "late", kind: "OVERDUE", className: "Toán 10A", at: "2031-03-10T00:00:00Z" },
+    ] },
+  }));
+  await page.goto("/");
+  await expect(page.getByRole("img", { name: "Xu hướng điểm danh theo ngày" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Thông tin giáo viên" })).toHaveCount(0);
+  await page.getByText("Xem số liệu từng ngày", { exact: true }).click();
+  const trend = page.getByRole("table", { name: "Tỷ lệ điểm danh theo ngày" });
+  await expect(trend).toContainText("75,0");
+  await expect(trend).toContainText("50,0");
+  await expect(trend.getByRole("row").nth(2)).not.toContainText("0,0");
+  const bell = page.getByRole("button", { name: "Thông báo", exact: true });
+  await bell.click();
+  await expect(page.getByText("2 chưa đọc", { exact: true })).toBeVisible();
+  await expect(page.getByText("2 đăng ký chờ duyệt")).toBeVisible();
+  await expect(page.getByText("Buổi học chưa hoàn thành")).toBeVisible();
+  await page.getByRole("button", { name: "Đánh dấu tất cả là đã đọc" }).click();
+  await page.reload();
+  await bell.click();
+  await expect(page.getByText("0 chưa đọc", { exact: true })).toBeVisible();
+  await expect(page.getByText("Toán 10A", { exact: false })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 840 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

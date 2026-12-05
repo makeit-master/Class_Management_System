@@ -1460,3 +1460,152 @@
 .dashboard-figma .greeting p {
   margin-top: 8px;
 }
+
+
+.dashboard-figma .teacher-overview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+.dashboard-figma .teacher-overview-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 210px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--violet) 15%, var(--surface));
+  color: var(--text);
+}
+.dashboard-figma .teacher-overview-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  background: var(--violet);
+  color: #fff;
+  border-radius: 12px;
+}
+.dashboard-figma .teacher-overview-identity h2 {
+  margin: 4px 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.dashboard-figma .teacher-overview-identity p,
+.dashboard-figma .teacher-overview-identity span,
+.dashboard-figma .teacher-overview-details dt {
+  color: var(--muted);
+  font-size: .8rem;
+}
+.dashboard-figma .teacher-overview-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
+  gap: 12px;
+  align-items: center;
+  flex: 2 1 360px;
+  min-width: 0;
+  margin: 0;
+}
+.dashboard-figma .teacher-overview-details div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-figma .teacher-overview-details dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dashboard-figma .teacher-overview-details dd {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.dashboard-figma .teacher-active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--green) 18%, var(--surface));
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+.dashboard-figma .teacher-overview-link {
+  max-width: 100%;
+}
+.dashboard-figma .attendance-trend {
+  margin: 0;
+  padding: 16px 24px 20px;
+}
+.attendance-trend-plot {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 6px;
+}
+.attendance-trend-plot svg {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 20vw, 240px);
+  overflow: visible;
+}
+.attendance-trend-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  padding-block: 3px;
+}
+.attendance-trend-days {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+.attendance-trend-scale, .attendance-trend-days, .attendance-trend-legend {
+  font-size: .75rem;
+  color: var(--muted);
+}
+.attendance-trend-grid { stroke: var(--border); }
+.attendance-trend-current { color: var(--violet); }
+.attendance-trend-previous { color: var(--secondary); }
+.attendance-trend-plot path { stroke: currentColor; stroke-width: 2.5; }
+.attendance-trend-previous path { stroke-dasharray: 4 5; }
+.attendance-trend-plot circle { fill: currentColor; }
+.attendance-trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 14px 0;
+}
+.attendance-trend-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.attendance-trend-legend i {
+  width: 16px;
+  border-top: 2px solid currentColor;
+}
+.attendance-trend-legend .attendance-trend-previous { border-top-style: dashed; }
+.attendance-trend-data summary {
+  cursor: pointer;
+  font-size: .85rem;
+}
+.attendance-trend-data table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: .8rem;
+}
+.attendance-trend-data th, .attendance-trend-data td {
+  padding: 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+@media (min-width: 1100px) {
+  .dashboard-figma .teacher-overview { margin-bottom: 0; }
+}
+@media (max-width: 540px) {
+  .dashboard-figma .teacher-overview-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-figma .teacher-overview-details div:last-child { grid-column: 1 / -1; }
+  .dashboard-figma .attendance-trend { padding-inline: 12px; }
+}

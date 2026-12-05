@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Bell,
   ChevronRight,
   Menu,
   Search,
@@ -8,10 +7,11 @@ import {
   Settings,
   UserRound,
   LogOut,
-  CheckCheck,
 } from "lucide-react";
 
 import { useLocale } from "../../lib/i18n";
+import { useAuth } from "../../auth/auth-context";
+import HeaderNotifications from "./HeaderNotifications";
 import { canAccessPage } from "../../auth/permissions";
 import type { AuthUser } from "../../auth/auth-api";
 import "./Header.css";
@@ -39,30 +39,7 @@ const subtitles: Record<string, string> = {
   Login: "Welcome back to ClassFlow.",
 };
 
-
-
 type OpenMenu = "notifications" | "user" | null;
-
-const initialNotifications = [
-  {
-    id: 1,
-    title: "Attendance report is ready",
-    detail: "Review today's attendance summary",
-    page: "Attendance",
-  },
-  {
-    id: 2,
-    title: "Grades need review",
-    detail: "Check recent grade updates",
-    page: "Grades",
-  },
-  {
-    id: 3,
-    title: "Class schedule",
-    detail: "View your upcoming lessons",
-    page: "Schedule",
-  },
-];
 
 export default function Header({
   pageTitle,
@@ -72,6 +49,7 @@ export default function Header({
   user,
 }: HeaderProps) {
   const { t } = useLocale();
+  const { token } = useAuth();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const matches = Object.keys(subtitles).filter(
@@ -84,10 +62,8 @@ export default function Header({
       ),
   );
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
-  const [notifications, setNotifications] = useState(initialNotifications);
 
   const popoverRef = useRef<HTMLDivElement>(null);
-  const unread = notifications.length;
 
   const userName = user?.fullName?.trim() || "Teacher";
   const userInitial = Array.from(userName)[0]?.toUpperCase() || "T";
@@ -202,78 +178,20 @@ export default function Header({
         </div>
 
         <div className="header-popovers" ref={popoverRef}>
-          {/* Notifications */}
-          <div className="header-popover-anchor">
-            <button
-              type="button"
-              className="header-icon-button"
-              aria-label={t("Notifications")}
-              aria-haspopup="true"
-              aria-expanded={openMenu === "notifications"}
-              onClick={() =>
+          {user && token && (
+            <HeaderNotifications
+              key={user.id}
+              userId={user.id}
+              token={token}
+              open={openMenu === "notifications"}
+              onToggle={() =>
                 setOpenMenu((previous) =>
                   previous === "notifications" ? null : "notifications",
                 )
               }
-            >
-              <Bell size={19} />
-              {unread > 0 && <span className="notification-dot" />}
-            </button>
-
-            {openMenu === "notifications" && (
-              <section
-                className="header-dropdown notifications-menu"
-                aria-label={t("Notifications")}
-              >
-                <div className="header-dropdown-heading">
-                  <strong>{t("Notifications")}</strong>
-                  <span>{unread}{" "}{t("new")}</span>
-                </div>
-
-                {notifications.length > 0 ? (
-                  notifications.map((item) => (
-                    <button
-                      type="button"
-                      className="header-notification"
-                      key={item.id}
-                      onClick={() => {
-                        setNotifications((previous) =>
-                          previous.filter(
-                            (notification) => notification.id !== item.id,
-                          ),
-                        );
-
-                        goTo(item.page);
-                      }}
-                    >
-                      <span className="header-unread-dot" />
-                      <span>
-                        <strong>{t(item.title)}</strong>
-                        <small>{t(item.detail)}</small>
-                      </span>
-                    </button>
-                  ))
-                ) : (
-                  <p className="header-empty">{t("You're all caught up.")}</p>
-                )}
-
-                {notifications.length > 0 && (
-                  <button
-                    type="button"
-                    className="header-clear"
-                    onClick={() => setNotifications([])}
-                  >
-                    <CheckCheck size={15} />
-                    {t("Mark all as read")}
-                  </button>
-                )}
-
-                <p className="header-demo-caption">
-                  {t("Demo notifications, not connected to the API yet.")}
-                </p>
-              </section>
-            )}
-          </div>
+              onNavigate={goTo}
+            />
+          )}
 
           {/* User menu */}
           <div className="header-popover-anchor">

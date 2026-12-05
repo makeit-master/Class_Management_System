@@ -1,4 +1,17 @@
 export const vietnamese: Readonly<Record<string, string>> = {
+  "Teacher information": "Thông tin giáo viên",
+  "Not assigned": "Chưa được gán",
+  "Attendance trend by day": "Xu hướng điểm danh theo ngày",
+  "Selected week": "Tuần đã chọn",
+  "Previous week": "Tuần liền trước",
+  "View daily data": "Xem số liệu từng ngày",
+  "{count} unread": "{count} chưa đọc",
+  "Loading notifications…": "Đang tải thông báo…",
+  "Unable to load notifications.": "Không thể tải thông báo.",
+  "{count} registrations awaiting review": "{count} đăng ký chờ duyệt",
+  "Session awaiting completion": "Buổi học chưa hoàn thành",
+  "Upcoming session": "Buổi học sắp tới",
+  "Unread notification": "Thông báo chưa đọc",
   "- Archived": "– Đã lưu trữ",
   "- Dropped": "– Đã thôi học",
   "? Their profile will be hidden from Active Students, but no student, enrollment, attendance, or grade records will be deleted.":
