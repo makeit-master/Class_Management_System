@@ -1,4 +1,7 @@
 export const vietnamese: Readonly<Record<string, string>> = {
+  "Added student": "Đã thêm học sinh",
+  "New students, enrollments and attendance activity over the last 14 days.":
+    "Học sinh mới, ghi danh và điểm danh trong 14 ngày qua.",
   "Teacher information": "Thông tin giáo viên",
   "Not assigned": "Chưa được gán",
   "Attendance trend by day": "Xu hướng điểm danh theo ngày",

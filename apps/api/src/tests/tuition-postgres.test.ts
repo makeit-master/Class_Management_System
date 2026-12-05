@@ -2554,6 +2554,34 @@ test(
         });
         assert.equal(response.status, 200);
         assert.equal((await response.json()).data.teachers, null);
+        const studentEndpoint = `http://127.0.0.1:${port}/api/students`;
+        const adminAccess = await issueAccessToken(admin.id, "ADMIN");
+        const code = `STU${Date.now()}`;
+        const createStudent = (accessToken: string) => fetch(studentEndpoint, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ studentCode: code, fullName: "Học sinh kiểm thử nhật ký" }),
+        });
+        assert.equal((await createStudent(assignedToken)).status, 403);
+        const createdStudent = await createStudent(adminAccess);
+        assert.equal(createdStudent.status, 201);
+        const student = (await createdStudent.json()).data;
+        assert.equal((await createStudent(adminAccess)).status, 409);
+        const audit = await prisma.systemActivity.findMany({ where: { entityId: student.id } });
+        assert.equal(audit.length, 1);
+        assert.equal(audit[0].actorId, admin.id);
+        assert.equal(audit[0].entityName, student.fullName);
+        const readDashboard = async (token: string) => {
+          const result = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+          assert.equal(result.status, 200);
+          return (await result.json()).data.activity;
+        };
+        const adminActivity = await readDashboard(adminAccess);
+        assert(adminActivity.some((event: { kind: string; studentName: string; actorName: string }) =>
+          event.kind === "STUDENT_CREATED" && event.studentName === student.fullName && event.actorName === admin.fullName));
+        const teacherActivity = await readDashboard(assignedToken);
+        assert(!teacherActivity.some((event: { kind: string }) => event.kind === "STUDENT_CREATED"));
+
       },
     );
   },

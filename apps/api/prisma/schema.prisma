@@ -99,6 +99,18 @@ model User {
   evaluationEntries        EvaluationEntry[]
 }
 
+model SystemActivity {
+  id         String   @id @default(uuid())
+  kind       String
+  entityId   String
+  entityName String
+  actorId    String
+  actorName  String
+  occurredAt DateTime @default(now())
+
+  @@index([occurredAt, id])
+}
+
 // Teacher business profile
 model Teacher {
   id           String   @id @default(uuid())

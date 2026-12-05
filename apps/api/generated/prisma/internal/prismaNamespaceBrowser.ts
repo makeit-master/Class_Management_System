@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  SystemActivity: 'SystemActivity',
   Teacher: 'Teacher',
   Student: 'Student',
   Class: 'Class',
@@ -116,6 +117,19 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const SystemActivityScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  entityId: 'entityId',
+  entityName: 'entityName',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  occurredAt: 'occurredAt'
+} as const
+
+export type SystemActivityScalarFieldEnum = (typeof SystemActivityScalarFieldEnum)[keyof typeof SystemActivityScalarFieldEnum]
 
 
 export const TeacherScalarFieldEnum = {

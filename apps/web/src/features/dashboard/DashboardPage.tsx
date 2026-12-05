@@ -8,6 +8,7 @@ import {
   Download,
   GraduationCap,
   UsersRound,
+  UserRoundPlus,
 } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import Button from "../../components/ui/Button";
@@ -38,10 +39,11 @@ type Dashboard = {
   }[];
   activity: {
     id: string;
-    kind: "ENROLLED" | "ATTENDANCE";
+    kind: "ENROLLED" | "ATTENDANCE" | "STUDENT_CREATED";
     at: string;
     studentName: string | null;
-    className: string;
+    actorName?: string;
+    className: string | null;
   }[];
   asOf: string;
 };
@@ -365,7 +367,9 @@ export default function DashboardPage({
             <SectionHeading
               title={t("Recent activity")}
               subtitle={t(
-                "Enrollment starts and latest attendance marks over the last 14 days.",
+                user?.role === "ADMIN"
+                  ? "New students, enrollments and attendance activity over the last 14 days."
+                  : "Enrollment starts and latest attendance marks over the last 14 days.",
               )}
             />
             {!data.activity.length && (
@@ -375,7 +379,9 @@ export default function DashboardPage({
               {data.activity.map((item) => (
                 <div className="activity-item" key={item.id}>
                   <span className="activity-icon violet">
-                    {item.kind === "ENROLLED" ? (
+                    {item.kind === "STUDENT_CREATED" ? (
+                      <UserRoundPlus size={17} aria-hidden="true" />
+                    ) : item.kind === "ENROLLED" ? (
                       <CalendarDays size={17} />
                     ) : (
                       <CheckCheck size={17} />
@@ -383,7 +389,9 @@ export default function DashboardPage({
                   </span>
                   <div className="activity-copy">
                     <p>
-                      {item.kind === "ENROLLED" ? (
+                      {item.kind === "STUDENT_CREATED" ? (
+                        <>{t("Added student")} <b>{item.studentName}</b>{" · "}{item.actorName}</>
+                      ) : item.kind === "ENROLLED" ? (
                         <>
                           <b>{item.studentName}</b> {t("enrolled in")}{" "}
                           <b>{item.className}</b>

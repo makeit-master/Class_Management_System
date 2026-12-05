@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  SystemActivity: 'SystemActivity',
   Teacher: 'Teacher',
   Student: 'Student',
   Class: 'Class',
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry" | "tuitionInvoice" | "invoiceItem" | "invoiceSessionSnapshot" | "freeTrial" | "discountCode" | "discountRedemption" | "tuitionPayment"
+    modelProps: "user" | "systemActivity" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry" | "tuitionInvoice" | "invoiceItem" | "invoiceSessionSnapshot" | "freeTrial" | "discountCode" | "discountRedemption" | "tuitionPayment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -508,6 +509,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    SystemActivity: {
+      payload: Prisma.$SystemActivityPayload<ExtArgs>
+      fields: Prisma.SystemActivityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SystemActivityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SystemActivityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>
+        }
+        findFirst: {
+          args: Prisma.SystemActivityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SystemActivityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>
+        }
+        findMany: {
+          args: Prisma.SystemActivityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>[]
+        }
+        create: {
+          args: Prisma.SystemActivityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>
+        }
+        createMany: {
+          args: Prisma.SystemActivityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SystemActivityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>[]
+        }
+        delete: {
+          args: Prisma.SystemActivityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>
+        }
+        update: {
+          args: Prisma.SystemActivityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>
+        }
+        deleteMany: {
+          args: Prisma.SystemActivityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SystemActivityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SystemActivityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>[]
+        }
+        upsert: {
+          args: Prisma.SystemActivityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemActivityPayload>
+        }
+        aggregate: {
+          args: Prisma.SystemActivityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSystemActivity>
+        }
+        groupBy: {
+          args: Prisma.SystemActivityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemActivityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SystemActivityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemActivityCountAggregateOutputType> | number
         }
       }
     }
@@ -2058,6 +2133,19 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const SystemActivityScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  entityId: 'entityId',
+  entityName: 'entityName',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  occurredAt: 'occurredAt'
+} as const
+
+export type SystemActivityScalarFieldEnum = (typeof SystemActivityScalarFieldEnum)[keyof typeof SystemActivityScalarFieldEnum]
+
+
 export const TeacherScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2831,6 +2919,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  systemActivity?: Prisma.SystemActivityOmit
   teacher?: Prisma.TeacherOmit
   student?: Prisma.StudentOmit
   class?: Prisma.ClassOmit

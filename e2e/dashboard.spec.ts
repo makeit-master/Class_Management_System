@@ -150,7 +150,11 @@ test("admin sees attendance comparison and real notification read state", async 
       }));
     return route.fulfill({ json: { success: true, data: {
       students: 12, classes: 2, teachers: 3, asOf: "2031-03-10T00:00:00Z",
-      attendance: week(10, 3, 4), comparisonAttendance: week(3, 1, 2), upcoming: [], activity: [],
+      attendance: week(10, 3, 4), comparisonAttendance: week(3, 1, 2), upcoming: [],
+      activity: [{
+        id: "system-new", kind: "STUDENT_CREATED", studentName: "Nguyễn An",
+        actorName: "Test Admin", at: "2031-03-10T00:00:00Z", className: null,
+      }],
     } } });
   });
   await page.route("**/api/dashboard/notifications", (route) => route.fulfill({
@@ -161,6 +165,7 @@ test("admin sees attendance comparison and real notification read state", async 
   }));
   await page.goto("/");
   await expect(page.getByRole("img", { name: "Xu hướng điểm danh theo ngày" })).toBeVisible();
+  await expect(page.locator(".activity-item")).toContainText("Đã thêm học sinh Nguyễn An · Test Admin");
   await expect(page.getByRole("region", { name: "Thông tin giáo viên" })).toHaveCount(0);
   await page.getByText("Xem số liệu từng ngày", { exact: true }).click();
   const trend = page.getByRole("table", { name: "Tỷ lệ điểm danh theo ngày" });

@@ -145,7 +145,26 @@ export async function getDashboard(
         AND a."markedAt" >= (${new Date(+now - 14 * day).toISOString()}::timestamptz AT TIME ZONE 'UTC') AND a."markedAt" <= (${now.toISOString()}::timestamptz AT TIME ZONE 'UTC')
       GROUP BY s.id,c.name ORDER BY at DESC,s.id LIMIT ${limit}
     `;
+      const studentCreations = user.role === "ADMIN"
+        ? await tx.systemActivity.findMany({
+            where: {
+              kind: "STUDENT_CREATED",
+              occurredAt: { gte: new Date(+now - 14 * day), lte: now },
+            },
+            orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+            take: limit,
+            select: { id: true, entityName: true, actorName: true, occurredAt: true },
+          })
+        : [];
       const activity = [
+        ...studentCreations.map((entry) => ({
+          id: `system-${entry.id}`,
+          kind: "STUDENT_CREATED" as const,
+          at: entry.occurredAt,
+          studentName: entry.entityName,
+          actorName: entry.actorName,
+          className: null,
+        })),
         ...enrollment.map((e) => ({
           id: `enrollment-${e.id}`,
           kind: "ENROLLED" as const,
