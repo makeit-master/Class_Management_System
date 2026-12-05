@@ -1255,19 +1255,18 @@
 @media (min-width: 1100px) {
   .dashboard-figma {
     display: grid;
-    grid-template-rows: 48px 144px 320px 288px 20px;
     gap: 20px;
     padding: 0;
   }
   .dashboard-figma > .dashboard-toolbar,
   .dashboard-figma > .stats-grid,
-  .dashboard-figma > .dashboard-middle {
+  .dashboard-figma > .dashboard-middle,
+  .dashboard-figma > .dashboard-period {
     margin-bottom: 0;
   }
   .dashboard-figma > .dashboard-middle,
   .dashboard-figma > .dashboard-bottom {
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
   }
   .dashboard-figma .card {
     min-height: 0;
@@ -1422,7 +1421,7 @@
   }
 }
 
-.dashboard-figma .dashboard-period {
+.dashboard-figma > .dashboard-period {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1439,7 +1438,7 @@
   display: grid;
   gap: 12px;
   list-style: none;
-  padding: 0;
+  padding: 0 24px 24px;
   margin: 16px 0 0;
 }
 .dashboard-figma .dashboard-attendance li {
@@ -1450,6 +1449,10 @@
 }
 .dashboard-figma .dashboard-attendance li > :last-child {
   text-align: right;
+}
+.dashboard-figma .card > p.muted {
+  padding: 16px 24px 24px;
+  margin: 0;
 }
 .dashboard-figma .dashboard-message {
   padding: 18px;

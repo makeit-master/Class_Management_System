@@ -78,6 +78,22 @@ test("teacher sees rendered dashboard metrics and downloads the selected period"
   await expect(metrics).toContainText("75.0%");
   await expect(metrics).toContainText("12");
   await expect(metrics).not.toContainText("Active teachers");
+  for (const width of [1440, 809]) {
+    await page.setViewportSize({ width, height: 900 });
+    const period = await page
+      .getByRole("combobox", { name: "Attendance period" })
+      .locator("..")
+      .boundingBox();
+    const chart = await page
+      .getByRole("list", { name: "Daily attendance rates" })
+      .evaluate((list) => ({
+        inset:
+          list.querySelector("li")!.getBoundingClientRect().left -
+          list.getBoundingClientRect().left,
+      }));
+    expect(period?.height).toBeLessThan(64);
+    expect(chart.inset).toBeGreaterThanOrEqual(16);
+  }
   await expect(page.getByText("Assigned class")).toBeVisible();
   await expect(page.getByText("Top performing classes")).toHaveCount(0);
   await page
