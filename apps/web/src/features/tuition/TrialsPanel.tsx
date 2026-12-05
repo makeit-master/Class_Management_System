@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useCallback, useState } from "react";
 import { getClasses } from "../../classes/class-api";
 import { getClassSessions } from "../attendance/attendance.api";
@@ -25,6 +26,7 @@ function TrialForm({
     override: boolean,
   ) => void;
 }) {
+  const { t } = useLocale();
   const [month, setMonth] = useState(currentMonth);
   const [enrollmentId, setEnrollmentId] = useState("");
   const [sessionId, setSessionId] = useState("");
@@ -61,7 +63,7 @@ function TrialForm({
   );
   return (
     <details className="tuition-card">
-      <summary>Assign a free trial</summary>
+      <summary>{t("Assign a free trial")}</summary>
       <form
         className="tuition-form"
         onSubmit={(event) => {
@@ -74,7 +76,7 @@ function TrialForm({
       >
         <div className="tuition-fields">
           <label>
-            Enrollment status
+            {t("Enrollment status")}
             <select
               value={dropped ? "dropped" : "active"}
               onChange={(event) => {
@@ -83,18 +85,18 @@ function TrialForm({
                 setEnrollmentId("");
               }}
             >
-              <option value="active">Active</option>
-              <option value="dropped">Dropped</option>
+              <option value="active">{t("Active")}</option>
+              <option value="dropped">{t("Dropped")}</option>
             </select>
           </label>
           <label>
-            Enrolled student
+            {t("Enrolled student")}
             <select
               value={enrollmentId}
               required
               onChange={(event) => setEnrollmentId(event.target.value)}
             >
-              <option value="">Select a student</option>
+              <option value="">{t("Select a student")}</option>
               {students.data?.items.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.student.fullName} · {item.student.studentCode}
@@ -118,7 +120,7 @@ function TrialForm({
         />
         <div className="tuition-fields">
           <label>
-            Session month
+            {t("Session month")}
             <input
               type="month"
               value={month}
@@ -130,18 +132,18 @@ function TrialForm({
             />
           </label>
           <label>
-            Session
+            {t("Session")}
             <select
               required
               value={sessionId}
               onChange={(event) => setSessionId(event.target.value)}
             >
-              <option value="">Select a session</option>
+              <option value="">{t("Select a session")}</option>
               {sessions.data?.items
                 .filter((item) => item.status !== "CANCELLED")
                 .map((item) => (
                   <option key={item.id} value={item.id}>
-                    {formatDate(item.startsAt)} · {item.status.toLowerCase()}
+                    {formatDate(item.startsAt)} · {t(item.status.toLowerCase())}
                   </option>
                 ))}
             </select>
@@ -161,18 +163,17 @@ function TrialForm({
           }}
         />
         <label>
-          Trial reason
+          {t("Trial reason")}
           <textarea name="reason" required maxLength={500} />
         </label>
         <label className="tuition-check">
-          <input type="checkbox" name="override" /> Approve an exception to free
-          trial rules
+          <input type="checkbox" name="override" /> {" "}{t("Approve an exception to free trial rules")}
         </label>
         <button
           className="tuition-primary"
           disabled={!enrollmentId || !sessionId}
         >
-          Assign free trial
+          {t("Assign free trial")}
         </button>
       </form>
     </details>
@@ -188,6 +189,7 @@ function ClassTrials({
   classId: string;
   admin: boolean;
 }) {
+  const { errorText, t } = useLocale();
   const trials = useTuitionQuery(
     useCallback(() => classTrials(token, classId), [token, classId]),
   );
@@ -210,18 +212,18 @@ function ClassTrials({
       )}
       {action.error && (
         <p className="tuition-error" role="alert">
-          {action.error}
+          {errorText(action.error)}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
-      <section className="tuition-card" aria-label="Class free trials">
-        <h3>Class free trials</h3>
+      {notice && <p role="status">{t(notice)}</p>}
+      <section className="tuition-card" aria-label={t("Class free trials")}>
+        <h3>{t("Class free trials")}</h3>
         <LoadState
           error={trials.error}
           loading={trials.loading}
           retry={trials.reload}
         />
-        {trials.data?.length === 0 && <p>No free trials for this class.</p>}
+        {trials.data?.length === 0 && <p>{t("No free trials for this class.")}</p>}
         {trials.data?.map((trial) => (
           <article className="tuition-line tuition-trial" key={trial.id}>
             <div className="tuition-bar">
@@ -232,27 +234,27 @@ function ClassTrials({
                 className="tuition-status"
                 data-status={trial.revokedAt ? "VOIDED" : "FINALIZED"}
               >
-                {trial.revokedAt ? "Revoked" : "Active"}
+                {trial.revokedAt ? t("Revoked") : t("Active")}
               </span>
             </div>
             <p>
               {formatDate(trial.session.startsAt)} · {trial.reason}
             </p>
-            {trial.isOverride && <p>Exception approved</p>}
+            {trial.isOverride && <p>{t("Exception approved")}</p>}
             {trial.consumed && (
               <p>
-                Trial consumed
+                {t("Trial consumed")}
                 {trial.lockedByInvoice
-                  ? " · locked by a finalized invoice"
+                  ? t("· locked by a finalized invoice")
                   : ""}
               </p>
             )}
             {trial.revocationReason && (
-              <p>Revocation reason: {trial.revocationReason}</p>
+              <p>{t("Revocation reason:")}{" "}{trial.revocationReason}</p>
             )}
             {admin && !trial.revokedAt && !trial.lockedByInvoice && (
               <details>
-                <summary>Revoke trial</summary>
+                <summary>{t("Revoke trial")}</summary>
                 <form
                   className="tuition-form"
                   onSubmit={(event) => {
@@ -269,10 +271,10 @@ function ClassTrials({
                   }}
                 >
                   <label>
-                    Revocation reason
+                    {t("Revocation reason")}
                     <textarea name="reason" required maxLength={500} />
                   </label>
-                  <button className="tuition-danger">Confirm revocation</button>
+                  <button className="tuition-danger">{t("Confirm revocation")}</button>
                 </form>
               </details>
             )}
@@ -290,6 +292,7 @@ export default function TrialsPanel({
   token: string;
   admin: boolean;
 }) {
+  const { t } = useLocale();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [classId, setClassId] = useState("");
@@ -301,10 +304,10 @@ export default function TrialsPanel({
   );
   return (
     <div className="tuition-stack">
-      <section className="tuition-card" aria-label="Free trial filters">
+      <section className="tuition-card" aria-label={t("Free trial filters")}>
         <div className="tuition-fields">
           <label>
-            Find a class
+            {t("Find a class")}
             <input
               value={search}
               maxLength={100}
@@ -316,12 +319,12 @@ export default function TrialsPanel({
             />
           </label>
           <label>
-            Class
+            {t("Class")}
             <select
               value={classId}
               onChange={(event) => setClassId(event.target.value)}
             >
-              <option value="">Select a class</option>
+              <option value="">{t("Select a class")}</option>
               {list.data?.items.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}

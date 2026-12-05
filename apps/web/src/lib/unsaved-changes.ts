@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocale } from "./i18n";
 
 const blockers = new Set<() => boolean>();
 
@@ -16,15 +17,16 @@ export function useUnsavedChangesGuard(
   saving: boolean,
   subject: "Attendance" | "Gradebook",
 ) {
+  const { t } = useLocale();
   useEffect(() => {
     if (!dirty && !saving) return;
     const allow = () => {
       if (saving) {
-        window.alert(`${subject} is saving. Please wait before leaving.`);
+        window.alert(t(`${subject} is saving. Please wait before leaving.`));
         return false;
       }
       return window.confirm(
-        `You have unsaved ${subject.toLowerCase()} changes. Discard changes and leave?`,
+        t(`You have unsaved ${subject.toLowerCase()} changes. Discard changes and leave?`),
       );
     };
     const beforeUnload = (event: BeforeUnloadEvent) => {
@@ -37,5 +39,5 @@ export function useUnsavedChangesGuard(
       blockers.delete(allow);
       window.removeEventListener("beforeunload", beforeUnload);
     };
-  }, [dirty, saving, subject]);
+  }, [dirty, saving, subject, t]);
 }

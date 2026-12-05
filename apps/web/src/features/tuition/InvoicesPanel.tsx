@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useCallback, useState } from "react";
 import { getStudents } from "../students/student-api";
 import {
@@ -36,21 +37,22 @@ function DiscountSelect({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <label>
-      Discount code
+      {t("Discount code")}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">No discount</option>
+        <option value="">{t("No discount")}</option>
         {options
           .filter((code) => code.isActive || code.id === value)
           .map((code) => (
             <option key={code.id} value={code.id}>
               {code.code} · {code.name}
-              {code.isActive ? "" : " (inactive)"}
+              {code.isActive ? "" : t("(inactive)")}
             </option>
           ))}
         {value && !options.some((code) => code.id === value) && (
-          <option value={value}>Previously selected code</option>
+          <option value={value}>{t("Previously selected code")}</option>
         )}
       </select>
     </label>
@@ -68,6 +70,7 @@ function DraftForm({
   discounts: Discount[];
   onCreate: (studentId: string, discountId: string | null) => void;
 }) {
+  const { t } = useLocale();
   const [search, setSearch] = useState("");
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState(1);
@@ -86,7 +89,7 @@ function DraftForm({
   );
   return (
     <details className="tuition-card">
-      <summary>Create a draft</summary>
+      <summary>{t("Create a draft")}</summary>
       <form
         className="tuition-form"
         onSubmit={(event) => {
@@ -96,7 +99,7 @@ function DraftForm({
       >
         <div className="tuition-fields">
           <label>
-            Find a student
+            {t("Find a student")}
             <input
               value={search}
               maxLength={100}
@@ -105,11 +108,11 @@ function DraftForm({
                 setPage(1);
                 setStudentId("");
               }}
-              placeholder="Name or student code"
+              placeholder={t("Name or student code")}
             />
           </label>
           <label>
-            Student records
+            {t("Student records")}
             <select
               value={archived ? "archived" : "active"}
               onChange={(event) => {
@@ -118,19 +121,19 @@ function DraftForm({
                 setStudentId("");
               }}
             >
-              <option value="active">Active</option>
-              <option value="archived">Archived</option>
+              <option value="active">{t("Active")}</option>
+              <option value="archived">{t("Archived")}</option>
             </select>
           </label>
           <label>
-            Student
+            {t("Student")}
             <select
               required
               value={studentId}
               onChange={(event) => setStudentId(event.target.value)}
               disabled={students.loading}
             >
-              <option value="">Select a student</option>
+              <option value="">{t("Select a student")}</option>
               {students.data?.items.map((student) => (
                 <option key={student.id} value={student.id}>
                   {student.fullName} · {student.studentCode}
@@ -154,7 +157,7 @@ function DraftForm({
           }}
         />
         <button className="tuition-primary" disabled={!studentId || !month}>
-          Create draft for {month || "selected month"}
+          {t("Create draft for")} {month || t("selected month")}
         </button>
       </form>
     </details>
@@ -175,6 +178,7 @@ function InvoiceDetail({
     value?: string | null,
   ) => void;
 }) {
+  const { t } = useLocale();
   const [code, setCode] = useState(invoice.selectedDiscountId ?? "");
   const [reviewed, setReviewed] = useState(false);
   const [reason, setReason] = useState("");
@@ -183,7 +187,7 @@ function InvoiceDetail({
   return (
     <section
       className="tuition-card tuition-detail"
-      aria-label="Invoice details"
+      aria-label={t("Invoice details")}
     >
       <div className="tuition-bar">
         <div>
@@ -193,80 +197,86 @@ function InvoiceDetail({
           </p>
         </div>
         <span className="tuition-status" data-status={stage}>
-          {statusLabel[stage]}
+          {t(statusLabel[stage])}
         </span>
       </div>
-      <p className="tuition-reference">Invoice {invoice.invoiceNumber}</p>
+      <p className="tuition-reference">
+        {t("Invoice")} {invoice.invoiceNumber}
+      </p>
       {invoice.replacesInvoiceId && (
         <button
           type="button"
           onClick={() => onOpen(invoice.replacesInvoiceId!)}
         >
-          View previous invoice
+          {t("View previous invoice")}
         </button>
       )}
       {invoice.replacedById && (
         <button type="button" onClick={() => onOpen(invoice.replacedById!)}>
-          View replacement
+          {t("View replacement")}
         </button>
       )}
       <dl className="tuition-totals">
         <div>
-          <dt>Subtotal</dt>
+          <dt>{t("Subtotal")}</dt>
           <dd>{formatVnd(invoice.subtotalVnd)}</dd>
         </div>
         <div>
-          <dt>Discount</dt>
+          <dt>{t("Discount")}</dt>
           <dd>{formatVnd(invoice.discountAmountVnd)}</dd>
         </div>
         <div>
-          <dt>Total</dt>
+          <dt>{t("Total")}</dt>
           <dd>{formatVnd(invoice.totalVnd)}</dd>
         </div>
       </dl>
       {invoice.redemption && (
         <p>
-          Discount {invoice.redemption.codeSnapshot} ·{" "}
+          {t("Discount")} {invoice.redemption.codeSnapshot} ·{" "}
           {invoice.redemption.status === "REVERSED"
-            ? "Usage returned"
-            : "Applied"}
+            ? t("Usage returned")
+            : t("Applied")}
         </p>
       )}
       {invoice.finalizedAt && (
-        <p>Finalized {formatDate(invoice.finalizedAt)}</p>
+        <p>
+          {t("Finalized")} {formatDate(invoice.finalizedAt)}
+        </p>
       )}
       {invoice.voidedAt && (
         <p>
-          Voided {formatDate(invoice.voidedAt)} · {invoice.voidReason}
+          {t("Voided")} {formatDate(invoice.voidedAt)} · {invoice.voidReason}
         </p>
       )}
       {stage === "DRAFT" && !!invoice.missingRates?.length && (
         <p className="tuition-warning">
-          {invoice.missingRates.length} class(es) need a tuition rate before
-          finalizing.
+          {invoice.missingRates.length}{" "}
+          {t("class(es) need a tuition rate before finalizing.")}
         </p>
       )}
       {stage === "DRAFT" && !!invoice.missingAttendance?.length && (
         <p className="tuition-warning">
-          {invoice.missingAttendance.length} completed session(s) have unmarked
-          attendance.
+          {invoice.missingAttendance.length}{" "}
+          {t("completed session(s) have unmarked attendance.")}
         </p>
       )}
-      <h4>Classes and sessions</h4>
-      {!invoice.items.length && <p>No attended sessions in this invoice.</p>}
+      <h4>{t("Classes and sessions")}</h4>
+      {!invoice.items.length && (
+        <p>{t("No attended sessions in this invoice.")}</p>
+      )}
       {invoice.items.map((item) => (
         <details className="tuition-line" key={item.id}>
           <summary>
             <strong>{item.classNameSnapshot}</strong>
             <span>
-              {item.billableSessions} billable · {item.freeTrialSessions} free
-              trial · {formatVnd(item.amountVnd)}
+              {item.billableSessions} {t("billable ·")} {item.freeTrialSessions}{" "}
+              {t("free trial ·")} {formatVnd(item.amountVnd)}
             </span>
           </summary>
           <p>
-            Rate per session:{" "}
+            {t("Rate per session:")}{" "}
             {item.ratePerSessionVnd === null
-              ? "Not configured"
+              ? t("Not configured")
               : formatVnd(item.ratePerSessionVnd)}
           </p>
           <ul>
@@ -275,8 +285,8 @@ function InvoiceDetail({
                 <span>
                   {formatDate(session.sessionStartsAtSnapshot)} ·{" "}
                   {session.billingType === "FREE_TRIAL"
-                    ? "Free trial"
-                    : "Billable"}
+                    ? t("Free trial")
+                    : t("Billable")}
                 </span>
                 <strong>{formatVnd(session.amountVnd)}</strong>
               </li>
@@ -299,7 +309,7 @@ function InvoiceDetail({
               type="button"
               onClick={() => onWrite("recalculate", code || null)}
             >
-              Recalculate draft
+              {t("Recalculate draft")}
             </button>
             <button
               type="button"
@@ -315,13 +325,14 @@ function InvoiceDetail({
                 onWrite("finalize");
               }}
             >
-              Finalize invoice
+              {t("Finalize invoice")}
             </button>
           </div>
           {!hasCalculation ? (
             <p>
-              Recalculate to review current rates and attendance before
-              finalizing.
+              {t(
+                "Recalculate to review current rates and attendance before finalizing.",
+              )}
             </p>
           ) : (
             <label className="tuition-check">
@@ -331,17 +342,17 @@ function InvoiceDetail({
                 onChange={(event) => setReviewed(event.target.checked)}
                 disabled={code !== (invoice.selectedDiscountId ?? "")}
               />{" "}
-              I reviewed this draft and its charges.
+              {t("I reviewed this draft and its charges.")}
             </label>
           )}
           {hasCalculation && invoice.missingAttendance === undefined && (
-            <p>Recalculate to refresh attendance warnings.</p>
+            <p>{t("Recalculate to refresh attendance warnings.")}</p>
           )}
         </div>
       )}
       {stage === "FINALIZED" && (
         <details className="tuition-line">
-          <summary>Void invoice</summary>
+          <summary>{t("Void invoice")}</summary>
           <form
             className="tuition-form"
             onSubmit={(event) => {
@@ -350,7 +361,7 @@ function InvoiceDetail({
             }}
           >
             <label>
-              Void reason
+              {t("Void reason")}
               <textarea
                 required
                 value={reason}
@@ -358,10 +369,12 @@ function InvoiceDetail({
               />
             </label>
             <p>
-              Voiding preserves this invoice and returns any discount usage.
+              {t(
+                "Voiding preserves this invoice and returns any discount usage.",
+              )}
             </p>
             <button className="tuition-danger" disabled={!reason.trim()}>
-              Confirm void
+              {t("Confirm void")}
             </button>
           </form>
         </details>
@@ -373,7 +386,7 @@ function InvoiceDetail({
             type="button"
             onClick={() => onWrite("replace", code || null)}
           >
-            Create replacement draft
+            {t("Create replacement draft")}
           </button>
         </div>
       )}
@@ -382,6 +395,7 @@ function InvoiceDetail({
 }
 
 export default function InvoicesPanel({ token }: { token: string }) {
+  const { errorText, t } = useLocale();
   const [month, setMonth] = useState(currentMonth);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<{
@@ -446,10 +460,10 @@ export default function InvoicesPanel({ token }: { token: string }) {
     <fieldset className="tuition-stack" disabled={action.busy}>
       <section
         className="tuition-card tuition-bar"
-        aria-label="Invoice filters"
+        aria-label={t("Invoice filters")}
       >
         <label>
-          Billing month
+          {t("Billing month")}
           <input
             type="month"
             value={month}
@@ -467,15 +481,15 @@ export default function InvoicesPanel({ token }: { token: string }) {
             discounts.reload();
           }}
         >
-          Refresh list
+          {t("Refresh list")}
         </button>
       </section>
       {action.error && (
         <p className="tuition-error" role="alert">
-          {action.error}
+          {errorText(action.error)}
         </p>
       )}
-      {action.busy && <p role="status">Saving invoice…</p>}
+      {action.busy && <p role="status">{t("Saving invoice…")}</p>}
       <LoadState
         error={discounts.error}
         loading={discounts.loading}
@@ -495,15 +509,17 @@ export default function InvoicesPanel({ token }: { token: string }) {
       <div className="tuition-invoice-grid">
         <section
           className="tuition-card"
-          aria-label="Invoices for the selected month"
+          aria-label={t("Invoices for the selected month")}
         >
-          <h3>Monthly invoices</h3>
+          <h3>{t("Monthly invoices")}</h3>
           <LoadState
             error={list.error}
             loading={list.loading}
             retry={list.reload}
           />
-          {list.data?.items.length === 0 && <p>No invoices for this month.</p>}
+          {list.data?.items.length === 0 && (
+            <p>{t("No invoices for this month.")}</p>
+          )}
           <ul className="tuition-list">
             {list.data?.items.map((row) => (
               <li key={row.id}>
@@ -515,7 +531,7 @@ export default function InvoicesPanel({ token }: { token: string }) {
                   <span>
                     <strong>{row.studentNameSnapshot}</strong>
                     <small>
-                      {row.studentCodeSnapshot} · {statusLabel[row.status]}
+                      {row.studentCodeSnapshot} · {t(statusLabel[row.status])}
                     </small>
                   </span>
                   <strong>{formatVnd(row.totalVnd)}</strong>

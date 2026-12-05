@@ -1,4 +1,4 @@
-import { useLocale } from "../../lib/i18n";
+import { setBrowserLanguage, useLocale } from "../../lib/i18n";
 import RegistrationReview from "../../pages/RegistrationReview";
 import { confirmNavigation } from "../../lib/unsaved-changes";
 import {
@@ -48,7 +48,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   );
   const drawer = useRef<HTMLDialogElement>(null);
   const { user, logout, updateAccount } = useAuth();
-  const { t, locale } = useLocale();
+  const { t, locale, language } = useLocale();
   const isDark = user?.theme !== "light";
 
   useEffect(() => {
@@ -58,6 +58,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
       document.documentElement.lang = previous;
     };
   }, [locale]);
+
+  useEffect(() => { setBrowserLanguage(language); }, [language]);
 
   const handleNavigate = (page: string) => {
     if (!canAccessPage(user, page)) {
@@ -157,7 +159,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <dialog
           ref={drawer}
           className="navigation-drawer"
-          aria-label="Workspace navigation"
+          aria-label={t("Workspace navigation")}
           onClick={(event) => {
             if (event.target === event.currentTarget) drawer.current?.close();
           }}
@@ -186,7 +188,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <main className="main-content">
           {themeError && (
             <p role="alert">
-              {t("Could not save the theme.", "Không thể lưu chủ đề.")}
+              {t("Could not save the theme.")}
             </p>
           )}
           {renderPage()}

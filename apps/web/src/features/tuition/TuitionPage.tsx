@@ -37,15 +37,15 @@ export default function TuitionPage() {
           <ReceiptText aria-hidden="true" size={23} />
         </div>
         <div>
-          <h2>{t("Tuition", "Học phí")}</h2>
+          <h2>{t("Tuition")}</h2>
           <p>
             {admin
-              ? "Review monthly invoices, free trials, and discounts."
-              : "View free trials and export tuition records for your assigned classes."}
+              ? t("Review monthly invoices, free trials, and discounts.")
+              : t("View free trials and export tuition records for your assigned classes.")}
           </p>
         </div>
       </header>
-      <nav className="tuition-tabs" aria-label="Tuition sections">
+      <nav className="tuition-tabs" aria-label={t("Tuition sections")}>
         {sections
           .filter(
             (name) =>
@@ -61,7 +61,7 @@ export default function TuitionPage() {
               aria-pressed={active === name}
               onClick={() => setSection(name)}
             >
-              {name}
+              {t(name)}
             </button>
           ))}
       </nav>

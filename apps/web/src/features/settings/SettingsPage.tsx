@@ -7,12 +7,12 @@ import { changePasswordRequest } from "../../auth/auth-api";
 import "./Settings.css";
 
 const tabs = [
-  { id: "profile", en: "Profile", vi: "Hồ sơ", icon: UserRound },
-  { id: "security", en: "Security", vi: "Bảo mật", icon: LockKeyhole },
-  { id: "appearance", en: "Appearance", vi: "Giao diện", icon: Sun },
+  { id: "profile", message: "Profile", icon: UserRound },
+  { id: "security", message: "Security", icon: LockKeyhole },
+  { id: "appearance", message: "Appearance", icon: Sun },
 ] as const;
 
-type Notice = { kind: "success" | "error"; en: string; vi: string };
+type Notice = { kind: "success" | "error"; message: string };
 
 export default function SettingsPage() {
   const { user, token, updateAccount, passwordChanged } = useAuth();
@@ -31,8 +31,7 @@ export default function SettingsPage() {
     if (tab === "security" && read("newPassword") !== read("confirmPassword")) {
       setNotice({
         kind: "error",
-        en: "Passwords must match.",
-        vi: "Mật khẩu xác nhận không khớp.",
+        message: "Passwords must match.",
       });
       return;
     }
@@ -56,40 +55,34 @@ export default function SettingsPage() {
       }
       setNotice({
         kind: "success",
-        en: "Changes saved.",
-        vi: "Đã lưu thay đổi.",
+        message: "Changes saved.",
       });
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
       if (tab === "security" && status === 403) {
         setNotice({
           kind: "error",
-          en: "Current password is incorrect.",
-          vi: "Mật khẩu hiện tại không đúng.",
+          message: "Current password is incorrect.",
         });
       } else if (tab === "security" && status === 400) {
         setNotice({
           kind: "error",
-          en: "Use a different password with at least 12 characters and at most 72 UTF-8 bytes.",
-          vi: "Hãy dùng mật khẩu khác, dài ít nhất 12 ký tự và tối đa 72 byte UTF-8.",
+          message: "Use a different password with at least 12 characters and at most 72 UTF-8 bytes.",
         });
       } else if (tab === "security" && status === 409) {
         setNotice({
           kind: "error",
-          en: "Password change is unavailable. Sign in again or contact your administrator.",
-          vi: "Chưa thể đổi mật khẩu. Hãy đăng nhập lại hoặc liên hệ quản trị viên.",
+          message: "Password change is unavailable. Sign in again or contact your administrator.",
         });
       } else if (status === 429) {
         setNotice({
           kind: "error",
-          en: "Too many attempts. Try again later.",
-          vi: "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
+          message: "Too many attempts. Try again later.",
         });
       } else {
         setNotice({
           kind: "error",
-          en: "Could not save changes. Check your entries and try again.",
-          vi: "Không thể lưu. Hãy kiểm tra thông tin rồi thử lại.",
+          message: "Could not save changes. Check your entries and try again.",
         });
       }
     } finally {
@@ -102,9 +95,9 @@ export default function SettingsPage() {
       <div className="settings-page__layout">
         <nav
           className="settings-page__nav"
-          aria-label={t("Settings sections", "Các mục cài đặt")}
+          aria-label={t("Settings sections")}
         >
-          {tabs.map(({ id, en, vi, icon: Icon }) => (
+          {tabs.map(({ id, message, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -116,7 +109,7 @@ export default function SettingsPage() {
                 setNotice(undefined);
               }}
             >
-              <Icon size={18} /> {t(en, vi)}
+              <Icon size={18} /> {t(message)}
               <ChevronRight size={15} className="settings-page__nav-arrow" />
             </button>
           ))}
@@ -124,14 +117,14 @@ export default function SettingsPage() {
         <div className="settings-page__main">
           <section className="settings-page__card">
             <header className="settings-page__section-heading">
-              <h3>{t(active.en, active.vi)}</h3>
+              <h3>{t(active.message)}</h3>
             </header>
             <form key={tab} onSubmit={submit}>
               <div className="settings-page__form-grid">
                 {tab === "profile" && (
                   <>
                     <label>
-                      {t("Full name", "Họ và tên")}
+                      {t("Full name")}
                       <input
                         name="fullName"
                         autoComplete="name"
@@ -142,11 +135,11 @@ export default function SettingsPage() {
                       />
                     </label>
                     <label>
-                      {t("Email address", "Địa chỉ email")}
+                      {t("Email address")}
                       <input value={user.email} readOnly />
                     </label>
                     <label>
-                      {t("Role", "Vai trò")}
+                      {t("Role")}
                       <input
                         value={t(
                           user.role === "ADMIN" ? "Administrator" : "Teacher",
@@ -159,7 +152,7 @@ export default function SettingsPage() {
                 {tab === "security" && (
                   <>
                     <label>
-                      {t("Current password", "Mật khẩu hiện tại")}
+                      {t("Current password")}
                       <input
                         name="currentPassword"
                         type="password"
@@ -169,7 +162,7 @@ export default function SettingsPage() {
                       />
                     </label>
                     <label>
-                      {t("New password", "Mật khẩu mới")}
+                      {t("New password")}
                       <input
                         name="newPassword"
                         type="password"
@@ -180,7 +173,7 @@ export default function SettingsPage() {
                       />
                     </label>
                     <label>
-                      {t("Confirm new password", "Xác nhận mật khẩu mới")}
+                      {t("Confirm new password")}
                       <input
                         name="confirmPassword"
                         type="password"
@@ -193,7 +186,6 @@ export default function SettingsPage() {
                     <p className="settings-page__full">
                       {t(
                         "Use at least 12 characters. Changing the password signs you out on all devices.",
-                        "Dùng ít nhất 12 ký tự. Đổi mật khẩu sẽ đăng xuất trên mọi thiết bị.",
                       )}
                     </p>
                   </>
@@ -201,7 +193,7 @@ export default function SettingsPage() {
                 {tab === "appearance" && (
                   <>
                     <label>
-                      {t("Language", "Ngôn ngữ")}
+                      {t("Language")}
                       <select
                         name="language"
                         defaultValue={user.language ?? "en"}
@@ -211,10 +203,10 @@ export default function SettingsPage() {
                       </select>
                     </label>
                     <label>
-                      {t("Theme", "Chủ đề")}
+                      {t("Theme")}
                       <select name="theme" defaultValue={user.theme ?? "dark"}>
-                        <option value="dark">{t("Dark", "Tối")}</option>
-                        <option value="light">{t("Light", "Sáng")}</option>
+                        <option value="dark">{t("Dark")}</option>
+                        <option value="light">{t("Light")}</option>
                       </select>
                     </label>
                   </>
@@ -227,10 +219,10 @@ export default function SettingsPage() {
                   disabled={busy}
                 >
                   {busy
-                    ? t("Saving…", "Đang lưu…")
+                    ? t("Saving…")
                     : tab === "security"
-                      ? t("Change password", "Đổi mật khẩu")
-                      : t("Save changes", "Lưu thay đổi")}
+                      ? t("Change password")
+                      : t("Save changes")}
                 </button>
               </div>
             </form>
@@ -239,7 +231,7 @@ export default function SettingsPage() {
                 className="settings-page__notice"
                 role={notice.kind === "error" ? "alert" : "status"}
               >
-                {t(notice.en, notice.vi)}
+                {t(notice.message)}
               </p>
             )}
           </section>

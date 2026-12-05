@@ -196,3 +196,14 @@
     right: 14px;
   }
 }
+
+.cf-login__language {
+  position: fixed;
+  inset: 20px auto auto 20px;
+  z-index: 2;
+  padding: 8px;
+  color: CanvasText;
+  background: Canvas;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}

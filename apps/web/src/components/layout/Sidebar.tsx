@@ -129,18 +129,13 @@ export default function Sidebar({
         <div className="profile-info sidebar-label">
           <strong>{t("School workspace")}</strong>
           <span>
-            {t(
-              userRole + " access",
-              userRole === t("Administrator")
-                ? "Quyền quản trị viên"
-                : "Quyền giáo viên",
-            )}
+            {t(user?.role === "ADMIN" ? "Administrator access" : "Teacher access")}
           </span>
         </div>
       </div>
 
       {/* Role-based navigation */}
-      <nav className="sidebar-nav" aria-label="Pages">
+      <nav className="sidebar-nav" aria-label={t("Pages")}>
         {visibleGroups.map((group) => (
           <div className="menu-section" key={group.title}>
             <p className="menu-section-title">
@@ -172,15 +167,15 @@ export default function Sidebar({
       <div className="sidebar-bottom">
         <div className="sidebar-help sidebar-label">
           <Sparkles size={18} />
-          <strong>A little help goes a long way.</strong>
-          <p>We’re here for your school.</p>
+          <strong>{t("A little help goes a long way.")}</strong>
+          <p>{t("We’re here for your school.")}</p>
           <button
             type="button"
             onClick={() =>
-              window.alert("Please contact your school administrator for help.")
+              window.alert(t("Please contact your school administrator for help."))
             }
           >
-            Visit help center <ArrowUpRight size={14} />
+            {t("Visit help center")}{" "} <ArrowUpRight size={14} />
           </button>
         </div>
         {/* Theme toggle */}

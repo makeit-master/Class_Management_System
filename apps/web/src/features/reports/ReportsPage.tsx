@@ -1,4 +1,4 @@
-import { useLocale } from "../../lib/i18n";
+import { useLocale, type Translate } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import {
   BarChart3,
@@ -63,12 +63,6 @@ const vnd = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
   maximumFractionDigits: 0,
 });
-function currency(value: number | null): string {
-  return value === null ? "Not available" : vnd.format(value);
-}
-function percentage(value: number | null): string {
-  return value === null ? "N/A" : `${value.toFixed(1)}%`;
-}
 
 /** Avoid CSV injection from stored student names and codes. */
 function csv(value: string | number): string {
@@ -77,7 +71,7 @@ function csv(value: string | number): string {
   return `"${cell.replace(/"/g, '""')}"`;
 }
 
-function exportReport(report: Report, tab: ReportTab) {
+function exportReport(report: Report, tab: ReportTab, t: Translate) {
   const tuition = tab === "tuition" && isTuitionReport(report);
   const headings = [
     "Month",
@@ -96,25 +90,25 @@ function exportReport(report: Report, tab: ReportTab) {
       "Billable sessions",
       "Estimated tuition (VND)",
     );
-  const lines = [headings.map(csv).join(",")];
+  const lines = [headings.map((heading) => csv(t(heading))).join(",")];
   for (const row of report.students) {
     const cells: Array<string | number> = [
       report.month,
       row.studentCode,
       row.fullName,
-      row.enrollmentStatus,
+      t(row.enrollmentStatus),
       row.eligibleSessions,
       row.present,
       row.absent,
       row.unmarked,
-      row.attendanceRate ?? "N/A",
+      row.attendanceRate ?? t("N/A"),
     ];
     if (tuition) {
       const billed = row as MonthlyTuitionReport["students"][number];
       cells.push(
-        report.pricing.amountPerSessionVnd ?? "Not configured",
+        report.pricing.amountPerSessionVnd ?? t("Not configured"),
         billed.billableSessions,
-        billed.amountVnd ?? "Not available",
+        billed.amountVnd ?? t("Not available"),
       );
     }
     lines.push(cells.map(csv).join(","));
@@ -133,7 +127,9 @@ function exportReport(report: Report, tab: ReportTab) {
 }
 
 export default function ReportsPage() {
-  const { t } = useLocale();
+  const { t, errorText, locale } = useLocale();
+  const formatVnd = (value: number | null) => value === null ? t("Not available") : vnd.format(value);
+  const formatRate = (value: number | null) => value === null ? t("N/A") : new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value) + "%";
   const { token, user } = useAuth();
   const [month, setMonth] = useState(vietnamMonth);
   const [classId, setClassId] = useState("");
@@ -232,7 +228,7 @@ export default function ReportsPage() {
     if (!token || !admin || !tuition || !amountValid || savingRate) return;
     if (tuition.pricing.amountPerSessionVnd !== null) {
       const confirmed = window.confirm(
-        `Save a tuition rate effective ${month}? This revises estimates from ${month} until the next configured rate. Earlier effective-month rates are kept.`,
+        t("Save a tuition rate effective {month}? This revises estimates from {month} until the next configured rate. Earlier effective-month rates are kept.", { month }),
       );
       if (!confirmed) return;
     }
@@ -241,7 +237,7 @@ export default function ReportsPage() {
     setRateNotice("");
     try {
       await setClassTuitionRate(token, classId, month, amount);
-      setRateNotice(`Rate saved for ${month}. Reports are being refreshed.`);
+      setRateNotice(t("Rate saved for {month}. Reports are being refreshed.", { month }));
       setRevision((value) => value + 1);
     } catch (error) {
       setRateError(errorMessage(error));
@@ -258,13 +254,12 @@ export default function ReportsPage() {
         </div>
         <div>
           <h2>
-            {t("Monthly reports", "Báo cáo tháng")}
+            {t("Monthly reports")}
             <span className="monthly-accent">.</span>
           </h2>
           <p>
             {t(
               "Class attendance and tuition estimates, based on completed sessions.",
-              "Điểm danh và học phí dự tính theo các buổi học đã hoàn thành.",
             )}
           </p>
         </div>
@@ -272,12 +267,12 @@ export default function ReportsPage() {
 
       <section
         className="monthly-card monthly-filters"
-        aria-label={t("Report filters", "Bộ lọc báo cáo")}
+        aria-label={t("Report filters")}
       >
         <label>
-          <span>Class</span>
+          <span>{t("Class")}</span>
           <select
-            aria-label="Report class"
+            aria-label={t("Report class")}
             value={classId}
             disabled={!classLoad.done || savingRate}
             onChange={(event) => {
@@ -288,7 +283,7 @@ export default function ReportsPage() {
           >
             {classes.length === 0 && (
               <option value="">
-                {t("No classes available", "Chưa có lớp học")}
+                {t("No classes available")}
               </option>
             )}
             {classes.map((item) => (
@@ -299,11 +294,11 @@ export default function ReportsPage() {
           </select>
         </label>
         <label>
-          <span>{t("Month (Vietnam time)", "Tháng (giờ Việt Nam)")}</span>
+          <span>{t("Month (Vietnam time)")}</span>
           <span className="monthly-month-field">
             <CalendarDays size={16} aria-hidden="true" />
             <input
-              aria-label="Report month"
+              aria-label={t("Report month")}
               type="month"
               min="1000-01"
               max="9998-12"
@@ -323,11 +318,11 @@ export default function ReportsPage() {
           onClick={() => setRevision((value) => value + 1)}
           disabled={!classId || loading || savingRate}
         >
-          <RefreshCw size={16} aria-hidden="true" /> {t("Refresh", "Tải lại")}
+          <RefreshCw size={16} aria-hidden="true" /> {t("Refresh")}
         </button>
       </section>
 
-      <div className="monthly-tabs" role="tablist" aria-label="Report type">
+      <div className="monthly-tabs" role="tablist" aria-label={t("Report type")}>
         <button
           role="tab"
           type="button"
@@ -339,7 +334,7 @@ export default function ReportsPage() {
           }}
         >
           <BarChart3 size={16} aria-hidden="true" />{" "}
-          {t("Attendance statistics", "Thống kê điểm danh")}
+          {t("Attendance statistics")}
         </button>
         <button
           role="tab"
@@ -352,43 +347,43 @@ export default function ReportsPage() {
           }}
         >
           <Wallet size={16} aria-hidden="true" />{" "}
-          {t("Tuition estimates", "Học phí dự tính")}
+          {t("Tuition estimates")}
         </button>
       </div>
 
       {!classLoad.done && (
         <p className="monthly-message" role="status">
-          {t("Loading classes…", "Đang tải lớp học…")}
+          {t("Loading classes…")}
         </p>
       )}
       {classLoad.error && (
         <div className="monthly-message monthly-error" role="alert">
-          {classLoad.error}{" "}
+          {errorText(classLoad.error)}{" "}
           <button onClick={() => setClassesRetry((value) => value + 1)}>
-            Retry
+            {t("Retry")}
           </button>
         </div>
       )}
       {classLoad.done && !classLoad.error && !classId && (
         <p className="monthly-message" role="status">
-          No classes are available for reporting.
+          {t("No classes are available for reporting.")}
         </p>
       )}
       {!validMonth && (
         <p className="monthly-message monthly-error" role="alert">
-          Select a valid month.
+          {t("Select a valid month.")}
         </p>
       )}
       {loading && (
         <p className="monthly-message" role="status">
-          {t("Loading monthly report…", "Đang tải báo cáo tháng…")}
+          {t("Loading monthly report…")}
         </p>
       )}
       {active?.error && (
         <div className="monthly-message monthly-error" role="alert">
-          {active.error}{" "}
+          {errorText(active.error)}{" "}
           <button onClick={() => setRevision((value) => value + 1)}>
-            Retry report
+            {t("Retry report")}
           </button>
         </div>
       )}
@@ -397,7 +392,7 @@ export default function ReportsPage() {
         <div
           className="monthly-content"
           role="region"
-          aria-label="Monthly report"
+          aria-label={t("Monthly report")}
         >
           <div className="monthly-report-top">
             <div>
@@ -406,87 +401,85 @@ export default function ReportsPage() {
               </p>
               <h3>
                 {tab === "attendance"
-                  ? "Attendance overview"
-                  : "Tuition estimate"}
+                  ? t("Attendance overview")
+                  : t("Tuition estimate")}
               </h3>
             </div>
             <button
               className="monthly-export"
               type="button"
-              onClick={() => exportReport(report, tab)}
+              onClick={() => exportReport(report, tab, t)}
             >
-              <Download size={16} aria-hidden="true" /> Export CSV
+              <Download size={16} aria-hidden="true" /> {" "}{t("Export CSV")}
             </button>
           </div>
           <div className="monthly-metrics">
             <Metric
-              label="Completed sessions"
+              label={t("Completed sessions")}
               value={report.sessions.completed.toString()}
               tone="violet"
             />
             <Metric
-              label="Present records"
+              label={t("Present records")}
               value={report.totals.present.toString()}
               tone="green"
             />
             <Metric
-              label="Absent records"
+              label={t("Absent records")}
               value={report.totals.absent.toString()}
               tone="red"
             />
             <Metric
-              label={tuition ? "Estimated tuition" : "Attendance rate"}
+              label={tuition ? t("Estimated tuition") : t("Attendance rate")}
               value={
                 tuition
-                  ? currency(tuition.totals.amountVnd)
-                  : percentage(report.totals.attendanceRate)
+                  ? formatVnd(tuition.totals.amountVnd)
+                  : formatRate(report.totals.attendanceRate)
               }
               tone="blue"
             />
           </div>
           <div className="monthly-detail-line">
-            <span>{report.totals.students} students</span>
+            <span>{report.totals.students}{" "}{t("students")}</span>
             <span>
-              {report.totals.eligibleSessions} eligible student-sessions
+              {report.totals.eligibleSessions}{" "}{t("eligible student-sessions")}
             </span>
-            <span>{report.totals.unmarked} unmarked</span>
+            <span>{report.totals.unmarked}{" "}{t("unmarked")}</span>
             <span>
-              {report.sessions.scheduled} scheduled ·{" "}
-              {report.sessions.cancelled} cancelled (excluded)
+              {report.sessions.scheduled}{" "}{t("scheduled ·")}{" "}
+              {report.sessions.cancelled}{" "}{t("cancelled (excluded)")}
             </span>
           </div>
 
           {tuition && (
             <section
               className="monthly-card monthly-pricing"
-              aria-label="Tuition configuration"
+              aria-label={t("Tuition configuration")}
             >
               <div>
-                <h4>Tuition per attended session</h4>
+                <h4>{t("Tuition per attended session")}</h4>
                 <p>
-                  Only Present is billable. Absent and Unmarked are not charged.
-                  Reports are estimates, not invoices or payment records.
+                  {t("Only Present is billable. Absent and Unmarked are not charged. Reports are estimates, not invoices or payment records.")}
                 </p>
                 <p>
-                  Effective from:{" "}
-                  {tuition.pricing.effectiveMonth ?? "Not configured"}
+                  {t("Effective from:")}{" "}
+                  {tuition.pricing.effectiveMonth ?? t("Not configured")}
                 </p>
                 <p>
-                  Rates apply from the selected month until the next configured
-                  rate. Editing a rate revises estimates for that period.
+                  {t("Rates apply from the selected month until the next configured rate. Editing a rate revises estimates for that period.")}
                 </p>
                 {tuition.pricing.warning && (
                   <p className="monthly-warning" role="alert">
-                    {tuition.pricing.warning}
+                    {errorText(tuition.pricing.warning)}
                   </p>
                 )}
               </div>
               {admin ? (
                 <div className="monthly-pricing-form">
                   <label>
-                    Rate (VND)
+                    {t("Rate (VND)")}
                     <input
-                      aria-label="Tuition rate (VND)"
+                      aria-label={t("Tuition rate (VND)")}
                       type="number"
                       min="0"
                       max="100000000"
@@ -494,7 +487,7 @@ export default function ReportsPage() {
                       value={amountInput}
                       disabled={savingRate}
                       onChange={(event) => setAmountInput(event.target.value)}
-                      placeholder="e.g. 120000"
+                      placeholder={t("e.g. 120000")}
                     />
                   </label>
                   <button
@@ -503,17 +496,17 @@ export default function ReportsPage() {
                     onClick={() => void saveRate()}
                     disabled={!amountValid || savingRate || loading}
                   >
-                    {savingRate ? "Saving…" : `Save rate from ${month}`}
+                    {savingRate ? t("Saving…") : t("Save rate from {month}", { month })}
                   </button>
                 </div>
               ) : (
                 <strong className="monthly-rate-readonly">
-                  {currency(tuition.pricing.amountPerSessionVnd)} / session
+                  {formatVnd(tuition.pricing.amountPerSessionVnd)}{" "}{t("/ session")}
                 </strong>
               )}
               {rateError && (
                 <p className="monthly-error" role="alert">
-                  {rateError}
+                  {errorText(rateError)}
                 </p>
               )}
               {rateNotice && (
@@ -526,34 +519,34 @@ export default function ReportsPage() {
 
           <section
             className="monthly-card monthly-student-table"
-            aria-label="Monthly student breakdown"
+            aria-label={t("Monthly student breakdown")}
           >
             <div className="monthly-table-heading">
-              <h4>Student breakdown</h4>
-              <span>{report.students.length} students</span>
+              <h4>{t("Student breakdown")}</h4>
+              <span>{report.students.length}{" "}{t("students")}</span>
             </div>
             {report.students.length === 0 ? (
               <p className="monthly-empty">
-                No enrollment activity overlaps this month.
+                {t("No enrollment activity overlaps this month.")}
               </p>
             ) : (
               <div
                 className="monthly-table-scroll"
                 role="region"
-                aria-label="Scrollable monthly student table"
+                aria-label={t("Scrollable monthly student table")}
                 tabIndex={0}
               >
                 <table>
                   <thead>
                     <tr>
-                      <th scope="col">Student</th>
-                      <th scope="col">Enrollment</th>
-                      <th scope="col">Eligible</th>
-                      <th scope="col">Present</th>
-                      <th scope="col">Absent</th>
-                      <th scope="col">Unmarked</th>
-                      <th scope="col">Attendance rate</th>
-                      {tuition && <th scope="col">Estimated tuition</th>}
+                      <th scope="col">{t("Student")}</th>
+                      <th scope="col">{t("Enrollment")}</th>
+                      <th scope="col">{t("Eligible")}</th>
+                      <th scope="col">{t("Present")}</th>
+                      <th scope="col">{t("Absent")}</th>
+                      <th scope="col">{t("Unmarked")}</th>
+                      <th scope="col">{t("Attendance rate")}</th>
+                      {tuition && <th scope="col">{t("Estimated tuition")}</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -567,17 +560,17 @@ export default function ReportsPage() {
                           <span
                             className={`monthly-status monthly-status-${row.enrollmentStatus.toLowerCase()}`}
                           >
-                            {row.enrollmentStatus}
+                            {t(row.enrollmentStatus)}
                           </span>
                         </td>
                         <td>{row.eligibleSessions}</td>
                         <td>{row.present}</td>
                         <td>{row.absent}</td>
                         <td>{row.unmarked}</td>
-                        <td>{percentage(row.attendanceRate)}</td>
+                        <td>{formatRate(row.attendanceRate)}</td>
                         {tuition && (
                           <td className="monthly-money">
-                            {currency(
+                            {formatVnd(
                               (row as MonthlyTuitionReport["students"][number])
                                 .amountVnd,
                             )}
@@ -591,9 +584,7 @@ export default function ReportsPage() {
             )}
           </section>
           <p className="monthly-footnote">
-            Reporting timezone: Asia/Ho_Chi_Minh. Only completed sessions are
-            counted. Enrollment eligibility uses historical participation
-            periods.
+            {t("Reporting timezone: Asia/Ho_Chi_Minh. Only completed sessions are counted. Enrollment eligibility uses historical participation periods.")}
           </p>
         </div>
       )}

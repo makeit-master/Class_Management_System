@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { registrationRequest } from "../auth/registration-api";
@@ -21,6 +22,7 @@ declare global {
   }
 }
 export default function GoogleSignIn() {
+  const { errorText, t } = useLocale();
   const host = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [error, setError] = useState("");
@@ -88,26 +90,26 @@ export default function GoogleSignIn() {
   return (
     <div className="cf-google" aria-busy={busy}>
       {client ? (
-        <div ref={host} aria-label="Continue with Google" />
+        <div ref={host} aria-label={t("Continue with Google")} />
       ) : (
         <>
           <button className="cf-auth__secondary" type="button" disabled>
             <span className="cf-google__mark" aria-hidden="true">
               G
             </span>
-            Continue with Google
+            {t("Continue with Google")}
           </button>
           {import.meta.env.DEV && (
             <p className="cf-auth__configuration">
-              Google sign-in is not configured for development.
+              {t("Google sign-in is not configured for development.")}
             </p>
           )}
         </>
       )}
-      {busy && <p role="status">Verifying your Google account…</p>}
+      {busy && <p role="status">{t("Verifying your Google account…")}</p>}
       {error && (
         <p className="cf-login__error" role="alert">
-          {error}
+          {errorText(error)}
         </p>
       )}
     </div>

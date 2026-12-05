@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useCallback, useState } from "react";
 import {
   listDiscounts,
@@ -23,6 +24,7 @@ function DiscountForm({
   initial?: Discount;
   onSave: (input: DiscountInput) => void;
 }) {
+  const { t } = useLocale();
   const [type, setType] = useState<DiscountInput["type"]>(
     initial?.type ?? "PERCENTAGE",
   );
@@ -51,7 +53,7 @@ function DiscountForm({
     >
       <div className="tuition-fields">
         <label>
-          Code
+          {t("Code")}
           <input
             name="code"
             required
@@ -60,11 +62,11 @@ function DiscountForm({
           />
         </label>
         <label>
-          Name
+          {t("Name")}
           <input name="name" required defaultValue={initial?.name} />
         </label>
         <label>
-          Type
+          {t("Type")}
           <select
             value={type}
             onChange={(event) =>
@@ -75,12 +77,12 @@ function DiscountForm({
               )
             }
           >
-            <option value="PERCENTAGE">Percentage</option>
-            <option value="FIXED_AMOUNT">Fixed amount</option>
+            <option value="PERCENTAGE">{t("Percentage")}</option>
+            <option value="FIXED_AMOUNT">{t("Fixed amount")}</option>
           </select>
         </label>
         <label>
-          {type === "PERCENTAGE" ? "Value (%)" : "Value (VND)"}
+          {type === "PERCENTAGE" ? t("Value (%)") : t("Value (VND)")}
           <input
             name="value"
             required
@@ -94,7 +96,7 @@ function DiscountForm({
           />
         </label>
         <label>
-          Valid from (Vietnam time)
+          {t("Valid from (Vietnam time)")}
           <input
             name="validFrom"
             type="datetime-local"
@@ -103,7 +105,7 @@ function DiscountForm({
           />
         </label>
         <label>
-          Valid until (Vietnam time)
+          {t("Valid until (Vietnam time)")}
           <input
             name="validUntil"
             type="datetime-local"
@@ -112,7 +114,7 @@ function DiscountForm({
           />
         </label>
         <label>
-          Total usage limit
+          {t("Total usage limit")}
           <input
             name="global"
             type="number"
@@ -122,7 +124,7 @@ function DiscountForm({
           />
         </label>
         <label>
-          Usage limit per student
+          {t("Usage limit per student")}
           <input
             name="student"
             type="number"
@@ -133,7 +135,7 @@ function DiscountForm({
         </label>
       </div>
       <label>
-        Description
+        {t("Description")}
         <textarea
           name="description"
           defaultValue={initial?.description ?? ""}
@@ -145,16 +147,17 @@ function DiscountForm({
           name="active"
           defaultChecked={initial?.isActive ?? true}
         />{" "}
-        Active
+        {t("Active")}
       </label>
       <button className="tuition-primary">
-        {initial ? "Save discount code" : "Create discount code"}
+        {initial ? t("Save discount code") : t("Create discount code")}
       </button>
     </form>
   );
 }
 
 export default function DiscountsPanel({ token }: { token: string }) {
+  const { errorText, t } = useLocale();
   const [editing, setEditing] = useState<Discount | null>();
   const [notice, setNotice] = useState("");
   const list = useTuitionQuery(
@@ -163,9 +166,9 @@ export default function DiscountsPanel({ token }: { token: string }) {
   const action = useTuitionAction();
   return (
     <fieldset className="tuition-stack" disabled={action.busy}>
-      <section className="tuition-card" aria-label="Discount code list">
+      <section className="tuition-card" aria-label={t("Discount code list")}>
         <div className="tuition-bar">
-          <h3>Discount codes</h3>
+          <h3>{t("Discount codes")}</h3>
           <button
             className="tuition-primary"
             type="button"
@@ -174,7 +177,7 @@ export default function DiscountsPanel({ token }: { token: string }) {
               setNotice("");
             }}
           >
-            New discount code
+            {t("New discount code")}
           </button>
         </div>
         <LoadState
@@ -182,7 +185,7 @@ export default function DiscountsPanel({ token }: { token: string }) {
           loading={list.loading}
           retry={list.reload}
         />
-        {list.data?.length === 0 && <p>No discount codes yet.</p>}
+        {list.data?.length === 0 && <p>{t("No discount codes yet.")}</p>}
         <ul className="tuition-list">
           {list.data?.map((code) => (
             <li key={code.id}>
@@ -202,11 +205,13 @@ export default function DiscountsPanel({ token }: { token: string }) {
                     {code.type === "PERCENTAGE"
                       ? `${code.value}%`
                       : `${code.value} VND`}{" "}
-                    · {code.isActive ? "Active" : "Inactive"}
+                    · {code.isActive ? t("Active") : t("Inactive")}
                   </small>
                 </span>
                 {code.validUntil && (
-                  <small>Until {formatDate(code.validUntil)}</small>
+                  <small>
+                    {t("Until")} {formatDate(code.validUntil)}
+                  </small>
                 )}
               </button>
             </li>
@@ -215,16 +220,18 @@ export default function DiscountsPanel({ token }: { token: string }) {
       </section>
       {action.error && (
         <p role="alert" className="tuition-error">
-          {action.error}
+          {errorText(action.error)}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{t(notice)}</p>}
       {editing !== undefined && (
         <section className="tuition-card">
           <div className="tuition-bar">
-            <h3>{editing ? "Edit discount code" : "New discount code"}</h3>
+            <h3>
+              {editing ? t("Edit discount code") : t("New discount code")}
+            </h3>
             <button type="button" onClick={() => setEditing(undefined)}>
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
           <DiscountForm

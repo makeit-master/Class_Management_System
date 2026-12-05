@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useCallback, useState } from "react";
 import { Download } from "lucide-react";
 import { apiClient, apiDownload } from "../../lib/api-client";
@@ -37,6 +38,7 @@ export default function ExportsPanel({
   token: string;
   admin: boolean;
 }) {
+  const { errorText, t } = useLocale();
   const [month, setMonth] = useState(currentMonth);
   const [page, setPage] = useState(1);
   const list = useTuitionQuery(
@@ -52,10 +54,10 @@ export default function ExportsPanel({
 
   return (
     <fieldset className="tuition-stack" disabled={action.busy}>
-      <section className="tuition-card" aria-label="Monthly export">
+      <section className="tuition-card" aria-label={t("Monthly export")}>
         <div className="tuition-bar">
           <label>
-            Export month
+            {t("Export month")}
             <input
               type="month"
               value={month}
@@ -80,29 +82,34 @@ export default function ExportsPanel({
               })
             }
           >
-            <Download size={15} aria-hidden="true" /> Download monthly CSV
+            <Download size={15} aria-hidden="true" />{" "}
+            {t("Download monthly CSV")}
           </button>
         </div>
         <p>
           {admin
-            ? "Includes all finalized invoices in the selected month."
-            : "Includes line items for your assigned classes. For shared invoices the CSV shows class subtotals only."}
+            ? t("Includes all finalized invoices in the selected month.")
+            : t(
+                "Includes line items for your assigned classes. For shared invoices the CSV shows class subtotals only.",
+              )}
         </p>
       </section>
       {action.error && (
         <p role="alert" className="tuition-error">
-          {action.error}
+          {errorText(action.error)}
         </p>
       )}
-      {action.busy && <p role="status">Preparing download…</p>}
+      {action.busy && <p role="status">{t("Preparing download…")}</p>}
       <section
         className="tuition-card"
-        aria-label="Finalized invoice PDF downloads"
+        aria-label={t("Finalized invoice PDF downloads")}
       >
-        <h3>Finalized invoices</h3>
+        <h3>{t("Finalized invoices")}</h3>
         {!admin && (
           <p>
-            PDF is available when every class on the invoice is assigned to you.
+            {t(
+              "PDF is available when every class on the invoice is assigned to you.",
+            )}
           </p>
         )}
         <LoadState
@@ -111,7 +118,7 @@ export default function ExportsPanel({
           retry={list.reload}
         />
         {list.data?.items.length === 0 && (
-          <p>No downloadable invoices for this month.</p>
+          <p>{t("No downloadable invoices for this month.")}</p>
         )}
         <ul className="tuition-list">
           {list.data?.items.map((invoice) => (
@@ -137,7 +144,7 @@ export default function ExportsPanel({
                 </span>
                 <span>
                   <strong>{formatVnd(invoice.totalVnd)}</strong>
-                  <small>Download PDF</small>
+                  <small>{t("Download PDF")}</small>
                 </span>
               </button>
             </li>

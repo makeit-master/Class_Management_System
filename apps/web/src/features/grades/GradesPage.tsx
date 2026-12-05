@@ -51,6 +51,7 @@ function ClassGradebook({
   busy: boolean;
   setBusy: (busy: boolean) => void;
 }) {
+  const { errorText, t } = useLocale();
   const [book, setBook] = useState<Gradebook>();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [editor, setEditor] = useState<ColumnForm>();
@@ -193,7 +194,7 @@ function ClassGradebook({
     if (
       !book ||
       changes.length ||
-      !window.confirm(`Delete assessment “${assessment.title}”?`)
+      !window.confirm(t("Delete assessment “{name}”?", { name: assessment.title }))
     )
       return;
     void perform(async () => {
@@ -206,18 +207,18 @@ function ClassGradebook({
   if (!book)
     return error ? (
       <div role="alert">
-        {error}{" "}
+        {errorText(error)}{" "}
         <button
           onClick={() => {
             setError("");
             setAttempt(attempt + 1);
           }}
         >
-          Retry
+          {t("Retry")}
         </button>
       </div>
     ) : (
-      <p role="status">Loading gradebook…</p>
+      <p role="status">{t("Loading gradebook…")}</p>
     );
 
   const term = search.trim().toLowerCase();
@@ -231,7 +232,7 @@ function ClassGradebook({
     <>
       <div className="gradebook-toolbar">
         <label>
-          Find a student{" "}
+          {t("Find a student")}{" "}
           <input
             type="search"
             value={search}
@@ -245,7 +246,7 @@ function ClassGradebook({
               setEditor({ title: "", maxScore: "100", weight: "" })
             }
           >
-            Add assessment
+            {t("Add assessment")}
           </button>
           <button
             disabled={busy || !changes.length}
@@ -255,49 +256,45 @@ function ClassGradebook({
               setError("");
             }}
           >
-            Discard edits
+            {t("Discard edits")}
           </button>
           <button
             className="gradebook-primary"
             disabled={busy || !changes.length || hasInvalidScore}
             onClick={submitGrades}
           >
-            Save grades{changes.length ? ` (${changes.length})` : ""}
+            {t("Save grades")}{changes.length ? ` (${changes.length})` : ""}
           </button>
         </div>
       </div>
 
       {error && (
         <p className="gradebook-error" role="alert">
-          {error}
+          {errorText(error)}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {changes.length > 0 && <p role="status">Unsaved grade changes</p>}
+      {notice && <p role="status">{t(notice)}</p>}
+      {changes.length > 0 && <p role="status">{t("Unsaved grade changes")}</p>}
       {book.assessments.length > 0 && (
         <p className="gradebook-help">
-          Averages use saved scores. Blank scores are ungraded and excluded.
-          Zero counts. Weights are relative and can add up to any total. Leave
-          every weight blank to use equal weights.
+          {t("Averages use saved scores. Blank scores are ungraded and excluded. Zero counts. Weights are relative and can add up to any total. Leave every weight blank to use equal weights.")}
         </p>
       )}
       {book.weightMode === "incomplete" && (
         <p className="gradebook-error" role="alert">
-          Weight configuration is incomplete. Set a positive weight for every
-          assessment or clear all weights to show averages.
+          {t("Weight configuration is incomplete. Set a positive weight for every assessment or clear all weights to show averages.")}
         </p>
       )}
       {hasInvalidScore && (
         <p className="gradebook-error">
-          Use a score from 0 to the column maximum, with up to two decimal
-          places. To undo a cleared score, discard edits or re-enter the score.
+          {t("Use a score from 0 to the column maximum, with up to two decimal places. To undo a cleared score, discard edits or re-enter the score.")}
         </p>
       )}
 
       {editor && (
         <form className="gradebook-editor" onSubmit={submitAssessment}>
           <label>
-            Assessment title
+            {t("Assessment title")}
             <input
               required
               maxLength={120}
@@ -309,7 +306,7 @@ function ClassGradebook({
             />
           </label>
           <label>
-            Maximum score
+            {t("Maximum score")}
             <input
               type="number"
               min="0.01"
@@ -324,7 +321,7 @@ function ClassGradebook({
             />
           </label>
           <label>
-            Relative weight (optional)
+            {t("Relative weight (optional)")}
             <input
               type="number"
               min="0.01"
@@ -338,14 +335,14 @@ function ClassGradebook({
             />
           </label>
           <button type="submit" disabled={busy || !!changes.length}>
-            Save assessment
+            {t("Save assessment")}
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => setEditor(undefined)}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           {editor.id && (
             <button
@@ -358,25 +355,25 @@ function ClassGradebook({
                 if (assessment) removeColumn(assessment);
               }}
             >
-              Delete assessment
+              {t("Delete assessment")}
             </button>
           )}
         </form>
       )}
 
       {!book.assessments.length && (
-        <p>Add an assessment to start entering grades.</p>
+        <p>{t("Add an assessment to start entering grades.")}</p>
       )}
       <div
         className="gradebook-table"
         tabIndex={0}
-        aria-label="Gradebook table"
+        aria-label={t("Gradebook table")}
         role="region"
       >
         <table>
           <thead>
             <tr>
-              <th scope="col">Student</th>
+              <th scope="col">{t("Student")}</th>
               {book.assessments.map((assessment) => (
                 <th key={assessment.id} scope="col">
                   <button
@@ -387,15 +384,15 @@ function ClassGradebook({
                         weight: assessment.weight ?? "",
                       })
                     }
-                    aria-label={`Edit assessment ${assessment.title}`}
+                    aria-label={t("Edit assessment {name}", { name: assessment.title })}
                   >
                     {assessment.title}
                   </button>
-                  <small>Max {assessment.maxScore}</small>
-                  <small>Weight {assessment.weight ?? "—"}</small>
+                  <small>{t("Max")}{" "}{assessment.maxScore}</small>
+                  <small>{t("Weight")}{" "}{assessment.weight ?? "—"}</small>
                 </th>
               ))}
-              <th scope="col">Average /10</th>
+              <th scope="col">{t("Average /10")}</th>
             </tr>
           </thead>
           <tbody>
@@ -410,7 +407,7 @@ function ClassGradebook({
                     {student.fullName}
                     <small>
                       {student.studentCode}
-                      {readOnly ? " · Inactive" : ""}
+                      {readOnly ? t("· Inactive") : ""}
                     </small>
                   </th>
                   {book.assessments.map((assessment) => {
@@ -454,8 +451,8 @@ function ClassGradebook({
                       <small>
                         {grades.length < book.assessments.length &&
                           average !== null &&
-                          "Provisional · "}
-                        {grades.length}/{book.assessments.length} graded
+                          (t("Provisional ·") + " ")}
+                        {grades.length}/{book.assessments.length}{" "}{t("graded")}
                       </small>
                     )}
                   </td>
@@ -467,8 +464,8 @@ function ClassGradebook({
         {!visible.length && (
           <p>
             {term
-              ? "No students match your search."
-              : "No students are enrolled in this class."}
+              ? t("No students match your search.")
+              : t("No students are enrolled in this class.")}
           </p>
         )}
       </div>
@@ -477,6 +474,7 @@ function ClassGradebook({
 }
 
 function GradebookClasses({ token }: { token: string }) {
+  const { errorText, t } = useLocale();
   const [classes, setClasses] = useState<ClassRecord[]>();
   const [classId, setClassId] = useState("");
   const [view, setView] = useState<"grades" | "evaluations">("grades");
@@ -516,24 +514,24 @@ function GradebookClasses({ token }: { token: string }) {
   if (error)
     return (
       <div role="alert">
-        {error}{" "}
+        {errorText(error)}{" "}
         <button
           onClick={() => {
             setError("");
             setAttempt(attempt + 1);
           }}
         >
-          Retry
+          {t("Retry")}
         </button>
       </div>
     );
-  if (!classes) return <p role="status">Loading classes…</p>;
-  if (!classes.length) return <p>No active classes available.</p>;
+  if (!classes) return <p role="status">{t("Loading classes…")}</p>;
+  if (!classes.length) return <p>{t("No active classes available.")}</p>;
 
   return (
     <>
       <label className="gradebook-class">
-        <span id="gradebook-class-label">Class</span>
+        <span id="gradebook-class-label">{t("Class")}</span>
         <select
           aria-labelledby="gradebook-class-label"
           value={classId}
@@ -554,7 +552,7 @@ function GradebookClasses({ token }: { token: string }) {
       <div
         className="gradebook-actions"
         role="group"
-        aria-label="Gradebook views"
+        aria-label={t("Gradebook views")}
       >
         <button
           type="button"
@@ -567,7 +565,7 @@ function GradebookClasses({ token }: { token: string }) {
             setView("grades");
           }}
         >
-          Academic grades
+          {t("Academic grades")}
         </button>
         <button
           type="button"
@@ -580,7 +578,7 @@ function GradebookClasses({ token }: { token: string }) {
             setView("evaluations");
           }}
         >
-          Evaluations
+          {t("Evaluations")}
         </button>
       </div>
       {view === "grades" ? (
@@ -611,7 +609,7 @@ export default function GradesPage() {
   const { token } = useAuth();
   return (
     <section className="gradebook">
-      <h2>{t("Gradebook", "Sổ điểm")}</h2>
+      <h2>{t("Gradebook")}</h2>
       {token && <GradebookClasses key={token} token={token} />}
     </section>
   );

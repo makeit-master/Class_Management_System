@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import {
@@ -46,6 +47,7 @@ export default function EnrollStudentModal({
   onClose,
   onEnrolled,
 }: EnrollStudentModalProps) {
+  const { errorText, t } = useLocale();
   // ==========================================================
   // REFS
   // ==========================================================
@@ -252,17 +254,17 @@ export default function EnrollStudentModal({
 
       <div className="cms-enroll-header">
         <div>
-          <h2 id="cms-enroll-title">Enroll Student</h2>
+          <h2 id="cms-enroll-title">{t("Enroll Student")}</h2>
 
           <p id="cms-enroll-description">
-            Select a student to enroll in <strong>{className}</strong>.
+            {t("Select a student to enroll in")}{" "} <strong>{className}</strong>.
           </p>
         </div>
 
         <button
           type="button"
           className="cms-enroll-close"
-          aria-label="Close dialog"
+          aria-label={t("Close dialog")}
           onClick={onClose}
           disabled={submitting}
         >
@@ -274,7 +276,7 @@ export default function EnrollStudentModal({
         {/* SEARCH */}
 
         <div className="cms-enroll-search">
-          <label htmlFor="cms-enroll-search">Search students</label>
+          <label htmlFor="cms-enroll-search">{t("Search students")}</label>
 
           <input
             ref={searchRef}
@@ -282,7 +284,7 @@ export default function EnrollStudentModal({
             type="search"
             value={search}
             onChange={(event) => handleSearchChange(event.target.value)}
-            placeholder="Name, student code or email..."
+            placeholder={t("Name, student code or email...")}
             autoComplete="off"
             disabled={submitting}
           />
@@ -293,27 +295,27 @@ export default function EnrollStudentModal({
         <div className="cms-enroll-results" aria-busy={isBusy}>
           {isBusy ? (
             <div className="cms-enroll-state" role="status">
-              Searching students...
+              {t("Searching students...")}
             </div>
           ) : loadError ? (
             <div className="cms-enroll-state">
-              <p role="alert">{loadError}</p>
+              <p role="alert">{errorText(loadError)}</p>
 
               <button
                 type="button"
                 className="cms-enroll-secondary"
                 onClick={() => setRefreshKey((current) => current + 1)}
               >
-                Retry
+                {t("Retry")}
               </button>
             </div>
           ) : !students || students.items.length === 0 ? (
-            <div className="cms-enroll-state">No active students found.</div>
+            <div className="cms-enroll-state">{t("No active students found.")}</div>
           ) : (
             <div
               className="cms-enroll-student-list"
               role="group"
-              aria-label="Select a student"
+              aria-label={t("Select a student")}
             >
               {students.items.map((student) => {
                 const isSelected = selectedStudent?.id === student.id;
@@ -353,7 +355,7 @@ export default function EnrollStudentModal({
         {students && totalPages > 0 && !loadError && (
           <div className="cms-enroll-pagination">
             <span>
-              Page {page} of {totalPages}
+              {t("Page")}{" "}{page}{" "}{t("of")}{" "}{totalPages}
             </span>
 
             <div>
@@ -363,7 +365,7 @@ export default function EnrollStudentModal({
                 onClick={handlePreviousPage}
                 disabled={page <= 1 || isBusy || submitting}
               >
-                Previous
+                {t("Previous")}
               </button>
 
               <button
@@ -372,7 +374,7 @@ export default function EnrollStudentModal({
                 onClick={handleNextPage}
                 disabled={page >= totalPages || isBusy || submitting}
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           </div>
@@ -382,7 +384,7 @@ export default function EnrollStudentModal({
 
         {submitError && (
           <p className="cms-enroll-error" role="alert">
-            {submitError}
+            {errorText(submitError)}
           </p>
         )}
 
@@ -395,7 +397,7 @@ export default function EnrollStudentModal({
             onClick={onClose}
             disabled={submitting}
           >
-            Cancel
+            {t("Cancel")}
           </button>
 
           <button
@@ -403,7 +405,7 @@ export default function EnrollStudentModal({
             className="cms-enroll-primary"
             disabled={!canSubmit}
           >
-            {submitting ? "Enrolling..." : "Enroll Student"}
+            {submitting ? t("Enrolling...") : t("Enroll Student")}
           </button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useId, useRef, useState } from "react";
 
 import "./CompleteSessionButton.css";
@@ -43,6 +44,7 @@ export default function CompleteSessionButton({
   onComplete,
   onRefresh,
 }: CompleteSessionButtonProps) {
+  const { errorText, t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
   const [isCompleting, setIsCompleting] = useState(false);
@@ -108,11 +110,11 @@ export default function CompleteSessionButton({
     return (
       <div className="complete-session-section">
         <p className="complete-session-success" role="status">
-          {notice || "Session completed. Attendance is read-only."}
+          {notice || t("Session completed. Attendance is read-only.")}
         </p>
         {error && (
           <p className="complete-session-error" role="alert">
-            {error}
+            {errorText(error)}
           </p>
         )}
       </div>
@@ -124,7 +126,7 @@ export default function CompleteSessionButton({
     : students.length === 0
       ? "This session has no eligible students."
       : unmarked > 0
-        ? `${unmarked} student(s) still unmarked.`
+        ? t("{count} student(s) still unmarked.", { count: unmarked })
         : "";
 
   return (
@@ -140,12 +142,12 @@ export default function CompleteSessionButton({
           dialog.current?.showModal();
         }}
       >
-        Complete Session
+        {t("Complete Session")}
       </button>
-      {hint && <p className="complete-session-hint">{hint}</p>}
+      {hint && <p className="complete-session-hint">{t(hint)}</p>}
       {error && (
         <p className="complete-session-error" role="alert">
-          {error}
+          {errorText(error)}
         </p>
       )}
 
@@ -158,26 +160,26 @@ export default function CompleteSessionButton({
           if (isCompleting) event.preventDefault();
         }}
       >
-        <h2 id={headingId}>Complete Session?</h2>
+        <h2 id={headingId}>{t("Complete Session?")}</h2>
         <p>
-          Review the saved attendance summary before completing this session.
+          {t("Review the saved attendance summary before completing this session.")}
         </p>
         <div className="complete-session-summary">
           <p>
-            <span>Present</span>
+            <span>{t("Present")}</span>
             <strong>{present}</strong>
           </p>
           <p>
-            <span>Absent</span>
+            <span>{t("Absent")}</span>
             <strong>{absent}</strong>
           </p>
           <p>
-            <span>Unmarked</span>
+            <span>{t("Unmarked")}</span>
             <strong>{unmarked}</strong>
           </p>
         </div>
         <p className="complete-session-warning">
-          This action cannot be undone. Attendance will become read-only.
+          {t("This action cannot be undone. Attendance will become read-only.")}
         </p>
         <div className="complete-session-actions">
           <button
@@ -185,7 +187,7 @@ export default function CompleteSessionButton({
             disabled={isCompleting}
             onClick={() => dialog.current?.close()}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -193,7 +195,7 @@ export default function CompleteSessionButton({
             disabled={!canSubmit}
             onClick={() => void confirmCompletion()}
           >
-            {isCompleting ? "Completing..." : "Confirm Completion"}
+            {isCompleting ? t("Completing...") : t("Confirm Completion")}
           </button>
         </div>
       </dialog>

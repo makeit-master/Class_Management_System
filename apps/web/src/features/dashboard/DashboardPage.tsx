@@ -121,7 +121,7 @@ export default function DashboardPage({
   navigate: (page: "Schedule") => void;
 }) {
   const { token } = useAuth();
-  const { t, locale } = useLocale();
+  const { errorText, t, locale } = useLocale();
   const dateFormat = new Intl.DateTimeFormat(locale, {
     timeZone: zone,
     dateStyle: "medium",
@@ -186,13 +186,13 @@ export default function DashboardPage({
       <div className="page-toolbar dashboard-toolbar">
         <div className="greeting">
           <h2>
-            {t("School overview", "Tổng quan trường học")}
+            {t("School overview")}
             <span className="violet-text">.</span>
           </h2>
           {data && (
             <p>
               {dateFormat.format(new Date(data.asOf))} ·{" "}
-              {t("Vietnam time", "giờ Việt Nam")}
+              {t("Vietnam time")}
             </p>
           )}
         </div>
@@ -203,12 +203,12 @@ export default function DashboardPage({
               if (data) exportKpis(data);
             }}
           >
-            <Download size={16} /> {t("Export KPIs CSV", "Xuất chỉ số CSV")}
+            <Download size={16} /> {t("Export KPIs CSV")}
           </Button>
         </div>
       </div>
       <label className="dashboard-period">
-        {t("Attendance period", "Kỳ điểm danh")}
+        {t("Attendance period")}
         <select
           value={period}
           onChange={(event) =>
@@ -217,20 +217,20 @@ export default function DashboardPage({
             )
           }
         >
-          <option value="this-week">{t("This week", "Tuần này")}</option>
-          <option value="last-week">{t("Last week", "Tuần trước")}</option>
+          <option value="this-week">{t("This week")}</option>
+          <option value="last-week">{t("Last week")}</option>
         </select>
       </label>
       {!current && (
         <p role="status">
-          {t("Loading dashboard…", "Đang tải bảng tổng quan…")}
+          {t("Loading dashboard…")}
         </p>
       )}
       {current?.error && (
         <div className="card dashboard-message" role="alert">
-          {current.error}{" "}
+          {errorText(current.error)}{" "}
           <Button onClick={() => setRefresh((value) => value + 1)}>
-            {t("Retry", "Thử lại")}
+            {t("Retry")}
           </Button>
         </div>
       )}
@@ -238,7 +238,7 @@ export default function DashboardPage({
         <>
           <section
             className="stats-grid"
-            aria-label={t("Dashboard KPIs", "Chỉ số tổng quan")}
+            aria-label={t("Dashboard KPIs")}
           >
             {dashboardMetrics(data).map((metric) => (
               <div className="stat-card card" key={metric.title}>
@@ -269,10 +269,9 @@ export default function DashboardPage({
           <div className="dashboard-middle">
             <section className="card attendance-card">
               <SectionHeading
-                title={t("Attendance overview", "Tổng quan điểm danh")}
+                title={t("Attendance overview")}
                 subtitle={t(
                   "Present out of marked attendance in completed sessions.",
-                  "Tỷ lệ có mặt trên tổng lượt đã điểm danh ở các buổi đã hoàn thành.",
                 )}
               />
               {data.attendance.some((item) => item.marked) ? (
@@ -280,7 +279,6 @@ export default function DashboardPage({
                   className="dashboard-attendance"
                   aria-label={t(
                     "Daily attendance rates",
-                    "Tỷ lệ điểm danh theo ngày",
                   )}
                 >
                   {data.attendance.map((item) => (
@@ -305,18 +303,17 @@ export default function DashboardPage({
                 <p className="muted">
                   {t(
                     "No marked attendance for this week.",
-                    "Tuần này chưa có điểm danh.",
                   )}
                 </p>
               )}
             </section>
             <section className="card upcoming-card">
               <SectionHeading
-                title={t("Upcoming sessions", "Buổi học sắp tới")}
+                title={t("Upcoming sessions")}
               />
               {!data.upcoming.length && (
                 <p className="muted">
-                  {t("No upcoming sessions.", "Chưa có buổi học sắp tới.")}
+                  {t("No upcoming sessions.")}
                 </p>
               )}
               <div className="class-timeline">
@@ -348,22 +345,21 @@ export default function DashboardPage({
                 type="button"
                 onClick={() => navigate("Schedule")}
               >
-                {t("View full schedule", "Xem toàn bộ lịch học")}{" "}
+                {t("View full schedule")}{" "}
                 <ArrowRight size={15} />
               </button>
             </section>
           </div>
           <section className="card activity-card">
             <SectionHeading
-              title={t("Recent activity", "Hoạt động gần đây")}
+              title={t("Recent activity")}
               subtitle={t(
                 "Enrollment starts and latest attendance marks over the last 14 days.",
-                "Ghi danh mới và lượt điểm danh gần nhất trong 14 ngày qua.",
               )}
             />
             {!data.activity.length && (
               <p className="muted">
-                {t("No recent activity.", "Chưa có hoạt động gần đây.")}
+                {t("No recent activity.")}
               </p>
             )}
             <div className="activity-list">
@@ -380,12 +376,12 @@ export default function DashboardPage({
                     <p>
                       {item.kind === "ENROLLED" ? (
                         <>
-                          <b>{item.studentName}</b> enrolled in{" "}
+                          <b>{item.studentName}</b> {" "}{t("enrolled in")}{" "}
                           <b>{item.className}</b>
                         </>
                       ) : (
                         <>
-                          Attendance marked for <b>{item.className}</b>
+                          {t("Attendance marked for")}{" "} <b>{item.className}</b>
                         </>
                       )}
                     </p>

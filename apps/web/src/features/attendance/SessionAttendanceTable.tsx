@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../lib/api-client";
 import { useAuth } from "../../auth/auth-context";
@@ -38,6 +39,7 @@ export default function SessionAttendanceTable({
   sessionId: string;
   onCompleted: () => void;
 }) {
+  const { errorText, t } = useLocale();
   const [data, setData] = useState<SessionAttendanceData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -135,7 +137,7 @@ export default function SessionAttendanceTable({
   function reload() {
     if (
       records.length &&
-      !window.confirm("Discard unsaved attendance changes and reload?")
+      !window.confirm(t("Discard unsaved attendance changes and reload?"))
     )
       return;
     setDraft({});
@@ -167,14 +169,14 @@ export default function SessionAttendanceTable({
   }, [token, sessionId, retry]);
 
   return (
-    <section aria-label="Session attendance" aria-busy={loading || saving}>
-      <h4>Attendance register</h4>
-      {loading && <p role="status">Loading attendance…</p>}
+    <section aria-label={t("Session attendance")} aria-busy={loading || saving}>
+      <h4>{t("Attendance register")}</h4>
+      {loading && <p role="status">{t("Loading attendance…")}</p>}
       {!loading && error && (
         <div role="alert">
-          <p>{error}</p>
+          <p>{errorText(error)}</p>
           <button type="button" onClick={() => setRetry((value) => value + 1)}>
-            Retry attendance
+            {t("Retry attendance")}
           </button>
         </div>
       )}
@@ -182,38 +184,38 @@ export default function SessionAttendanceTable({
         <>
           <dl className="session-details">
             <div>
-              <dt>Class</dt>
+              <dt>{t("Class")}</dt>
               <dd>{data.session.className}</dd>
             </div>
             <div>
-              <dt>Starts</dt>
+              <dt>{t("Starts")}</dt>
               <dd>{new Date(data.session.startsAt).toLocaleString("en-US")}</dd>
             </div>
             <div>
-              <dt>Ends</dt>
+              <dt>{t("Ends")}</dt>
               <dd>{new Date(data.session.endsAt).toLocaleString("en-US")}</dd>
             </div>
             <div>
-              <dt>Session status</dt>
-              <dd>{data.session.status}</dd>
+              <dt>{t("Session status")}</dt>
+              <dd>{t(data.session.status)}</dd>
             </div>
           </dl>
           <p>
             {data.session.status === "COMPLETED"
-              ? "This session is completed. Attendance is read-only."
+              ? t("This session is completed. Attendance is read-only.")
               : data.session.status === "CANCELLED"
-                ? "This session is cancelled. Attendance is read-only."
+                ? t("This session is cancelled. Attendance is read-only.")
                 : !can(user, "attendance:edit")
-                  ? "You do not have permission to edit attendance."
-                  : "Choose Present or Absent for each student, then save your changes."}
+                  ? t("You do not have permission to edit attendance.")
+                  : t("Choose Present or Absent for each student, then save your changes.")}
           </p>
           <div className="session-save-toolbar">
             <p role="status">
               {saving
-                ? "Saving attendance…"
+                ? t("Saving attendance…")
                 : records.length
                   ? `${records.length} unsaved change${records.length === 1 ? "" : "s"}`
-                  : notice || "No unsaved changes."}
+                  : notice || t("No unsaved changes.")}
             </p>
             {editable && data.students.length > 0 && (
               <button
@@ -222,66 +224,65 @@ export default function SessionAttendanceTable({
                 disabled={saving || !records.length || records.length > 200}
                 onClick={() => void save()}
               >
-                Save attendance
+                {t("Save attendance")}
               </button>
             )}
             {records.length > 0 && !saving && !blocked && (
               <button type="button" onClick={reload}>
-                Discard changes and reload
+                {t("Discard changes and reload")}
               </button>
             )}
             {blocked && (
               <button type="button" disabled={saving} onClick={reload}>
-                Reload attendance
+                {t("Reload attendance")}
               </button>
             )}
           </div>
           {records.length > 200 && (
             <p role="alert">
-              Save up to 200 changed students at a time. Revert some changes
-              before saving.
+              {t("Save up to 200 changed students at a time. Revert some changes before saving.")}
             </p>
           )}
-          {saveError && <p role="alert">{saveError}</p>}
+          {saveError && <p role="alert">{errorText(saveError)}</p>}
           <dl
             className="session-attendance-summary"
-            aria-label="Attendance summary"
+            aria-label={t("Attendance summary")}
           >
             <div>
-              <dt>Students</dt>
+              <dt>{t("Students")}</dt>
               <dd>{data.students.length}</dd>
             </div>
             <div>
-              <dt>Present</dt>
+              <dt>{t("Present")}</dt>
               <dd>{summary.present}</dd>
             </div>
             <div>
-              <dt>Absent</dt>
+              <dt>{t("Absent")}</dt>
               <dd>{summary.absent}</dd>
             </div>
             <div>
-              <dt>Unmarked</dt>
+              <dt>{t("Unmarked")}</dt>
               <dd>{summary.unmarked}</dd>
             </div>
           </dl>
           {data.students.length === 0 ? (
-            <p role="status">No students are eligible for this session.</p>
+            <p role="status">{t("No students are eligible for this session.")}</p>
           ) : (
             <div
               className="session-table-scroll"
               role="region"
-              aria-label="Attendance table"
+              aria-label={t("Attendance table")}
               tabIndex={0}
             >
               <table>
                 <caption>
-                  Student attendance for {data.session.className}
+                  {t("Student attendance for")}{" "}{data.session.className}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Student code</th>
-                    <th scope="col">Full name</th>
-                    <th scope="col">Attendance status</th>
+                    <th scope="col">{t("Student code")}</th>
+                    <th scope="col">{t("Full name")}</th>
+                    <th scope="col">{t("Attendance status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -295,11 +296,11 @@ export default function SessionAttendanceTable({
                         >
                           {draft[student.enrollmentId] ??
                             student.attendanceStatus ??
-                            "Unmarked"}
+                            t("Unmarked")}
                         </span>
                         {editable && (
                           <select
-                            aria-label={`Attendance for ${student.fullName} (${student.studentCode})`}
+                            aria-label={t("Attendance for {name} ({code})", { name: student.fullName, code: student.studentCode })}
                             value={
                               draft[student.enrollmentId] ??
                               student.attendanceStatus ??
@@ -324,10 +325,10 @@ export default function SessionAttendanceTable({
                             }}
                           >
                             {student.attendanceStatus === null && (
-                              <option value="">Unmarked</option>
+                              <option value="">{t("Unmarked")}</option>
                             )}
-                            <option value="PRESENT">Present</option>
-                            <option value="ABSENT">Absent</option>
+                            <option value="PRESENT">{t("Present")}</option>
+                            <option value="ABSENT">{t("Absent")}</option>
                           </select>
                         )}
                       </td>

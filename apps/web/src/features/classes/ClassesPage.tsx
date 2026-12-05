@@ -100,7 +100,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 // ============================================================
 
 export default function ClassesPage() {
-  const { t } = useLocale();
+  const { errorText, t } = useLocale();
   const { user, token } = useAuth();
 
   const isAdmin = user?.role === "ADMIN";
@@ -593,14 +593,13 @@ export default function ClassesPage() {
         title={
           <>
             {isArchivedView
-              ? t("Archived classes", "Lớp đã lưu trữ")
-              : t("All classes", "Tất cả lớp học")}{" "}
-            <span className="classes-count">{pagination.total} classes</span>
+              ? t("Archived classes")
+              : t("All classes")}{" "}
+            <span className="classes-count">{pagination.total}{" "}{t("classes")}</span>
           </>
         }
         subtitle={t(
           "Manage your classes and keep learning on track.",
-          "Quản lý các lớp học.",
         )}
       >
         {isAdmin && !isArchivedView && (
@@ -610,7 +609,7 @@ export default function ClassesPage() {
             onClick={openCreateModal}
           >
             <Plus size={17} />
-            {t("New Class", "Thêm lớp")}
+            {t("New Class")}
           </button>
         )}
       </PageToolbar>
@@ -620,7 +619,7 @@ export default function ClassesPage() {
         <div
           className="classes-status-tabs"
           role="group"
-          aria-label="Class status"
+          aria-label={t("Class status")}
         >
           <button
             type="button"
@@ -629,7 +628,7 @@ export default function ClassesPage() {
             onClick={() => switchClassView("active")}
           >
             <BookOpen size={16} />
-            {t("Active Classes", "Lớp đang hoạt động")}
+            {t("Active Classes")}
           </button>
 
           <button
@@ -639,7 +638,7 @@ export default function ClassesPage() {
             onClick={() => switchClassView("archived")}
           >
             <Archive size={16} />
-            {t("Archived Classes", "Lớp đã lưu trữ")}
+            {t("Archived Classes")}
           </button>
         </div>
       )}
@@ -651,30 +650,30 @@ export default function ClassesPage() {
           <Search size={17} />
 
           <input
-            aria-label={t("Search classes", "Tìm lớp")}
+            aria-label={t("Search classes")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("Search classes by name...", "Tìm theo tên lớp…")}
+            placeholder={t("Search classes by name...")}
           />
         </label>
 
         <select
-          aria-label={t("Filter by grade", "Lọc theo khối")}
+          aria-label={t("Filter by grade")}
           value={grade}
           onChange={(event) => setGrade(event.target.value)}
         >
-          <option>All grades</option>
-          <option value="10">Grade 10</option>
-          <option value="11">Grade 11</option>
-          <option value="12">Grade 12</option>
+          <option value={"All grades"}>{t("All grades")}</option>
+          <option value="10">{t("Grade 10")}</option>
+          <option value="11">{t("Grade 11")}</option>
+          <option value="12">{t("Grade 12")}</option>
         </select>
 
         <select
-          aria-label={t("Filter by teacher", "Lọc theo giáo viên")}
+          aria-label={t("Filter by teacher")}
           value={teacher}
           onChange={(event) => setTeacher(event.target.value)}
         >
-          <option>All teachers</option>
+          <option value={"All teachers"}>{t("All teachers")}</option>
 
           {teachers.map((teacherName) => (
             <option key={teacherName} value={teacherName}>
@@ -683,10 +682,10 @@ export default function ClassesPage() {
           ))}
         </select>
 
-        <div className="classes-view-switch" aria-label="Layout mode">
+        <div className="classes-view-switch" aria-label={t("Layout mode")}>
           <button
             type="button"
-            aria-label="Grid view"
+            aria-label={t("Grid view")}
             aria-pressed={view === "grid"}
             className={view === "grid" ? "selected" : ""}
             onClick={() => setView("grid")}
@@ -696,7 +695,7 @@ export default function ClassesPage() {
 
           <button
             type="button"
-            aria-label="List view"
+            aria-label={t("List view")}
             aria-pressed={view === "list"}
             className={view === "list" ? "selected" : ""}
             onClick={() => setView("list")}
@@ -711,8 +710,8 @@ export default function ClassesPage() {
       {loading && (
         <div className="classes-empty" role="status">
           <RefreshCw size={28} />
-          <h3>{t("Loading classes...", "Đang tải lớp học…")}</h3>
-          <p>Fetching your classes from the server.</p>
+          <h3>{t("Loading classes...")}</h3>
+          <p>{t("Fetching your classes from the server.")}</p>
         </div>
       )}
 
@@ -720,8 +719,8 @@ export default function ClassesPage() {
 
       {!loading && error && (
         <div className="classes-empty" role="alert">
-          <h3>{t("Unable to load classes", "Không thể tải lớp học")}</h3>
-          <p>{error}</p>
+          <h3>{t("Unable to load classes")}</h3>
+          <p>{errorText(error)}</p>
 
           <button
             type="button"
@@ -729,7 +728,7 @@ export default function ClassesPage() {
             onClick={retryLoadClasses}
           >
             <RefreshCw size={16} />
-            Try again
+            {t("Try again")}
           </button>
         </div>
       )}
@@ -759,14 +758,14 @@ export default function ClassesPage() {
                       }
                     >
                       <span />
-                      {isArchivedView ? "Archived" : "Active"}
+                      {isArchivedView ? t("Archived") : t("Active")}
                     </span>
                   </div>
 
                   <h3>{item.name}</h3>
 
                   <p className="classes-subject">
-                    {item.subject || "Subject not assigned"}
+                    {item.subject || t("Subject not assigned")}
                   </p>
 
                   <div className="classes-teacher">
@@ -776,19 +775,19 @@ export default function ClassesPage() {
 
                     <span>
                       <strong>{teacherName}</strong>
-                      <small>Class teacher</small>
+                      <small>{t("Class teacher")}</small>
                     </span>
                   </div>
 
                   <div className="classes-metadata">
                     <span>
                       <Users size={15} />
-                      {item._count.enrollments} students
+                      {item._count.enrollments}{" "}{t("students")}
                     </span>
 
                     <span>
                       <MapPin size={15} />
-                      {item.room || "Room not assigned"}
+                      {item.room || t("Room not assigned")}
                     </span>
                   </div>
 
@@ -799,14 +798,14 @@ export default function ClassesPage() {
                       {isArchivedView && item.archivedAt && (
                         <span>
                           <Archive size={15} />
-                          Archived{" "}
+                          {t("Archived")}{" "}
                           {new Date(item.archivedAt).toLocaleDateString()}
                         </span>
                       )}
 
                       <span>
                         <CalendarDays size={15} />
-                        Created {new Date(item.createdAt).toLocaleDateString()}
+                        {t("Created")}{" "}{new Date(item.createdAt).toLocaleDateString()}
                       </span>
 
                       {item.description && <span>{item.description}</span>}
@@ -822,7 +821,7 @@ export default function ClassesPage() {
                       onClick={() => toggleDetails(item.id)}
                     >
                       <span>
-                        {expanded ? "Hide class details" : "View class details"}
+                        {expanded ? t("Hide class details") : t("View class details")}
                       </span>
                       <ArrowRight size={16} />
                     </button>
@@ -833,8 +832,8 @@ export default function ClassesPage() {
                         <button
                           type="button"
                           className="classes-edit-button"
-                          aria-label={`Edit ${item.name}`}
-                          title="Edit class"
+                          aria-label={t("Edit {name}", { name: item.name })}
+                          title={t("Edit class")}
                           onClick={() => openEditModal(item)}
                         >
                           <Pencil size={16} />
@@ -843,8 +842,8 @@ export default function ClassesPage() {
                         <button
                           type="button"
                           className="classes-archive-button"
-                          aria-label={`Archive ${item.name}`}
-                          title="Archive class"
+                          aria-label={t("Archive {name}", { name: item.name })}
+                          title={t("Archive class")}
                           onClick={() => openArchiveModal(item)}
                         >
                           <Archive size={16} />
@@ -859,11 +858,11 @@ export default function ClassesPage() {
                           type="button"
                           className="classes-restore-button"
                           onClick={() => openRestoreModal(item)}
-                          title={`Restore ${item.name}`}
-                          aria-label={`Restore ${item.name}`}
+                          title={t("Restore {name}", { name: item.name })}
+                          aria-label={t("Restore {name}", { name: item.name })}
                         >
                           <RotateCcw size={16} />
-                          <span>Restore</span>
+                          <span>{t("Restore")}</span>
                         </button>
                       </div>
                     )}
@@ -880,27 +879,27 @@ export default function ClassesPage() {
           {!isArchivedView && selectedClass && token && (
             <section
               className="classes-enrollment-section"
-              aria-label={`Enrollments for ${selectedClass.name}`}
+              aria-label={t("Enrollments for {name}", { name: selectedClass.name })}
             >
               <div className="classes-enrollment-section-header">
                 <div>
                   <span className="classes-enrollment-eyebrow">
-                    CLASS ENROLLMENTS
+                    {t("CLASS ENROLLMENTS")}
                   </span>
 
                   <h3>{selectedClass.name}</h3>
 
-                  <p>View students enrolled in this class.</p>
+                  <p>{t("View students enrolled in this class.")}</p>
                 </div>
 
                 <button
                   type="button"
                   className="classes-enrollment-close"
                   onClick={() => setSelectedId(null)}
-                  aria-label="Close enrollment panel"
+                  aria-label={t("Close enrollment panel")}
                 >
                   <X size={16} />
-                  Close
+                  {t("Close")}
                 </button>
               </div>
 
@@ -920,14 +919,14 @@ export default function ClassesPage() {
           {filteredClasses.length === 0 && (
             <div className="classes-empty">
               <Search size={28} />
-              <h3>{t("No classes found", "Không tìm thấy lớp học")}</h3>
+              <h3>{t("No classes found")}</h3>
 
               <p>
                 {classes.length === 0
                   ? isArchivedView
-                    ? "There are no archived classes matching your search."
-                    : "There are no active classes matching your search."
-                  : "Try another grade or teacher filter."}
+                    ? t("There are no archived classes matching your search.")
+                    : t("There are no active classes matching your search.")
+                  : t("Try another grade or teacher filter.")}
               </p>
             </div>
           )}
@@ -947,11 +946,11 @@ export default function ClassesPage() {
                 disabled={page <= 1}
                 onClick={goToPreviousPage}
               >
-                Previous
+                {t("Previous")}
               </button>
 
               <span>
-                Page {pagination.page} of {pagination.totalPages}
+                {t("Page")}{" "}{pagination.page}{" "}{t("of")}{" "}{pagination.totalPages}
               </span>
 
               <button
@@ -959,7 +958,7 @@ export default function ClassesPage() {
                 disabled={page >= pagination.totalPages}
                 onClick={goToNextPage}
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           )}
@@ -988,19 +987,19 @@ export default function ClassesPage() {
             <div className="classes-modal-header">
               <div>
                 <h2 id="class-form-heading">
-                  {isEditing ? "Edit class" : "Create new class"}
+                  {isEditing ? t("Edit class") : t("Create new class")}
                 </h2>
 
                 <p>
                   {isEditing
-                    ? "Update class information."
-                    : "Add a new class to ClassFlow."}
+                    ? t("Update class information.")
+                    : t("Add a new class to ClassFlow.")}
                 </p>
               </div>
 
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t("Close")}
                 disabled={submitting}
                 onClick={closeModal}
               >
@@ -1013,28 +1012,28 @@ export default function ClassesPage() {
               onSubmit={handleSubmitClass}
             >
               <label>
-                Class name
+                {t("Class name")}
                 <input
                   name="name"
                   required
                   maxLength={120}
                   defaultValue={editingClass?.name ?? ""}
-                  placeholder="e.g. Mathematics 10A3"
+                  placeholder={t("e.g. Mathematics 10A3")}
                 />
               </label>
 
               <label>
-                Subject
+                {t("Subject")}
                 <input
                   name="subject"
                   maxLength={120}
                   defaultValue={editingClass?.subject ?? ""}
-                  placeholder="e.g. Mathematics"
+                  placeholder={t("e.g. Mathematics")}
                 />
               </label>
 
               <label>
-                Teacher
+                {t("Teacher")}
                 <select
                   name="teacherId"
                   required
@@ -1043,8 +1042,8 @@ export default function ClassesPage() {
                 >
                   <option value="">
                     {loadingTeachers
-                      ? "Loading teachers..."
-                      : "Select a teacher"}
+                      ? t("Loading teachers...")
+                      : t("Select a teacher")}
                   </option>
 
                   {teacherOptions.map((option) => (
@@ -1056,36 +1055,36 @@ export default function ClassesPage() {
                 </select>
               </label>
 
-              {teacherError && <p role="alert">{teacherError}</p>}
+              {teacherError && <p role="alert">{errorText(teacherError)}</p>}
 
               {!loadingTeachers &&
                 !teacherError &&
                 teacherOptions.length === 0 && (
-                  <p>No teacher profiles available.</p>
+                  <p>{t("No teacher profiles available.")}</p>
                 )}
 
               <label>
-                Room
+                {t("Room")}
                 <input
                   name="room"
                   maxLength={100}
                   defaultValue={editingClass?.room ?? ""}
-                  placeholder="e.g. Room 201"
+                  placeholder={t("e.g. Room 201")}
                 />
               </label>
 
               <label>
-                Description
+                {t("Description")}
                 <textarea
                   name="description"
                   maxLength={2000}
                   rows={3}
                   defaultValue={editingClass?.description ?? ""}
-                  placeholder="Class description..."
+                  placeholder={t("Class description...")}
                 />
               </label>
 
-              {formError && <p role="alert">{formError}</p>}
+              {formError && <p role="alert">{errorText(formError)}</p>}
 
               <div className="classes-modal-actions">
                 <button
@@ -1093,7 +1092,7 @@ export default function ClassesPage() {
                   disabled={submitting}
                   onClick={closeModal}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
                 <button
@@ -1107,11 +1106,11 @@ export default function ClassesPage() {
 
                   {submitting
                     ? isEditing
-                      ? "Saving..."
-                      : "Creating..."
+                      ? t("Saving...")
+                      : t("Creating...")
                     : isEditing
-                      ? "Save changes"
-                      : "Create class"}
+                      ? t("Save changes")
+                      : t("Create class")}
                 </button>
               </div>
             </form>
@@ -1143,21 +1142,20 @@ export default function ClassesPage() {
               <AlertTriangle size={24} />
             </div>
 
-            <h2 id="archive-class-heading">Archive this class?</h2>
+            <h2 id="archive-class-heading">{t("Archive this class?")}</h2>
 
             <p id="archive-class-description">
-              Are you sure you want to archive{" "}
+              {t("Are you sure you want to archive")}{" "}
               <strong>{archivingClass.name}</strong>?
             </p>
 
             <p className="classes-archive-note">
-              This class will no longer appear in the active classes list. Its
-              existing records will remain in the database.
+              {t("This class will no longer appear in the active classes list. Its existing records will remain in the database.")}
             </p>
 
             {archiveError && (
               <p className="classes-archive-error" role="alert">
-                {archiveError}
+                {errorText(archiveError)}
               </p>
             )}
 
@@ -1168,7 +1166,7 @@ export default function ClassesPage() {
                 disabled={archiving}
                 onClick={closeArchiveModal}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -1179,7 +1177,7 @@ export default function ClassesPage() {
               >
                 <Archive size={16} />
 
-                {archiving ? "Archiving..." : "Archive class"}
+                {archiving ? t("Archiving...") : t("Archive class")}
               </button>
             </div>
           </section>
@@ -1207,21 +1205,20 @@ export default function ClassesPage() {
               <RotateCcw size={22} />
             </div>
 
-            <h2 id="restore-class-title">Restore Class?</h2>
+            <h2 id="restore-class-title">{t("Restore Class?")}</h2>
 
             <p>
-              Are you sure you want to restore{" "}
+              {t("Are you sure you want to restore")}{" "}
               <strong>{restoreTarget.name}</strong>?
             </p>
 
             <div className="classes-restore-note">
-              This class will return to the Active Classes list. Its existing
-              information will be preserved.
+              {t("This class will return to the Active Classes list. Its existing information will be preserved.")}
             </div>
 
             {restoreError && (
               <p className="classes-restore-error" role="alert">
-                {restoreError}
+                {errorText(restoreError)}
               </p>
             )}
 
@@ -1232,7 +1229,7 @@ export default function ClassesPage() {
                 onClick={closeRestoreModal}
                 disabled={isRestoring}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -1242,7 +1239,7 @@ export default function ClassesPage() {
                 disabled={isRestoring}
               >
                 <RotateCcw size={16} />
-                {isRestoring ? "Restoring..." : "Restore Class"}
+                {isRestoring ? t("Restoring...") : t("Restore Class")}
               </button>
             </div>
           </div>

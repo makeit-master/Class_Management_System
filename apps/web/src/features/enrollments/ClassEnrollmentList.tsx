@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 
 import { EnrollmentApiError, getEnrollments } from "./enrollment.api";
@@ -75,6 +76,7 @@ export default function ClassEnrollmentList({
   token,
   onEnrollmentChanged,
 }: ClassEnrollmentListProps) {
+  const { errorText, t } = useLocale();
   const { user } = useAuth();
 
   const isAdmin = user?.role === "ADMIN";
@@ -280,9 +282,9 @@ export default function ClassEnrollmentList({
 
       <div className="cms-enrollment-header">
         <div>
-          <h2>Student Enrollments</h2>
+          <h2>{t("Student Enrollments")}</h2>
 
-          <p>Manage active and dropped enrollments for this class.</p>
+          <p>{t("Manage active and dropped enrollments for this class.")}</p>
         </div>
 
         <div className="cms-enrollment-header-actions">
@@ -292,7 +294,7 @@ export default function ClassEnrollmentList({
             onClick={handleRefresh}
             disabled={loading || !token || !classId}
           >
-            Refresh
+            {t("Refresh")}
           </button>
 
           {isAdmin && (
@@ -305,14 +307,14 @@ export default function ClassEnrollmentList({
               }}
               disabled={!token || !classId}
             >
-              + Enroll Student
+              {t("+ Enroll Student")}
             </button>
           )}
         </div>
       </div>
       {successMessage && (
         <div className="cms-enrollment-success" role="status">
-          {successMessage}
+          {t(successMessage)}
         </div>
       )}
 
@@ -323,7 +325,7 @@ export default function ClassEnrollmentList({
       <div
         className="cms-enrollment-tabs"
         role="group"
-        aria-label="Enrollment status"
+        aria-label={t("Enrollment status")}
       >
         <button
           type="button"
@@ -331,7 +333,7 @@ export default function ClassEnrollmentList({
           aria-pressed={status === "ACTIVE"}
           onClick={() => handleStatusChange("ACTIVE")}
         >
-          Active
+          {t("Active")}
         </button>
 
         <button
@@ -340,7 +342,7 @@ export default function ClassEnrollmentList({
           aria-pressed={status === "DROPPED"}
           onClick={() => handleStatusChange("DROPPED")}
         >
-          Dropped
+          {t("Dropped")}
         </button>
       </div>
 
@@ -353,11 +355,11 @@ export default function ClassEnrollmentList({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search current page..."
-          aria-label="Search students on current page"
+          placeholder={t("Search current page...")}
+          aria-label={t("Search students on current page")}
         />
 
-        <span>Total: {pagination?.total ?? 0} enrollments</span>
+        <span>{t("Total:")}{" "}{pagination?.total ?? 0}{" "}{t("enrollments")}</span>
       </div>
 
       {/* ===================================================
@@ -366,7 +368,7 @@ export default function ClassEnrollmentList({
 
       {!token && (
         <div className="cms-enrollment-error" role="alert">
-          Please log in to view enrollments.
+          {t("Please log in to view enrollments.")}
         </div>
       )}
 
@@ -376,7 +378,7 @@ export default function ClassEnrollmentList({
 
       {token && !classId && (
         <div className="cms-enrollment-error" role="alert">
-          No class has been selected.
+          {t("No class has been selected.")}
         </div>
       )}
 
@@ -386,7 +388,7 @@ export default function ClassEnrollmentList({
 
       {token && classId && loading && (
         <div className="cms-enrollment-state" role="status">
-          Loading enrollments...
+          {t("Loading enrollments...")}
         </div>
       )}
 
@@ -396,10 +398,10 @@ export default function ClassEnrollmentList({
 
       {token && classId && !loading && error && (
         <div className="cms-enrollment-error" role="alert">
-          <p>{error}</p>
+          <p>{errorText(error)}</p>
 
           <button type="button" onClick={handleRefresh}>
-            Retry
+            {t("Retry")}
           </button>
         </div>
       )}
@@ -417,10 +419,10 @@ export default function ClassEnrollmentList({
           {filteredItems.length === 0 ? (
             <div className="cms-enrollment-state">
               {search.trim()
-                ? "No matching students found on this page."
+                ? t("No matching students found on this page.")
                 : status === "ACTIVE"
-                  ? "No active enrollments found."
-                  : "No dropped enrollments found."}
+                  ? t("No active enrollments found.")
+                  : t("No dropped enrollments found.")}
             </div>
           ) : (
             /* ==============================================
@@ -431,13 +433,13 @@ export default function ClassEnrollmentList({
               <table className="cms-enrollment-table">
                 <thead>
                   <tr>
-                    <th>Student</th>
-                    <th>Student Code</th>
-                    <th>Contact</th>
-                    <th>Enrollment Date</th>
-                    <th>Status</th>
+                    <th>{t("Student")}</th>
+                    <th>{t("Student Code")}</th>
+                    <th>{t("Contact")}</th>
+                    <th>{t("Enrollment Date")}</th>
+                    <th>{t("Status")}</th>
 
-                    {isAdmin && status === "ACTIVE" && <th>Actions</th>}
+                    {isAdmin && status === "ACTIVE" && <th>{t("Actions")}</th>}
                   </tr>
                 </thead>
 
@@ -451,7 +453,7 @@ export default function ClassEnrollmentList({
 
                         {item.student.archivedAt && (
                           <small className="cms-archived">
-                            Archived Student
+                            {t("Archived Student")}
                           </small>
                         )}
                       </td>
@@ -484,7 +486,7 @@ export default function ClassEnrollmentList({
                               : "is-dropped"
                           }`}
                         >
-                          {item.status === "ACTIVE" ? "Active" : "Dropped"}
+                          {item.status === "ACTIVE" ? t("Active") : t("Dropped")}
                         </span>
                       </td>
 
@@ -497,9 +499,9 @@ export default function ClassEnrollmentList({
                             className="cms-enrollment-drop"
                             onClick={() => handleOpenDrop(item)}
                             disabled={loading}
-                            aria-label={`Drop ${item.student.fullName} from class`}
+                            aria-label={t("Drop {name} from class", { name: item.student.fullName })}
                           >
-                            Drop
+                            {t("Drop")}
                           </button>
                         </td>
                       )}
@@ -516,7 +518,7 @@ export default function ClassEnrollmentList({
 
           <div className="cms-enrollment-pagination">
             <span>
-              Page {page} of {Math.max(totalPages, 1)}
+              {t("Page")}{" "}{page}{" "}{t("of")}{" "}{Math.max(totalPages, 1)}
             </span>
 
             <div className="cms-enrollment-page-actions">
@@ -525,7 +527,7 @@ export default function ClassEnrollmentList({
                 disabled={!canGoPrevious || loading}
                 onClick={handlePreviousPage}
               >
-                Previous
+                {t("Previous")}
               </button>
 
               <button
@@ -533,7 +535,7 @@ export default function ClassEnrollmentList({
                 disabled={!canGoNext || loading}
                 onClick={handleNextPage}
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           </div>

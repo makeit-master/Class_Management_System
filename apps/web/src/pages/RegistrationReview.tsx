@@ -16,7 +16,7 @@ type Applicant = {
 };
 export default function RegistrationReview() {
   const { user, token } = useAuth();
-  const { t } = useLocale();
+  const { errorText, t } = useLocale();
   const [rows, setRows] = useState<Applicant[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,44 +48,44 @@ export default function RegistrationReview() {
   return (
     <section
       className="registration-reviews"
-      aria-label={t("Registration approvals", "Duyệt đăng ký")}
+      aria-label={t("Registration approvals")}
     >
-      <h2>{t("Registration approvals", "Duyệt đăng ký")}</h2>
-      {error && <p role="alert">{error}</p>}
+      <h2>{t("Registration approvals")}</h2>
+      {error && <p role="alert">{errorText(error)}</p>}
       {!rows.length && (
-        <p>{t("No pending registrations.", "Không có đăng ký chờ duyệt.")}</p>
+        <p>{t("No pending registrations.")}</p>
       )}
       {rows.map((r) => (
         <article key={r.id}>
-          <h3>{r.fullName || "Incomplete profile"}</h3>
+          <h3>{r.fullName || t("Incomplete profile")}</h3>
           <dl>
-            {[
+            {([
               ["Email", r.email],
               ["Date of birth", r.dateOfBirth?.slice(0, 10)],
               ["Gender", r.gender],
               ["Phone", r.phone],
               ["Address", r.address],
-            ].map(([label, value]) => (
+            ] as const).map(([label, value]) => (
               <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value || "Not provided"}</dd>
+                <dt>{t(label)}</dt>
+                <dd>{value ? (label === "Gender" ? t(value) : value) : t("Not provided")}</dd>
               </div>
             ))}
           </dl>
           <p>
             {r.emailVerifiedAt
-              ? "Email verified"
-              : "Email verification pending"}{" "}
-            · {r.profileCompletedAt ? "Profile complete" : "Profile incomplete"}
+              ? t("Email verified")
+              : t("Email verification pending")}{" "}
+            · {r.profileCompletedAt ? t("Profile complete") : t("Profile incomplete")}
           </p>
           <button
             disabled={busy || !r.profileCompletedAt || !r.emailVerifiedAt}
             onClick={() => review(r.id, true)}
           >
-            Approve and assign Teacher
+            {t("Approve and assign Teacher")}
           </button>
           <button disabled={busy} onClick={() => review(r.id, false)}>
-            Reject
+            {t("Reject")}
           </button>
         </article>
       ))}

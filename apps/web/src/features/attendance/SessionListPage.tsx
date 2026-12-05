@@ -45,17 +45,16 @@ export default function SessionListPage() {
       <header className="session-heading">
         <CalendarDays size={28} aria-hidden="true" />
         <div>
-          <h2>{t("Class sessions", "Buổi học")}</h2>
+          <h2>{t("Class sessions")}</h2>
           <p>
             {t(
               "Choose a class and select a session for attendance.",
-              "Chọn lớp và buổi học để điểm danh.",
             )}
           </p>
         </div>
       </header>
       {!can(user, "attendance:view") && (
-        <p role="alert">You do not have permission to view attendance.</p>
+        <p role="alert">{t("You do not have permission to view attendance.")}</p>
       )}
       {token && can(user, "attendance:view") && (
         <ClassChooser
@@ -69,7 +68,7 @@ export default function SessionListPage() {
 }
 
 function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
-  const { t } = useLocale();
+  const { errorText, t } = useLocale();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ClassListResponse | null>(null);
   const [error, setError] = useState("");
@@ -101,36 +100,36 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
     <>
       <section
         className="session-panel"
-        aria-label="Class selection"
+        aria-label={t("Class selection")}
         aria-busy={loading}
       >
         <p>
           {teacher
-            ? t("Your assigned classes", "Lớp bạn phụ trách")
-            : t("All active classes", "Tất cả lớp đang hoạt động")}
+            ? t("Your assigned classes")
+            : t("All active classes")}
         </p>
         {loading ? (
-          <p role="status">{t("Loading classes…", "Đang tải lớp học…")}</p>
+          <p role="status">{t("Loading classes…")}</p>
         ) : error ? (
           <div role="alert">
-            <p>{error}</p>
+            <p>{errorText(error)}</p>
             <button onClick={() => setRetry((value) => value + 1)}>
-              {t("Retry classes", "Tải lại danh sách lớp")}
+              {t("Retry classes")}
             </button>
           </div>
         ) : (
           data && (
             <>
               <label className="session-field">
-                Class
+                {t("Class")}
                 <select
-                  aria-label="Class"
+                  aria-label={t("Class")}
                   value={classId}
                   onChange={(event) => {
                     if (confirmNavigation()) setClassId(event.target.value);
                   }}
                 >
-                  <option value="">{t("Choose a class", "Chọn lớp")}</option>
+                  <option value="">{t("Choose a class")}</option>
                   {data.items.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name} · {item.teacher.user.fullName}
@@ -142,7 +141,6 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                 <p role="status">
                   {t(
                     "No active classes are available.",
-                    "Chưa có lớp đang hoạt động.",
                   )}
                 </p>
               )}
@@ -156,10 +154,10 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                       setPage(page - 1);
                     }}
                   >
-                    Previous classes
+                    {t("Previous classes")}
                   </button>
                   <span>
-                    Class page {page} of {data.pagination.totalPages}
+                    {t("Class page")}{" "}{page}{" "}{t("of")}{" "}{data.pagination.totalPages}
                   </span>
                   <button
                     disabled={page >= data.pagination.totalPages}
@@ -169,7 +167,7 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                       setPage(page + 1);
                     }}
                   >
-                    Next classes
+                    {t("Next classes")}
                   </button>
                 </div>
               )}
@@ -181,14 +179,14 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
         <ClassSessions key={classId} token={token} classId={classId} />
       ) : (
         !loading &&
-        !error && <p role="status">Select a class to view its sessions.</p>
+        !error && <p role="status">{t("Select a class to view its sessions.")}</p>
       )}
     </>
   );
 }
 
 function ClassSessions({ token, classId }: { token: string; classId: string }) {
-  const { t } = useLocale();
+  const { errorText, t } = useLocale();
   const [status, setStatus] = useState<SessionStatus | "">("");
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
@@ -225,14 +223,14 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
   return (
     <section
       className="session-panel"
-      aria-label={t("Sessions", "Danh sách buổi học")}
+      aria-label={t("Sessions")}
     >
       <div className="session-toolbar">
-        <h3>{t("Sessions", "Danh sách buổi học")}</h3>
+        <h3>{t("Sessions")}</h3>
         <label className="session-field">
-          Status
+          {t("Status")}
           <select
-            aria-label="Status"
+            aria-label={t("Status")}
             value={status}
             onChange={(event) => {
               if (!confirmNavigation()) return;
@@ -241,25 +239,25 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
               setSelected(null);
             }}
           >
-            <option value="">All statuses</option>
-            <option value="SCHEDULED">SCHEDULED</option>
-            <option value="COMPLETED">COMPLETED</option>
-            <option value="CANCELLED">CANCELLED</option>
+            <option value="">{t("All statuses")}</option>
+            <option value="SCHEDULED">{t("SCHEDULED")}</option>
+            <option value="COMPLETED">{t("COMPLETED")}</option>
+            <option value="CANCELLED">{t("CANCELLED")}</option>
           </select>
         </label>
       </div>
       <p className="session-muted">
-        Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+        {t("Times shown in")}{" "}{Intl.DateTimeFormat().resolvedOptions().timeZone}.
       </p>
       <div aria-busy={loading}>
         {loading && (
-          <p role="status">{t("Loading sessions…", "Đang tải buổi học…")}</p>
+          <p role="status">{t("Loading sessions…")}</p>
         )}
         {!loading && error && (
           <div role="alert">
-            <p>{error}</p>
+            <p>{errorText(error)}</p>
             <button onClick={() => setRetry((value) => value + 1)}>
-              Retry sessions
+              {t("Retry sessions")}
             </button>
           </div>
         )}
@@ -268,18 +266,18 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
             {data.items.length === 0 ? (
               <p role="status">
                 {status
-                  ? "No sessions match this status."
-                  : "No sessions have been scheduled for this class."}
+                  ? t("No sessions match this status.")
+                  : t("No sessions have been scheduled for this class.")}
               </p>
             ) : (
               <div className="session-table-scroll">
                 <table>
                   <thead>
                     <tr>
-                      <th scope="col">Date and time</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Attendance records</th>
-                      <th scope="col">Selection</th>
+                      <th scope="col">{t("Date and time")}</th>
+                      <th scope="col">{t("Status")}</th>
+                      <th scope="col">{t("Attendance records")}</th>
+                      <th scope="col">{t("Selection")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -290,7 +288,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
                           <span
                             className={`session-status session-status-${session.status.toLowerCase()}`}
                           >
-                            {session.status}
+                            {t(session.status)}
                           </span>
                         </td>
                         <td>{session.attendanceCount}</td>
@@ -307,8 +305,8 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
                             }}
                           >
                             {selected?.id === session.id
-                              ? "Selected"
-                              : "Select session"}
+                              ? t("Selected")
+                              : t("Select session")}
                           </button>
                         </td>
                       </tr>
@@ -326,10 +324,10 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
                   setSelected(null);
                 }}
               >
-                Previous sessions
+                {t("Previous sessions")}
               </button>
               <span>
-                {data.pagination.total} sessions · Page {page} of{" "}
+                {data.pagination.total}{" "}{t("sessions · Page")}{" "}{page}{" "}{t("of")}{" "}
                 {Math.max(1, data.pagination.totalPages)}
               </span>
               <button
@@ -340,7 +338,7 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
                   setSelected(null);
                 }}
               >
-                Next sessions
+                {t("Next sessions")}
               </button>
             </div>
           </>
@@ -349,24 +347,24 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
       {selected && !loading && !error && (
         <aside
           className="session-selection"
-          aria-label={t("Selected session", "Buổi học đã chọn")}
+          aria-label={t("Selected session")}
         >
-          <h3>{t("Selected session", "Buổi học đã chọn")}</h3>
+          <h3>{t("Selected session")}</h3>
           <p>
-            {sessionTime(selected)} · {selected.status}
+            {sessionTime(selected)} · {t(selected.status)}
           </p>
-          <p className="session-muted">Session ID: {selected.id}</p>
+          <p className="session-muted">{t("Session ID:")}{" "}{selected.id}</p>
           <p>
             {selected.status === "CANCELLED"
-              ? "This session is cancelled. Attendance cannot be recorded."
-              : "View attendance for the selected session below."}
+              ? t("This session is cancelled. Attendance cannot be recorded.")
+              : t("View attendance for the selected session below.")}
           </p>
           <button
             onClick={() => {
               if (confirmNavigation()) setSelected(null);
             }}
           >
-            Clear selection
+            {t("Clear selection")}
           </button>
           <SessionAttendanceTable
             key={selected.id}

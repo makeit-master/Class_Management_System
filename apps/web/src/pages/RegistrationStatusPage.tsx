@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/i18n";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -22,6 +23,7 @@ export default function RegistrationStatusPage({
 }: {
   pending?: boolean;
 }) {
+  const { errorText, t } = useLocale();
   const { profile, loading, error, setProfile } = useRegistrationProfile();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -84,7 +86,7 @@ export default function RegistrationStatusPage({
   if (loading || verifying)
     return (
       <p role="status">
-        {verifying ? "Verifying your email…" : "Loading registration status…"}
+        {verifying ? t("Verifying your email…") : t("Loading registration status…")}
       </p>
     );
   if (profile && profilePath(profile) !== route.pathname)
@@ -112,38 +114,38 @@ export default function RegistrationStatusPage({
         </div>
         <h1>
           {emailPending
-            ? "Check your email"
+            ? t("Check your email")
             : approved
-              ? "You're approved"
+              ? t("You're approved")
               : rejected
-                ? "Registration not approved"
-                : "You're on the list"}
+                ? t("Registration not approved")
+                : t("You're on the list")}
         </h1>
         <p className="cf-auth__intro">
           {emailPending
-            ? "If registration is available, we've sent you a verification link. Open it to verify your email before your administrator reviews your account."
+            ? t("If registration is available, we've sent you a verification link. Open it to verify your email before your administrator reviews your account.")
             : approved
-              ? "Your administrator has approved your account. Sign in to start using ClassFlow."
+              ? t("Your administrator has approved your account. Sign in to start using ClassFlow.")
               : rejected
-                ? "Your registration was not approved. Please contact your school administrator for more information."
-                : "Your profile is complete and awaiting administrator approval. You're all set for now."}
+                ? t("Your registration was not approved. Please contact your school administrator for more information.")
+                : t("Your profile is complete and awaiting administrator approval. You're all set for now.")}
         </p>
         {!emailPending && !approved && !rejected && (
           <div className="cf-auth__steps">
             <p>
-              <CheckCircle2 size={17} /> Profile submitted
+              <CheckCircle2 size={17} /> {" "}{t("Profile submitted")}
             </p>
             <p>
-              <CheckCircle2 size={17} /> Email verified
+              <CheckCircle2 size={17} /> {" "}{t("Email verified")}
             </p>
             <p>
-              <Clock3 size={17} /> Administrator review in progress
+              <Clock3 size={17} /> {" "}{t("Administrator review in progress")}
             </p>
           </div>
         )}
         {message && (
           <p role="alert" className="cf-login__error">
-            {message}
+            {errorText(message)}
           </p>
         )}
         {profile && !approved && (
@@ -152,7 +154,7 @@ export default function RegistrationStatusPage({
             disabled={busy}
             onClick={refresh}
           >
-            {busy ? "Checking…" : "Refresh status"}
+            {busy ? t("Checking…") : t("Refresh status")}
           </button>
         )}
         {sent && !profile && (
@@ -161,14 +163,14 @@ export default function RegistrationStatusPage({
             to="/registration-status"
             state={null}
           >
-            Check registration status
+            {t("Check registration status")}
           </Link>
         )}
         <Link
           className={approved ? "cf-login__submit" : "cf-auth__back"}
           to="/login"
         >
-          Back to sign in
+          {t("Back to sign in")}
         </Link>
         {profile && (
           <button
@@ -179,25 +181,25 @@ export default function RegistrationStatusPage({
               navigate("/registration-status", { replace: true });
             }}
           >
-            Check another account
+            {t("Check another account")}
           </button>
         )}
       </div>
     );
   return (
     <>
-      <h1>{pending ? "Check your approval status" : "Registration status"}</h1>
+      <h1>{pending ? t("Check your approval status") : t("Registration status")}</h1>
       <p className="cf-auth__intro">
-        Sign in securely to see where your registration stands.
+        {t("Sign in securely to see where your registration stands.")}
       </p>
       {(error || message) && (
         <p role="alert" className="cf-login__error">
-          {message || error}
+          {errorText(message || error)}
         </p>
       )}
       <form onSubmit={check} autoComplete="on">
         <label className="cf-auth__field" htmlFor="status-email">
-          Email address
+          {t("Email address")}
           <input
             id="status-email"
             name="email"
@@ -209,32 +211,32 @@ export default function RegistrationStatusPage({
           />
         </label>
         <label className="cf-auth__field" htmlFor="status-password">
-          Password
+          {t("Password")}
           <input
             id="status-password"
             name="password"
             type="password"
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder={t("Enter your password")}
             required
             disabled={busy}
           />
         </label>
         <button className="cf-login__submit" disabled={busy}>
-          {busy ? "Checking…" : "Check status"}
+          {busy ? t("Checking…") : t("Check status")}
           <ArrowRight size={16} />
         </button>
       </form>
       <div className="cf-auth__divider">
-        <span>or continue with</span>
+        <span>{t("or continue with")}</span>
       </div>
       <GoogleSignIn />
       <p className="cf-auth__links">
-        <Link to="/login">Back to sign in</Link>
+        <Link to="/login">{t("Back to sign in")}</Link>
       </p>
       <p className="cf-login__security">
         <ShieldCheck size={14} />
-        Your profile is visible only to authorized administrators.
+        {t("Your profile is visible only to authorized administrators.")}
       </p>
     </>
   );

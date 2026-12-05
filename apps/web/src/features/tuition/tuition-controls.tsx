@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 export function LoadState({
   error,
   loading,
@@ -7,16 +8,17 @@ export function LoadState({
   loading: boolean;
   retry: () => void;
 }) {
+  const { errorText, t } = useLocale();
   if (error)
     return (
       <div className="tuition-error" role="alert">
-        {error}{" "}
+        {errorText(error)}{" "}
         <button type="button" onClick={retry}>
-          Retry
+          {t("Retry")}
         </button>
       </div>
     );
-  return loading ? <p role="status">Loading…</p> : null;
+  return loading ? <p role="status">{t("Loading…")}</p> : null;
 }
 
 export function Pagination({
@@ -28,6 +30,7 @@ export function Pagination({
   totalPages: number;
   onPage: (page: number) => void;
 }) {
+  const { t } = useLocale();
   if (totalPages < 2 && page <= 1) return null;
   return (
     <div className="tuition-actions">
@@ -36,17 +39,17 @@ export function Pagination({
         onClick={() => onPage(page - 1)}
         disabled={page <= 1}
       >
-        Previous
+        {t("Previous")}
       </button>
       <span>
-        Page {page} of {Math.max(totalPages, 1)}
+        {t("Page")}{" "}{page}{" "}{t("of")}{" "}{Math.max(totalPages, 1)}
       </span>
       <button
         type="button"
         onClick={() => onPage(page + 1)}
         disabled={page >= totalPages}
       >
-        Next
+        {t("Next")}
       </button>
     </div>
   );

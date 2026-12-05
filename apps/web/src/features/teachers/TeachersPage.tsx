@@ -29,7 +29,7 @@ const blank = {
   password: "",
 };
 export default function TeachersPage() {
-  const { t } = useLocale();
+  const { errorText, t: translate } = useLocale();
   const { token, user } = useAuth();
   const [data, setData] = useState<Directory | null>(null);
   const [query, setQuery] = useState("");
@@ -76,7 +76,7 @@ export default function TeachersPage() {
   if (user?.role !== "ADMIN")
     return (
       <div className="teachers-empty">
-        Teacher management is available to administrators only.
+        {translate("Teacher management is available to administrators only.")}
       </div>
     );
   function begin(t: Teacher | null) {
@@ -149,26 +149,23 @@ export default function TeachersPage() {
   return (
     <div className="teachers-page">
       <PageToolbar
-        title={t("Our teaching community", "Đội ngũ giáo viên")}
-        subtitle={t(
-          "Passionate educators. Lasting impact.",
-          "Quản lý hồ sơ và tài khoản giáo viên.",
-        )}
+        title={translate("Our teaching community")}
+        subtitle={translate("Passionate educators. Lasting impact.")}
       >
         <button
           className="teachers-btn teachers-btn-primary"
           onClick={() => begin(null)}
         >
           <Plus size={17} />
-          {t("Add Teacher", "Thêm giáo viên")}
+          {translate("Add Teacher")}
         </button>
       </PageToolbar>
       <div className="teachers-toolbar">
         <label className="teachers-search">
           <Search size={17} />
           <input
-            aria-label="Search teachers"
-            placeholder="Search teachers, subjects, emails..."
+            aria-label={translate("Search teachers")}
+            placeholder={translate("Search teachers, subjects, emails...")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -177,22 +174,20 @@ export default function TeachersPage() {
           />
         </label>
         <span className="teachers-results">
-          {data?.pagination.total ?? 0} teachers
+          {data?.pagination.total ?? 0} {translate("teachers")}
         </span>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{translate(message)}</p>}
       {error && (
         <div role="alert">
-          {error}{" "}
+          {errorText(error)}{" "}
           <button className={button} onClick={() => setRefresh((v) => v + 1)}>
-            Retry
+            {translate("Retry")}
           </button>
         </div>
       )}
       {loading ? (
-        <p role="status">
-          {t("Loading teachers...", "Đang tải danh sách giáo viên…")}
-        </p>
+        <p role="status">{translate("Loading teachers...")}</p>
       ) : (
         !error && (
           <>
@@ -203,7 +198,9 @@ export default function TeachersPage() {
                     className={`teachers-status ${t.user.isActive ? "" : "is-busy"}`}
                   >
                     <span />
-                    {t.user.isActive ? "Active" : "Inactive"}
+                    {t.user.isActive
+                      ? translate("Active")
+                      : translate("Inactive")}
                   </div>
                   <div className="teachers-avatar">
                     {t.user.fullName
@@ -214,30 +211,32 @@ export default function TeachersPage() {
                   </div>
                   <h3>{t.user.fullName}</h3>
                   <p className="teachers-subject">
-                    {t.subject || "Subject not provided"}
+                    {t.subject || translate("Subject not provided")}
                   </p>
                   <p className="teachers-subject">
-                    {t.employeeCode || "No employee code"}
+                    {t.employeeCode || translate("No employee code")}
                   </p>
                   <div className="teachers-stats">
                     <div>
                       <strong>
                         {t.classes.filter((c) => !c.archivedAt).length}
                       </strong>
-                      <span>Active classes</span>
+                      <span>{translate("Active classes")}</span>
                     </div>
                     <div>
                       <strong>{t.classes.length}</strong>
-                      <span>Total classes</span>
+                      <span>{translate("Total classes")}</span>
                     </div>
                   </div>
                   <div className="teachers-card-actions">
                     <button className={button} onClick={() => profile(t)}>
-                      View profile
+                      {translate("View profile")}
                     </button>
                     <button
                       className="teachers-icon-btn"
-                      aria-label={`Edit ${t.user.fullName}`}
+                      aria-label={translate("Edit {name}", {
+                        name: t.user.fullName,
+                      })}
                       onClick={() => begin(t)}
                     >
                       <Pencil size={16} />
@@ -248,8 +247,8 @@ export default function TeachersPage() {
             </div>
             {data?.items.length === 0 && (
               <div className="teachers-empty">
-                <h3>{t("No teachers found", "Không tìm thấy giáo viên")}</h3>
-                <p>Try another search or add a teacher.</p>
+                <h3>{translate("No teachers found")}</h3>
+                <p>{translate("Try another search or add a teacher.")}</p>
               </div>
             )}
             <div className="teachers-modal-actions">
@@ -258,17 +257,18 @@ export default function TeachersPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
               >
-                Previous
+                {translate("Previous")}
               </button>
               <span>
-                Page {page} of {Math.max(1, data?.pagination.totalPages ?? 1)}
+                {translate("Page")} {page} {translate("of")}{" "}
+                {Math.max(1, data?.pagination.totalPages ?? 1)}
               </span>
               <button
                 className={button}
                 disabled={page >= (data?.pagination.totalPages ?? 1)}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next
+                {translate("Next")}
               </button>
             </div>
           </>
@@ -294,17 +294,17 @@ export default function TeachersPage() {
               <h2 id="teacher-dialog-title">
                 {form
                   ? editing
-                    ? "Edit teacher"
-                    : "Add new teacher"
+                    ? translate("Edit teacher")
+                    : translate("Add new teacher")
                   : selected
-                    ? "Teacher profile"
+                    ? translate("Teacher profile")
                     : target?.user.isActive
-                      ? "Deactivate teacher"
-                      : "Reactivate teacher"}
+                      ? translate("Deactivate teacher")
+                      : translate("Reactivate teacher")}
               </h2>
               <button
                 className="teachers-icon-btn"
-                aria-label="Close"
+                aria-label={translate("Close")}
                 disabled={busy}
                 onClick={() => {
                   setForm(false);
@@ -320,8 +320,10 @@ export default function TeachersPage() {
               <form onSubmit={save}>
                 <p className="teachers-dialog-hint">
                   {editing
-                    ? "Update the teacher profile."
-                    : "Set an initial password (12–72 bytes). Share credentials with the teacher through a secure channel."}
+                    ? translate("Update the teacher profile.")
+                    : translate(
+                        "Set an initial password (12–72 bytes). Share credentials with the teacher through a secure channel.",
+                      )}
                 </p>
                 <div className="teachers-fields">
                   {(Object.keys(blank) as (keyof typeof blank)[])
@@ -374,13 +376,13 @@ export default function TeachersPage() {
                       </label>
                     ))}
                 </div>
-                {formError && <p role="alert">{formError}</p>}
+                {formError && <p role="alert">{errorText(formError)}</p>}
                 <div className="teachers-modal-actions">
                   <button
                     className="teachers-btn teachers-btn-primary"
                     disabled={busy}
                   >
-                    {busy ? "Saving..." : "Save teacher"}
+                    {busy ? translate("Saving...") : translate("Save teacher")}
                   </button>
                 </div>
               </form>
@@ -406,7 +408,7 @@ export default function TeachersPage() {
                   }).map(([k, v]) => (
                     <div key={k}>
                       <dt>{k}</dt>
-                      <dd>{v || "Not provided"}</dd>
+                      <dd>{v || translate("Not provided")}</dd>
                     </div>
                   ))}
                 </dl>
@@ -419,10 +421,12 @@ export default function TeachersPage() {
                       setFormError("");
                     }}
                   >
-                    {selected.user.isActive ? "Deactivate" : "Reactivate"}
+                    {selected.user.isActive
+                      ? translate("Deactivate")
+                      : translate("Reactivate")}
                   </button>
                   <button className={button} onClick={() => begin(selected)}>
-                    Edit teacher
+                    {translate("Edit teacher")}
                   </button>
                 </div>
               </>
@@ -431,18 +435,22 @@ export default function TeachersPage() {
               <>
                 <p>
                   {target.user.isActive
-                    ? "Reassign all active classes first. Historical records will be preserved and account access will be disabled."
-                    : "Restore access using the existing account and password."}
+                    ? translate(
+                        "Reassign all active classes first. Historical records will be preserved and account access will be disabled.",
+                      )
+                    : translate(
+                        "Restore access using the existing account and password.",
+                      )}
                 </p>
                 <p>{target.user.fullName}</p>
-                {formError && <p role="alert">{formError}</p>}
+                {formError && <p role="alert">{errorText(formError)}</p>}
                 <div className="teachers-modal-actions">
                   <button
                     className="teachers-btn teachers-btn-primary"
                     disabled={busy}
                     onClick={changeStatus}
                   >
-                    {busy ? "Saving..." : "Confirm"}
+                    {busy ? translate("Saving...") : translate("Confirm")}
                   </button>
                 </div>
               </>

@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/i18n";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useAuth } from "../auth/auth-context";
@@ -23,6 +24,7 @@ function loginErrorMessage(error: unknown): string {
 }
 
 export default function LoginPage() {
+  const { errorText, t } = useLocale();
   const { login, sessionNotice, clearSessionNotice } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,20 +59,20 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1>A brighter day starts here.</h1>
+      <h1>{t("A brighter day starts here.")}</h1>
       <p className="cf-login__subtitle">
-        Welcome back. Let’s make learning flow.
+        {t("Welcome back. Let’s make learning flow.")}
       </p>
 
       {sessionMessage && (
         <p className="cf-login__help" role="status">
-          {sessionMessage}
+          {t(sessionMessage)}
         </p>
       )}
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="teacher-email">
-          Email address
+          {t("Email address")}
           <input
             id="teacher-email"
             type="email"
@@ -84,12 +86,12 @@ export default function LoginPage() {
         </label>
 
         <label htmlFor="teacher-password">
-          Password
+          {t("Password")}
           <input
             id="teacher-password"
             type="password"
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder={t("Enter your password")}
             required
             disabled={loading}
             value={password}
@@ -98,9 +100,9 @@ export default function LoginPage() {
         </label>
 
         <div className="cf-login__options">
-          <label title="Persistent login is not supported in this milestone">
+          <label title={t("Persistent login is not supported in this milestone")}>
             <input type="checkbox" disabled />
-            Remember me
+            {t("Remember me")}
           </label>
           <button
             type="button"
@@ -111,13 +113,13 @@ export default function LoginPage() {
               setError("");
             }}
           >
-            Forgot password?
+            {t("Forgot password?")}
           </button>
         </div>
 
         {error && (
           <p className="cf-login__error" role="alert">
-            {error}
+            {errorText(error)}
           </p>
         )}
         {help && (
@@ -127,23 +129,23 @@ export default function LoginPage() {
         )}
 
         <button className="cf-login__submit" type="submit" disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? t("Signing in…") : t("Sign in")}
           {!loading && <ArrowRight size={17} />}
         </button>
       </form>
 
       <div className="cf-auth__divider">
-        <span>or continue with</span>
+        <span>{t("or continue with")}</span>
       </div>
       <GoogleSignIn />
       <p className="cf-auth__links">
-        Don't have an account? <Link to="/register">Sign up</Link>
+        {t("Don't have an account?")}{" "} <Link to="/register">{t("Sign up")}</Link>
       </p>
       <p className="cf-auth__status-link">
-        <Link to="/registration-status">Check registration status</Link>
+        <Link to="/registration-status">{t("Check registration status")}</Link>
       </p>
       <p className="cf-login__security">
-        <ShieldCheck size={14} />A secure space for your school community.
+        <ShieldCheck size={14} />{t("A secure space for your school community.")}
       </p>
     </>
   );

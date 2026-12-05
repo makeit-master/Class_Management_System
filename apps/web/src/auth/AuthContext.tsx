@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/i18n";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import {
@@ -69,6 +70,7 @@ function removeStoredToken(): void {
 // ============================================================
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useLocale();
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const [token, setToken] = useState<string | null>(null);
@@ -297,7 +299,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           fontSize: "14px",
         }}
       >
-        Restoring your ClassFlow session...
+        {t("Restoring your ClassFlow session...")}
       </div>
     );
   }

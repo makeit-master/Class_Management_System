@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/i18n";
 import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -15,6 +16,7 @@ export default function RegistrationPage({
 }: {
   complete?: boolean;
 }) {
+  const { errorText, t } = useLocale();
   const { profile, loading, error } = useRegistrationProfile();
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Fields>({});
@@ -104,7 +106,7 @@ export default function RegistrationPage({
     required = true,
   ) => (
     <label className="cf-auth__field" htmlFor={`reg-${name}`}>
-      {label}
+      {t(label)}
       <input
         aria-label={label}
         id={`reg-${name}`}
@@ -143,29 +145,29 @@ export default function RegistrationPage({
       />
       {name === "password" && (
         <span className="cf-auth__hint">
-          At least 12 characters. Up to 72 UTF-8 bytes.
+          {t("At least 12 characters. Up to 72 UTF-8 bytes.")}
         </span>
       )}
       {errors[name] && (
         <span id={`error-${name}`} className="cf-login__error">
-          {errors[name][0]}
+          {errorText(errors[name][0])}
         </span>
       )}
     </label>
   );
 
-  if (complete && loading) return <p role="status">Loading your profile…</p>;
+  if (complete && loading) return <p role="status">{t("Loading your profile…")}</p>;
   if (complete && !profile)
     return (
       <>
-        <h1>Complete your profile</h1>
+        <h1>{t("Complete your profile")}</h1>
         <p className="cf-auth__intro">
           {error ||
-            "Continue with Google to securely access your registration."}
+            t("Continue with Google to securely access your registration.")}
         </p>
         <GoogleSignIn />
         <p className="cf-auth__links">
-          <Link to="/login">Back to sign in</Link>
+          <Link to="/login">{t("Back to sign in")}</Link>
         </p>
       </>
     );
@@ -178,51 +180,51 @@ export default function RegistrationPage({
   return (
     <>
       <header className="cf-auth__heading">
-        <h1>{complete ? "Complete your profile" : "Create your account"}</h1>
+        <h1>{complete ? t("Complete your profile") : t("Create your account")}</h1>
         <p className="cf-auth__intro">
           {complete
-            ? "Just a few more details before your administrator reviews your account."
-            : "Join your school community. A better school day starts here."}
+            ? t("Just a few more details before your administrator reviews your account.")
+            : t("Join your school community. A better school day starts here.")}
         </p>
       </header>
       {!complete && (
         <div className="cf-auth__social-row">
           <GoogleSignIn />
           <div className="cf-auth__divider">
-            <span>or sign up with email</span>
+            <span>{t("or sign up with email")}</span>
           </div>
         </div>
       )}
       {complete && (
         <p className="cf-auth__identity">
-          Signed in as <strong>{profile?.email}</strong> · Google account
+          {t("Signed in as")}{" "} <strong>{profile?.email}</strong> {" "}{t("· Google account")}
         </p>
       )}
       <form className="cf-auth__registration-form" noValidate onSubmit={submit}>
         <fieldset disabled={busy}>
-          <legend>Personal &amp; contact information</legend>
+          <legend>{t("Personal & contact information")}</legend>
           <div className="cf-auth__grid">
             {field("fullName", "Full name")}
             {field("dateOfBirth", "Date of birth", "date")}
             <label className="cf-auth__field" htmlFor="reg-gender">
-              Gender
+              {t("Gender")}
               <select
-                aria-label="Gender"
+                aria-label={t("Gender")}
                 id="reg-gender"
                 name="gender"
                 required
                 aria-invalid={!!errors.gender}
                 aria-describedby={errors.gender ? "error-gender" : undefined}
               >
-                <option value="">Select gender</option>
-                <option value="MALE">Male</option>
-                <option value="FEMALE">Female</option>
-                <option value="OTHER">Other</option>
-                <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+                <option value="">{t("Select gender")}</option>
+                <option value="MALE">{t("Male")}</option>
+                <option value="FEMALE">{t("Female")}</option>
+                <option value="OTHER">{t("Other")}</option>
+                <option value="PREFER_NOT_TO_SAY">{t("Prefer not to say")}</option>
               </select>
               {errors.gender && (
                 <span className="cf-login__error" id="error-gender">
-                  {errors.gender[0]}
+                  {errorText(errors.gender[0])}
                 </span>
               )}
             </label>
@@ -233,7 +235,7 @@ export default function RegistrationPage({
         </fieldset>
         {!complete && (
           <fieldset disabled={busy}>
-            <legend>Account security</legend>
+            <legend>{t("Account security")}</legend>
             <div className="cf-auth__grid">
               {field("password", "Password", "password")}
               {field("confirmPassword", "Confirm password", "password")}
@@ -253,42 +255,42 @@ export default function RegistrationPage({
               aria-invalid={!!errors.acceptTerms}
             />
             <span>
-              I agree to the{" "}
+              {t("I agree to the")}{" "}
               <Link target="_blank" to="/terms">
-                Terms of Service
+                {t("Terms of Service")}
               </Link>{" "}
-              and{" "}
+              {t("and")}{" "}
               <Link target="_blank" to="/privacy">
-                Privacy Policy
+                {t("Privacy Policy")}
               </Link>
               .
             </span>
           </label>
           {errors.acceptTerms && (
             <p id="error-acceptTerms" className="cf-login__error">
-              {errors.acceptTerms[0]}
+              {errorText(errors.acceptTerms[0])}
             </p>
           )}
         </div>
         {message && (
           <p role="alert" className="cf-login__error">
-            {message}
+            {errorText(message)}
           </p>
         )}
         <div className="cf-auth__form-footer">
-          <p>Your account will be reviewed by an administrator.</p>
+          <p>{t("Your account will be reviewed by an administrator.")}</p>
           <button className="cf-login__submit" disabled={busy}>
             {busy
-              ? "Submitting…"
+              ? t("Submitting…")
               : complete
-                ? "Submit profile"
-                : "Create account"}
+                ? t("Submit profile")
+                : t("Create account")}
             <ArrowRight size={16} />
           </button>
         </div>
       </form>
       <p className="cf-auth__links">
-        Already have an account? <Link to="/login">Sign in</Link>
+        {t("Already have an account?")}{" "} <Link to="/login">{t("Sign in")}</Link>
       </p>
     </>
   );

@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 
 import { dropEnrollment, EnrollmentApiError } from "./enrollment.api";
@@ -44,6 +45,7 @@ export default function DropStudentModal({
   onClose,
   onDropped,
 }: DropStudentModalProps) {
+  const { errorText, t } = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pendingRef = useRef(false);
 
@@ -109,21 +111,20 @@ export default function DropStudentModal({
           !
         </div>
 
-        <h2 id="cms-drop-title">Drop Student?</h2>
+        <h2 id="cms-drop-title">{t("Drop Student?")}</h2>
 
         <p id="cms-drop-description">
-          Are you sure you want to drop <strong>{studentName}</strong> from{" "}
+          {t("Are you sure you want to drop")}{" "} <strong>{studentName}</strong> {" "}{t("from")}{" "}
           <strong>{className}</strong>?
         </p>
 
         <div className="cms-drop-notice">
-          The enrollment will be marked as Dropped. Attendance and grade history
-          will be preserved.
+          {t("The enrollment will be marked as Dropped. Attendance and grade history will be preserved.")}
         </div>
 
         {error && (
           <div className="cms-drop-error" role="alert">
-            {error}
+            {errorText(error)}
           </div>
         )}
 
@@ -134,7 +135,7 @@ export default function DropStudentModal({
             onClick={onClose}
             disabled={submitting}
           >
-            Cancel
+            {t("Cancel")}
           </button>
 
           <button
@@ -143,7 +144,7 @@ export default function DropStudentModal({
             onClick={() => void handleConfirm()}
             disabled={submitting}
           >
-            {submitting ? "Dropping..." : "Confirm Drop"}
+            {submitting ? t("Dropping...") : t("Confirm Drop")}
           </button>
         </div>
       </div>

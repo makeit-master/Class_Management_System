@@ -86,7 +86,7 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
     );
     await page.getByRole("button", { name: "Đổi mật khẩu" }).click();
     await expect(page.getByRole("status")).toHaveText(
-      "Password changed. Sign in with your new password.",
+      "Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
     );
     await expect(page).toHaveURL(/\/login$/);
   });

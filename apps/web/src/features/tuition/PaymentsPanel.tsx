@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useCallback, useRef, useState } from "react";
 import { apiClient } from "../../lib/api-client";
 import { LoadState, Pagination } from "./tuition-controls";
@@ -44,6 +45,7 @@ function PaymentDetails({
   admin: boolean;
   onChange: (history: History) => void;
 }) {
+  const { errorText, t } = useLocale();
   const [amount, setAmount] = useState("");
   const request = useRef<{ amount: string; id: string } | null>(null);
   const action = useTuitionAction();
@@ -54,35 +56,35 @@ function PaymentDetails({
     BigInt(amount) <= BigInt(invoice.balanceVnd);
   return (
     <fieldset className="tuition-card tuition-stack" disabled={action.busy}>
-      <section aria-label="Payment history" className="tuition-stack">
+      <section aria-label={t("Payment history")} className="tuition-stack">
         <div>
           <h3>{invoice.studentNameSnapshot}</h3>
           <p>{invoice.invoiceNumber}</p>
         </div>
         <dl className="tuition-totals">
           <div>
-            <dt>Invoice total</dt>
+            <dt>{t("Invoice total")}</dt>
             <dd>{formatVnd(invoice.totalVnd)}</dd>
           </div>
           <div>
-            <dt>Paid</dt>
+            <dt>{t("Paid")}</dt>
             <dd>{formatVnd(invoice.paidVnd)}</dd>
           </div>
           <div>
-            <dt>Outstanding</dt>
+            <dt>{t("Outstanding")}</dt>
             <dd>{formatVnd(invoice.balanceVnd)}</dd>
           </div>
         </dl>
         {action.error && (
           <p className="tuition-error" role="alert">
-            {action.error}
+            {errorText(action.error)}
           </p>
         )}
-        {action.busy && <p role="status">Saving payment…</p>}
+        {action.busy && <p role="status">{t("Saving payment…")}</p>}
         {invoice.status === "VOIDED" ? (
-          <p>Voided invoice</p>
+          <p>{t("Voided invoice")}</p>
         ) : invoice.balanceVnd === "0" ? (
-          <p>Paid in full</p>
+          <p>{t("Paid in full")}</p>
         ) : (
           <form
             className="tuition-form"
@@ -113,7 +115,7 @@ function PaymentDetails({
             }}
           >
             <label>
-              Amount received (VND)
+              {t("Amount received (VND)")}
               <input
                 value={amount}
                 onChange={(event) => setAmount(event.target.value.trim())}
@@ -123,19 +125,19 @@ function PaymentDetails({
               />
             </label>
             {amount && !validAmount && (
-              <p>Enter a whole VND amount within the outstanding balance.</p>
+              <p>{t("Enter a whole VND amount within the outstanding balance.")}</p>
             )}
             <button className="tuition-primary" disabled={!validAmount}>
-              Record payment
+              {t("Record payment")}
             </button>
           </form>
         )}
-        {!invoice.payments.length && <p>No payments recorded.</p>}
+        {!invoice.payments.length && <p>{t("No payments recorded.")}</p>}
         {invoice.payments.map((payment) => (
           <article key={payment.id} className="tuition-line">
             <div className="tuition-bar">
               <strong>{formatVnd(payment.amountVnd)}</strong>
-              <span>{payment.reversedAt ? "Reversed" : "Recorded"}</span>
+              <span>{payment.reversedAt ? t("Reversed") : t("Recorded")}</span>
             </div>
             <p>
               {formatDate(payment.recordedAt)} · {payment.recordedBy.fullName}
@@ -171,7 +173,7 @@ function PaymentDetails({
                   }}
                 >
                   <label>
-                    Reversal reason
+                    {t("Reversal reason")}
                     <textarea
                       value={reason}
                       onChange={(event) => setReason(event.target.value)}
@@ -184,10 +186,10 @@ function PaymentDetails({
                       className="tuition-danger"
                       disabled={!reason.trim()}
                     >
-                      Confirm reversal
+                      {t("Confirm reversal")}
                     </button>
                     <button type="button" onClick={() => setReversing(null)}>
-                      Cancel
+                      {t("Cancel")}
                     </button>
                   </div>
                 </form>
@@ -199,7 +201,7 @@ function PaymentDetails({
                     setReversing(payment.id);
                   }}
                 >
-                  Reverse payment
+                  {t("Reverse payment")}
                 </button>
               ))}
           </article>
@@ -249,6 +251,7 @@ export default function PaymentsPanel({
   token: string;
   admin: boolean;
 }) {
+  const { t } = useLocale();
   const [month, setMonth] = useState(currentMonth);
   const [page, setPage] = useState(1);
   const [id, setId] = useState("");
@@ -265,10 +268,10 @@ export default function PaymentsPanel({
     <div className="tuition-stack">
       <section
         className="tuition-card tuition-bar"
-        aria-label="Payment filters"
+        aria-label={t("Payment filters")}
       >
         <label>
-          Payment billing month
+          {t("Payment billing month")}
           <input
             type="month"
             value={month}
@@ -286,22 +289,22 @@ export default function PaymentsPanel({
             list.reload();
           }}
         >
-          Refresh payments
+          {t("Refresh payments")}
         </button>
       </section>
       <div className="tuition-invoice-grid">
         <section
           className="tuition-card"
-          aria-label="Invoices for payment tracking"
+          aria-label={t("Invoices for payment tracking")}
         >
-          <h3>Invoices for payment tracking</h3>
+          <h3>{t("Invoices for payment tracking")}</h3>
           <LoadState
             error={list.error}
             loading={list.loading}
             retry={list.reload}
           />
           {list.data?.items.length === 0 && (
-            <p>No invoices available for this month.</p>
+            <p>{t("No invoices available for this month.")}</p>
           )}
           <ul className="tuition-list">
             {list.data?.items.map((item) => (
@@ -315,7 +318,7 @@ export default function PaymentsPanel({
                     <strong>{item.studentNameSnapshot}</strong>
                     <small>
                       {item.studentCodeSnapshot} ·{" "}
-                      {item.status === "VOIDED" ? "Voided" : "Finalized"}
+                      {item.status === "VOIDED" ? t("Voided") : t("Finalized")}
                     </small>
                   </span>
                   <strong>{formatVnd(item.totalVnd)}</strong>

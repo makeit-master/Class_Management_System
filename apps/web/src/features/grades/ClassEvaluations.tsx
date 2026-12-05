@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { confirmNavigation } from "../../lib/unsaved-changes";
@@ -51,6 +52,7 @@ async function loadRoster(
 }
 
 export function ClassEvaluations(props: Props) {
+  const { errorText, t } = useLocale();
   const { token, classId, busy, onDirty } = props;
   const [roster, setRoster] = useState<EnrollmentListItem[]>();
   const [enrollmentId, setEnrollmentId] = useState("");
@@ -86,23 +88,23 @@ export function ClassEvaluations(props: Props) {
   if (error)
     return (
       <p role="alert">
-        {error}{" "}
+        {errorText(error)}{" "}
         <button
           onClick={() => {
             setError("");
             setAttempt(attempt + 1);
           }}
         >
-          Retry
+          {t("Retry")}
         </button>
       </p>
     );
-  if (!roster) return <p role="status">Loading enrollments...</p>;
-  if (!roster.length) return <p>No students are enrolled in this class.</p>;
+  if (!roster) return <p role="status">{t("Loading enrollments...")}</p>;
+  if (!roster.length) return <p>{t("No students are enrolled in this class.")}</p>;
   return (
     <>
       <label className="gradebook-class">
-        Student
+        {t("Student")}
         <select
           value={enrollmentId}
           disabled={busy}
@@ -116,9 +118,9 @@ export function ClassEvaluations(props: Props) {
             <option key={id} value={id}>
               {student.fullName} ({student.studentCode})
               {status === "DROPPED"
-                ? " - Dropped"
+                ? t("- Dropped")
                 : student.archivedAt
-                  ? " - Archived"
+                  ? t("- Archived")
                   : ""}
             </option>
           ))}
@@ -144,6 +146,7 @@ function SessionPicker({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const { errorText, t } = useLocale();
   const [sessions, setSessions] = useState<SessionListItem[]>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -186,7 +189,7 @@ function SessionPicker({
   if (error)
     return (
       <p role="alert">
-        {error}{" "}
+        {errorText(error)}{" "}
         <button
           type="button"
           onClick={() => {
@@ -194,22 +197,22 @@ function SessionPicker({
             setAttempt(attempt + 1);
           }}
         >
-          Retry sessions
+          {t("Retry sessions")}
         </button>
       </p>
     );
-  if (!sessions) return <p role="status">Loading completed sessions...</p>;
+  if (!sessions) return <p role="status">{t("Loading completed sessions...")}</p>;
   if (!sessions.length)
-    return <p>No completed sessions during this enrollment.</p>;
+    return <p>{t("No completed sessions during this enrollment.")}</p>;
   return (
     <label>
-      Completed session
+      {t("Completed session")}
       <select
         value={value}
         required
         onChange={(event) => onChange(event.target.value)}
       >
-        <option value="">Choose a session</option>
+        <option value="">{t("Choose a session")}</option>
         {sessions.map(({ id, startsAt }) => (
           <option key={id} value={id}>
             {dateLabel(startsAt)}
@@ -228,6 +231,7 @@ function StudentEvaluation({
   setBusy,
   onDirty,
 }: Props & { enrollmentId: string }) {
+  const { errorText, t } = useLocale();
   const [history, setHistory] = useState<EvaluationHistory>();
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState("");
@@ -293,27 +297,27 @@ function StudentEvaluation({
   if (loadError)
     return (
       <p role="alert">
-        {loadError}{" "}
+        {errorText(loadError)}{" "}
         <button
           onClick={() => {
             setLoadError("");
             setAttempt(attempt + 1);
           }}
         >
-          Retry history
+          {t("Retry history")}
         </button>
       </p>
     );
-  if (!history) return <p role="status">Loading evaluation history...</p>;
+  if (!history) return <p role="status">{t("Loading evaluation history...")}</p>;
   const reversed = new Set(history.entries.map(({ reversesId }) => reversesId));
   return (
     <div className="evaluation-panel">
-      {saved && <p role="status">Entry saved.</p>}
-      {!history.writable && <p>This enrollment is read-only.</p>}
+      {saved && <p role="status">{t("Entry saved.")}</p>}
+      {!history.writable && <p>{t("This enrollment is read-only.")}</p>}
       {history.writable && !draft && (
         <div className="gradebook-actions">
           <button onClick={() => open({ kind: "EVALUATION", text: "" })}>
-            Add evaluation
+            {t("Add evaluation")}
           </button>
         </div>
       )}
@@ -325,17 +329,17 @@ function StudentEvaluation({
         >
           <fieldset className="evaluation-editor" disabled={busy}>
             <legend>
-              {draft.kind === "REVERSAL" ? "Reverse entry" : "Add evaluation"}
+              {draft.kind === "REVERSAL" ? t("Reverse entry") : t("Add evaluation")}
             </legend>
             {draft.kind === "REVERSAL" && (
               <p>
-                The original entry and your reason will stay in the history.
+                {t("The original entry and your reason will stay in the history.")}
               </p>
             )}
             {draft.kind === "EVALUATION" && (
               <>
                 <label>
-                  Evaluation context
+                  {t("Evaluation context")}
                   <select
                     value={context}
                     onChange={(event) => {
@@ -343,9 +347,9 @@ function StudentEvaluation({
                       edit({ kind: "EVALUATION", text: draft.text });
                     }}
                   >
-                    <option value="general">General</option>
-                    <option value="session">Completed session</option>
-                    <option value="period">Enrollment period</option>
+                    <option value="general">{t("General")}</option>
+                    <option value="session">{t("Completed session")}</option>
+                    <option value="period">{t("Enrollment period")}</option>
                   </select>
                 </label>
                 {context === "session" && (
@@ -361,7 +365,7 @@ function StudentEvaluation({
                 )}
                 {context === "period" && (
                   <label>
-                    Enrollment period
+                    {t("Enrollment period")}
                     <select
                       required
                       value={draft.periodId ?? ""}
@@ -372,11 +376,11 @@ function StudentEvaluation({
                         })
                       }
                     >
-                      <option value="">Choose a period</option>
+                      <option value="">{t("Choose a period")}</option>
                       {history.periods.map(({ id, startedAt, endedAt }) => (
                         <option key={id} value={id}>
-                          {dateLabel(startedAt)} to{" "}
-                          {endedAt ? dateLabel(endedAt) : "ongoing"}
+                          {dateLabel(startedAt)}{" "}{t("to")}{" "}
+                          {endedAt ? dateLabel(endedAt) : t("ongoing")}
                         </option>
                       ))}
                     </select>
@@ -385,7 +389,7 @@ function StudentEvaluation({
               </>
             )}
             <label>
-              {draft.kind === "EVALUATION" ? "Evaluation note" : "Reason"}
+              {draft.kind === "EVALUATION" ? t("Evaluation note") : t("Reason")}
               <textarea
                 value={draft.text}
                 required
@@ -396,7 +400,7 @@ function StudentEvaluation({
                 }
               />
             </label>
-            {saveError && <p role="alert">{saveError}</p>}
+            {saveError && <p role="alert">{errorText(saveError)}</p>}
             <div className="gradebook-actions">
               <button
                 className="gradebook-primary"
@@ -406,47 +410,47 @@ function StudentEvaluation({
                     (context === "period" && !draft.periodId))
                 }
               >
-                {busy ? "Saving..." : "Save entry"}
+                {busy ? t("Saving...") : t("Save entry")}
               </button>
               <button type="button" onClick={() => open()}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </fieldset>
         </form>
       )}
-      <h3>Evaluation history</h3>
-      {!history.entries.length && <p>No entries yet.</p>}
+      <h3>{t("Evaluation history")}</h3>
+      {!history.entries.length && <p>{t("No entries yet.")}</p>}
       <ul className="evaluation-history">
         {history.entries.map((entry) => (
           <li key={entry.id} id={`entry-${entry.id}`}>
             <div>
               <strong>
                 {entry.kind === "BONUS"
-                  ? `Legacy bonus +${entry.points}`
+                  ? t("Legacy bonus +{points}", { points: entry.points ?? 0 })
                   : entry.kind === "REVERSAL"
-                    ? "Reversal"
-                    : "Evaluation"}
+                    ? t("Reversal")
+                    : t("Evaluation")}
               </strong>
-              {reversed.has(entry.id) && " (reversed)"}
+              {reversed.has(entry.id) && (" " + t("(reversed)"))}
             </div>
             <p className="evaluation-note">{entry.text}</p>
             <small>
               {entry.actorName} · {dateLabel(entry.createdAt)}
             </small>
             {entry.sessionStartsAt && (
-              <p>Session on {dateLabel(entry.sessionStartsAt)}</p>
+              <p>{t("Session on")}{" "}{dateLabel(entry.sessionStartsAt)}</p>
             )}
             {entry.periodStartedAt && (
               <p>
-                Enrollment period from {dateLabel(entry.periodStartedAt)}
+                {t("Enrollment period from")}{" "}{dateLabel(entry.periodStartedAt)}
                 {entry.periodEndedAt
                   ? ` to ${dateLabel(entry.periodEndedAt)}`
-                  : " (open when recorded)"}
+                  : t("(open when recorded)")}
               </p>
             )}
             {entry.reversesId && (
-              <a href={`#entry-${entry.reversesId}`}>Original entry</a>
+              <a href={`#entry-${entry.reversesId}`}>{t("Original entry")}</a>
             )}
             {history.writable &&
               !draft &&
@@ -457,7 +461,7 @@ function StudentEvaluation({
                     open({ kind: "REVERSAL", text: "", reversesId: entry.id })
                   }
                 >
-                  Reverse entry
+                  {t("Reverse entry")}
                 </button>
               )}
           </li>

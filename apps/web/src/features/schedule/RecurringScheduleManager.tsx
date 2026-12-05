@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { ClassRecord } from "../../classes/class-api";
@@ -42,6 +43,7 @@ export default function RecurringScheduleManager({
   onClose,
   onGenerated,
 }: Props) {
+  const { errorText, t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const busyRef = useRef(false);
 
@@ -172,7 +174,7 @@ export default function RecurringScheduleManager({
   async function removeSchedule(item: RecurringSchedule) {
     if (busyRef.current) return;
 
-    if (!window.confirm("Delete this recurring schedule?")) {
+    if (!window.confirm(t("Delete this recurring schedule?"))) {
       return;
     }
 
@@ -194,7 +196,7 @@ export default function RecurringScheduleManager({
       ? "Reactivate this schedule?"
       : "Deactivate this schedule? Existing sessions will be preserved.";
 
-    if (!window.confirm(message)) return;
+    if (!window.confirm(t(message))) return;
 
     await run(async () => {
       setPreview(null);
@@ -238,7 +240,7 @@ export default function RecurringScheduleManager({
       return;
     }
 
-    if (!dryRun && !window.confirm("Generate sessions for this date range?"))
+    if (!dryRun && !window.confirm(t("Generate sessions for this date range?")))
       return;
 
     await run(async () => {
@@ -253,7 +255,7 @@ export default function RecurringScheduleManager({
       setPreview(result);
 
       if (!dryRun) {
-        setNotice(`${result.created} session(s) created.`);
+        setNotice(t("{count} session(s) created.", { count: result.created }));
         onGenerated();
       }
     });
@@ -273,17 +275,17 @@ export default function RecurringScheduleManager({
     >
       <button
         className="sc-close"
-        aria-label="Close schedule manager"
+        aria-label={t("Close schedule manager")}
         disabled={busy}
         onClick={close}
       >
         ×
       </button>
 
-      <h2 id="sc-manager-title">Manage recurring schedules</h2>
+      <h2 id="sc-manager-title">{t("Manage recurring schedules")}</h2>
 
       <label>
-        Class
+        {t("Class")}
         <select
           value={classId}
           disabled={busy}
@@ -304,32 +306,32 @@ export default function RecurringScheduleManager({
       </label>
 
       <section className="sc-manager-section">
-        <h3>Recurring schedules</h3>
+        <h3>{t("Recurring schedules")}</h3>
 
-        {loading && <p role="status">Loading schedules...</p>}
+        {loading && <p role="status">{t("Loading schedules...")}</p>}
 
         {loadError && (
           <>
             <p className="sc-error" role="alert">
-              {loadError}
+              {errorText(loadError)}
             </p>
             <button
               className="sc-secondary"
               onClick={() => setRefreshKey((n) => n + 1)}
             >
-              Retry
+              {t("Retry")}
             </button>
           </>
         )}
 
         {!loading && !loadError && schedules.length === 0 && (
-          <p className="sc-empty">No recurring schedules.</p>
+          <p className="sc-empty">{t("No recurring schedules.")}</p>
         )}
 
         {schedules.map((item) => (
           <div className="sc-manager-item" key={item.id}>
             <div>
-              <strong>{WEEKDAYS[item.dayOfWeek - 1]}</strong>
+              <strong>{t(WEEKDAYS[item.dayOfWeek - 1])}</strong>
               <p>
                 {item.startTime} – {item.endTime}
               </p>
@@ -338,9 +340,9 @@ export default function RecurringScheduleManager({
                   item.isActive ? "sc-active" : "sc-inactive"
                 }`}
               >
-                {item.isActive ? "Active" : "Inactive"}
+                {item.isActive ? t("Active") : t("Inactive")}
               </span>
-              <small>{item.room ?? "Default class room"}</small>
+              <small>{item.room ?? t("Default class room")}</small>
             </div>
 
             <div className="sc-manager-actions">
@@ -353,7 +355,7 @@ export default function RecurringScheduleManager({
                   setError("");
                 }}
               >
-                Edit
+                {t("Edit")}
               </button>
 
               <button
@@ -361,7 +363,7 @@ export default function RecurringScheduleManager({
                 disabled={unavailable}
                 onClick={() => void toggleScheduleStatus(item)}
               >
-                {item.isActive ? "Deactivate" : "Reactivate"}
+                {item.isActive ? t("Deactivate") : t("Reactivate")}
               </button>
 
               <button
@@ -369,7 +371,7 @@ export default function RecurringScheduleManager({
                 disabled={unavailable}
                 onClick={() => void removeSchedule(item)}
               >
-                Delete
+                {t("Delete")}
               </button>
             </div>
           </div>
@@ -377,11 +379,11 @@ export default function RecurringScheduleManager({
       </section>
 
       <section className="sc-manager-section">
-        <h3>{editing ? "Edit schedule" : "Add schedule"}</h3>
+        <h3>{editing ? t("Edit schedule") : t("Add schedule")}</h3>
 
         <form key={formKey} onSubmit={saveSchedule}>
           <label>
-            Day of week
+            {t("Day of week")}
             <select
               name="dayOfWeek"
               defaultValue={editing?.dayOfWeek ?? 1}
@@ -389,7 +391,7 @@ export default function RecurringScheduleManager({
             >
               {WEEKDAYS.map((day, index) => (
                 <option key={day} value={index + 1}>
-                  {day}
+                  {t(day)}
                 </option>
               ))}
             </select>
@@ -397,7 +399,7 @@ export default function RecurringScheduleManager({
 
           <div className="sc-form-row">
             <label>
-              Start time
+              {t("Start time")}
               <input
                 type="time"
                 name="startTime"
@@ -408,7 +410,7 @@ export default function RecurringScheduleManager({
             </label>
 
             <label>
-              End time
+              {t("End time")}
               <input
                 type="time"
                 name="endTime"
@@ -420,11 +422,11 @@ export default function RecurringScheduleManager({
           </div>
 
           <label>
-            Room (optional)
+            {t("Room (optional)")}
             <input
               name="room"
               maxLength={80}
-              placeholder="Use default class room"
+              placeholder={t("Use default class room")}
               defaultValue={editing?.room ?? ""}
               disabled={unavailable}
             />
@@ -436,7 +438,7 @@ export default function RecurringScheduleManager({
               className="sc-primary"
               disabled={unavailable || !classId}
             >
-              {editing ? "Save changes" : "Add schedule"}
+              {editing ? t("Save changes") : t("Add schedule")}
             </button>
 
             {editing && (
@@ -446,7 +448,7 @@ export default function RecurringScheduleManager({
                 disabled={busy}
                 onClick={resetForm}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             )}
           </div>
@@ -454,11 +456,11 @@ export default function RecurringScheduleManager({
       </section>
 
       <section className="sc-manager-section">
-        <h3>Generate sessions</h3>
+        <h3>{t("Generate sessions")}</h3>
 
         <div className="sc-form-row">
           <label>
-            From
+            {t("From")}
             <input
               type="date"
               value={from}
@@ -471,7 +473,7 @@ export default function RecurringScheduleManager({
           </label>
 
           <label>
-            To
+            {t("To")}
             <input
               type="date"
               value={to}
@@ -496,7 +498,7 @@ export default function RecurringScheduleManager({
             }
             onClick={() => void generate(true)}
           >
-            Preview
+            {t("Preview")}
           </button>
 
           <button
@@ -510,19 +512,19 @@ export default function RecurringScheduleManager({
             }
             onClick={() => void generate(false)}
           >
-            Generate sessions
+            {t("Generate sessions")}
           </button>
         </div>
 
         {preview && (
           <div className="sc-generation-preview">
             <p>
-              To create: {preview.summary.toCreate}
-              {" · "}Skipped: {preview.summary.skipped}
-              {" · "}Conflicts: {preview.summary.conflicts}
+              {t("To create:")}{" "}{preview.summary.toCreate}
+              {" · "}{t("Skipped:")}{" "}{preview.summary.skipped}
+              {" · "}{t("Conflicts:")}{" "}{preview.summary.conflicts}
             </p>
 
-            {!preview.dryRun && <p>Created: {preview.created}</p>}
+            {!preview.dryRun && <p>{t("Created:")}{" "}{preview.created}</p>}
 
             {preview.items.map((item) => (
               <div
@@ -538,7 +540,7 @@ export default function RecurringScheduleManager({
                       minute: "2-digit",
                     })}
                     {" · "}
-                    {item.room ?? "Unassigned"}
+                    {item.room ?? t("Unassigned")}
                   </p>
                   {item.reason && <small>{item.reason}</small>}
                 </div>
@@ -554,15 +556,15 @@ export default function RecurringScheduleManager({
         )}
       </section>
 
-      {busy && <p role="status">Processing...</p>}
+      {busy && <p role="status">{t("Processing...")}</p>}
       {error && (
         <p className="sc-error" role="alert">
-          {error}
+          {errorText(error)}
         </p>
       )}
       {notice && (
         <p className="sc-status" role="status">
-          {notice}
+          {t(notice)}
         </p>
       )}
     </dialog>

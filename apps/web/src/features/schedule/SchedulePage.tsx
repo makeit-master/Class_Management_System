@@ -43,8 +43,6 @@ const shift = (d: Date, n: number) =>
 
 const monday = (d: Date) => shift(d, -((d.getDay() + 6) % 7));
 
-const pretty = (d: Date, options: Intl.DateTimeFormatOptions) =>
-  d.toLocaleDateString("en-GB", options);
 
 function vietnamDateTime(value: string | Date): string {
   return new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000).toISOString();
@@ -79,7 +77,8 @@ function toLesson(session: CalendarSession): Lesson {
 }
 
 export default function SchedulePage() {
-  const { t } = useLocale();
+  const { errorText, t, locale } = useLocale();
+  const pretty = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(locale, options);
   const { token, user, isInitializing } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const [cursor, setCursor] = useState(vietnamToday);
@@ -399,7 +398,7 @@ export default function SchedulePage() {
     )
       return;
 
-    if (!window.confirm("Cancel this lesson?")) return;
+    if (!window.confirm(t("Cancel this lesson?"))) return;
 
     savingRef.current = true;
     setSubmitting(true);
@@ -482,13 +481,13 @@ export default function SchedulePage() {
         <span
           className={`sc-session-status sc-session-${l.status.toLowerCase()}`}
         >
-          {l.status}
+          {t(l.status)}
         </span>
       </button>
     );
   }
   return (
-    <section className="sc-page" aria-label="Teaching schedule">
+    <section className="sc-page" aria-label={t("Teaching schedule")}>
       <PageToolbar
         title={
           view === "Week"
@@ -501,7 +500,7 @@ export default function SchedulePage() {
                 year: "numeric",
               })
         }
-        subtitle={t("Make room for great things.", "Xem lịch học theo ngày, tuần hoặc tháng.")}
+        subtitle={t("Make room for great things.")}
       >
         {token && isAdmin && (
           <button
@@ -513,7 +512,7 @@ export default function SchedulePage() {
               setNotice("");
             }}
           >
-            ＋ Add lesson
+            {t("＋ Add lesson")}
           </button>
         )}
         {token && isAdmin && (
@@ -522,19 +521,19 @@ export default function SchedulePage() {
             disabled={classes.length === 0}
             onClick={() => setManaging(true)}
           >
-            {t("Manage schedules", "Quản lý lịch học")}
+            {t("Manage schedules")}
           </button>
         )}
         <div className="sc-period">
-          <button aria-label={t("Previous period", "Khoảng thời gian trước")} onClick={() => navigate(-1)}>
+          <button aria-label={t("Previous period")} onClick={() => navigate(-1)}>
             ‹
           </button>
-          <button aria-label={t("Next period", "Khoảng thời gian sau")} onClick={() => navigate(1)}>
+          <button aria-label={t("Next period")} onClick={() => navigate(1)}>
             ›
           </button>
-          <button onClick={() => setCursor(vietnamToday())}>{t("Today", "Hôm nay")}</button>
+          <button onClick={() => setCursor(vietnamToday())}>{t("Today")}</button>
         </div>
-        <div className="sc-tabs" role="group" aria-label={t("Calendar view", "Chế độ xem lịch")}>
+        <div className="sc-tabs" role="group" aria-label={t("Calendar view")}>
           {(["Day", "Week", "Month"] as View[]).map((v) => (
             <button
               key={v}
@@ -549,21 +548,21 @@ export default function SchedulePage() {
       <div className="sc-calendar">
         <div className="sc-filters">
           <label>
-            <span className="sc-sr">Search lessons</span>
+            <span className="sc-sr">{t("Search lessons")}</span>
             <input
               type="search"
-              placeholder={t("Search lessons, rooms…", "Tìm buổi học hoặc phòng học…")}
+              placeholder={t("Search lessons, rooms…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <label>
-            <span className="sc-sr">Filter class</span>
+            <span className="sc-sr">{t("Filter class")}</span>
             <select
               value={classId}
               onChange={(event) => setClassId(event.target.value)}
             >
-              <option value="">{t("All classes", "Tất cả lớp học")}</option>
+              <option value="">{t("All classes")}</option>
               {classes.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
@@ -572,38 +571,38 @@ export default function SchedulePage() {
             </select>
           </label>
           {!calendarLoading && token && !loadError && (
-            <span>{visible.length} lessons in view</span>
+            <span>{visible.length}{" "}{t("lessons in view")}</span>
           )}
         </div>
         {calendarLoading && (
           <p className="sc-empty" role="status">
-            {t("Loading calendar…", "Đang tải lịch học…")}
+            {t("Loading calendar…")}
           </p>
         )}
         {!isInitializing && !token && (
           <p className="sc-empty" role="status">
-            Sign in to view the calendar.
+            {t("Sign in to view the calendar.")}
           </p>
         )}
         {token && loadError && (
           <div className="sc-error" role="alert">
-            <p>{loadError}</p>
+            <p>{errorText(loadError)}</p>
             <button
               className="sc-primary"
               onClick={() => setRefreshKey((key) => key + 1)}
             >
-              Retry calendar
+              {t("Retry calendar")}
             </button>
           </div>
         )}
         {token && classError && (
           <div className="sc-error" role="alert">
-            <p>{classError}</p>
+            <p>{errorText(classError)}</p>
             <button
               className="sc-primary"
               onClick={() => setClassRetry((key) => key + 1)}
             >
-              Retry classes
+              {t("Retry classes")}
             </button>
           </div>
         )}
@@ -611,9 +610,9 @@ export default function SchedulePage() {
           {view !== "Month" ? (
             <div
               className={`time-grid ${view.toLowerCase()}`}
-              aria-label={`${view} calendar`}
+              aria-label={t("{view} calendar", { view: t(view) })}
             >
-              <span className="time-hour">Time</span>
+              <span className="time-hour">{t("Time")}</span>
               {days.map((day) => (
                 <div className="sc-day-label" key={dateKey(day)}>
                   <span>{pretty(day, { weekday: "short" })}</span>
@@ -621,7 +620,7 @@ export default function SchedulePage() {
                     className={
                       dateKey(day) === dateKey(today) ? "sc-today" : ""
                     }
-                    aria-label={`View ${pretty(day, { dateStyle: "full" })}`}
+                    aria-label={t("View {date}", { date: pretty(day, { dateStyle: "full" }) })}
                     onClick={() => {
                       setCursor(day);
                       setView("Day");
@@ -654,7 +653,7 @@ export default function SchedulePage() {
           ) : (
             <div
               className={`sc-grid sc-${view.toLowerCase()}`}
-              aria-label={`${view} calendar`}
+              aria-label={t("{view} calendar", { view: t(view) })}
             >
               {days.map((day) => {
                 const key = dateKey(day);
@@ -670,7 +669,7 @@ export default function SchedulePage() {
                       <span>{pretty(day, { weekday: "short" })}</span>
                       <button
                         className={key === dateKey(today) ? "sc-today" : ""}
-                        aria-label={`View ${pretty(day, { dateStyle: "full" })}`}
+                        aria-label={t("View {date}", { date: pretty(day, { dateStyle: "full" }) })}
                         onClick={() => {
                           setCursor(day);
                           setView("Day");
@@ -690,7 +689,7 @@ export default function SchedulePage() {
         </div>
         {token && !calendarLoading && !loadError && visible.length === 0 && (
           <p className="sc-empty" role="status">
-            No lessons match this period or your filters.
+            {t("No lessons match this period or your filters.")}
           </p>
         )}
         <footer className="sc-legend">
@@ -703,7 +702,7 @@ export default function SchedulePage() {
         </footer>
       </div>
       <p className="sc-status" role="status">
-        {notice}
+        {t(notice)}
       </p>
       {(creating || selected) && (
         <div className="sc-overlay" onClick={closeModal}>
@@ -718,19 +717,19 @@ export default function SchedulePage() {
           >
             <button
               className="sc-close"
-              aria-label="Close dialog"
+              aria-label={t("Close dialog")}
               disabled={submitting}
               onClick={closeModal}
             >
               ×
             </button>
             <h2 id="sc-modal-title">
-              {creating ? "Add a lesson" : selected?.title}
+              {creating ? t("Add a lesson") : selected?.title}
             </h2>
             {creating ? (
               <form onSubmit={save}>
                 <label>
-                  Class
+                  {t("Class")}
                   <select
                     name="classId"
                     required
@@ -738,7 +737,7 @@ export default function SchedulePage() {
                     disabled={submitting}
                   >
                     <option value="" disabled>
-                      Choose a class
+                      {t("Choose a class")}
                     </option>
                     {classes.map((item) => (
                       <option key={item.id} value={item.id}>
@@ -748,7 +747,7 @@ export default function SchedulePage() {
                   </select>
                 </label>
                 <label>
-                  Date
+                  {t("Date")}
                   <input
                     name="date"
                     disabled={submitting}
@@ -759,7 +758,7 @@ export default function SchedulePage() {
                 </label>
                 <div className="sc-form-row">
                   <label>
-                    Start
+                    {t("Start")}
                     <input
                       name="start"
                       disabled={submitting}
@@ -769,7 +768,7 @@ export default function SchedulePage() {
                     />
                   </label>
                   <label>
-                    End
+                    {t("End")}
                     <input
                       name="end"
                       disabled={submitting}
@@ -781,7 +780,7 @@ export default function SchedulePage() {
                 </div>
                 {error && (
                   <p role="alert" className="sc-error">
-                    {error}
+                    {errorText(error)}
                   </p>
                 )}
                 <button
@@ -789,7 +788,7 @@ export default function SchedulePage() {
                   type="submit"
                   disabled={submitting || !token || !isAdmin}
                 >
-                  {submitting ? "Creating…" : "Add lesson"}
+                  {submitting ? t("Creating…") : t("Add lesson")}
                 </button>
               </form>
             ) : (
@@ -797,20 +796,20 @@ export default function SchedulePage() {
                 <>
                   <p className="sc-detail-class">{selected.group}</p>
                   <dl>
-                    <dt>Date</dt>
+                    <dt>{t("Date")}</dt>
                     <dd>
                       {pretty(new Date(`${selected.date}T12:00:00`), {
                         dateStyle: "full",
                       })}
                     </dd>
-                    <dt>Time</dt>
+                    <dt>{t("Time")}</dt>
                     <dd>
                       {selected.start} – {selected.end}
                     </dd>
-                    <dt>Location</dt>
+                    <dt>{t("Location")}</dt>
                     <dd>{selected.room}</dd>
-                    <dt>Status</dt>
-                    <dd>{selected.status}</dd>
+                    <dt>{t("Status")}</dt>
+                    <dd>{t(selected.status)}</dd>
                   </dl>
 
                   {isAdmin && selected.status === "SCHEDULED" && (
@@ -819,7 +818,7 @@ export default function SchedulePage() {
                         <form onSubmit={modifySelected}>
                           <div className="sc-form-row">
                             <label>
-                              Start date
+                              {t("Start date")}
                               <input
                                 type="date"
                                 name="date"
@@ -830,7 +829,7 @@ export default function SchedulePage() {
                             </label>
 
                             <label>
-                              End date
+                              {t("End date")}
                               <input
                                 type="date"
                                 name="endDate"
@@ -843,7 +842,7 @@ export default function SchedulePage() {
 
                           <div className="sc-form-row">
                             <label>
-                              Start time
+                              {t("Start time")}
                               <input
                                 name="start"
                                 type="time"
@@ -854,7 +853,7 @@ export default function SchedulePage() {
                             </label>
 
                             <label>
-                              End time
+                              {t("End time")}
                               <input
                                 name="end"
                                 type="time"
@@ -871,7 +870,7 @@ export default function SchedulePage() {
                               type="submit"
                               disabled={submitting}
                             >
-                              Save changes
+                              {t("Save changes")}
                             </button>
 
                             <button
@@ -880,7 +879,7 @@ export default function SchedulePage() {
                               disabled={submitting}
                               onClick={() => setEditingLesson(false)}
                             >
-                              Back
+                              {t("Back")}
                             </button>
                           </div>
                         </form>
@@ -894,7 +893,7 @@ export default function SchedulePage() {
                               setEditingLesson(true);
                             }}
                           >
-                            Edit lesson
+                            {t("Edit lesson")}
                           </button>
 
                           <button
@@ -902,7 +901,7 @@ export default function SchedulePage() {
                             disabled={submitting}
                             onClick={() => void cancelSelected()}
                           >
-                            Cancel lesson
+                            {t("Cancel lesson")}
                           </button>
                         </div>
                       )}
@@ -910,7 +909,7 @@ export default function SchedulePage() {
                   )}
                   {sessionError && (
                     <p role="alert" className="sc-error">
-                      {sessionError}
+                      {errorText(sessionError)}
                     </p>
                   )}
 
@@ -923,7 +922,7 @@ export default function SchedulePage() {
                           disabled={submitting}
                           onClick={() => void deleteSelected()}
                         >
-                          Delete lesson
+                          {t("Delete lesson")}
                         </button>
                       </div>
                     )}
@@ -937,7 +936,7 @@ export default function SchedulePage() {
                     }}
                     disabled={submitting}
                   >
-                    View day
+                    {t("View day")}
                   </button>
                 </>
               )

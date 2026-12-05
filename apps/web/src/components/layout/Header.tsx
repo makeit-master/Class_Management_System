@@ -39,19 +39,7 @@ const subtitles: Record<string, string> = {
   Login: "Welcome back to ClassFlow.",
 };
 
-const vietnameseSubtitles: Record<string, string> = {
-  Dashboard: "Tình hình hoạt động hôm nay của trường.",
-  Classes: "Quản lý lớp học.",
-  Students: "Theo dõi danh sách và hồ sơ học sinh.",
-  "Student Detail": "Thông tin và quá trình học tập của học sinh.",
-  Teachers: "Quản lý giáo viên.",
-  Attendance: "Theo dõi điểm danh.",
-  Reports: "Tổng hợp điểm danh và học phí theo tháng.",
-  Tuition: "Hóa đơn và buổi học thử.",
-  Grades: "Theo dõi kết quả học tập.",
-  Schedule: "Xem lịch học trong tuần.",
-  Settings: "Quản lý hồ sơ, bảo mật và giao diện.",
-};
+
 
 type OpenMenu = "notifications" | "user" | null;
 
@@ -169,7 +157,7 @@ export default function Header({
             {t("Workspace")} <ChevronRight size={12} /> {t(pageTitle)}
           </div>
           <h1>{t(pageTitle)}</h1>
-          <p>{t(subtitles[pageTitle], vietnameseSubtitles[pageTitle])}</p>
+          <p>{t(subtitles[pageTitle])}</p>
         </div>
       </div>
 
@@ -219,7 +207,7 @@ export default function Header({
             <button
               type="button"
               className="header-icon-button"
-              aria-label="Notifications"
+              aria-label={t("Notifications")}
               aria-haspopup="true"
               aria-expanded={openMenu === "notifications"}
               onClick={() =>
@@ -235,11 +223,11 @@ export default function Header({
             {openMenu === "notifications" && (
               <section
                 className="header-dropdown notifications-menu"
-                aria-label="Notifications"
+                aria-label={t("Notifications")}
               >
                 <div className="header-dropdown-heading">
-                  <strong>Notifications</strong>
-                  <span>{unread} new</span>
+                  <strong>{t("Notifications")}</strong>
+                  <span>{unread}{" "}{t("new")}</span>
                 </div>
 
                 {notifications.length > 0 ? (
@@ -260,13 +248,13 @@ export default function Header({
                     >
                       <span className="header-unread-dot" />
                       <span>
-                        <strong>{item.title}</strong>
-                        <small>{item.detail}</small>
+                        <strong>{t(item.title)}</strong>
+                        <small>{t(item.detail)}</small>
                       </span>
                     </button>
                   ))
                 ) : (
-                  <p className="header-empty">You're all caught up.</p>
+                  <p className="header-empty">{t("You're all caught up.")}</p>
                 )}
 
                 {notifications.length > 0 && (
@@ -276,12 +264,12 @@ export default function Header({
                     onClick={() => setNotifications([])}
                   >
                     <CheckCheck size={15} />
-                    Mark all as read
+                    {t("Mark all as read")}
                   </button>
                 )}
 
                 <p className="header-demo-caption">
-                  Demo notifications, not connected to the API yet.
+                  {t("Demo notifications, not connected to the API yet.")}
                 </p>
               </section>
             )}

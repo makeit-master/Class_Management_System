@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
@@ -130,6 +131,7 @@ function exportCsv(data: AttendanceResponse) {
 }
 
 export default function AttendancePage() {
+  const { errorText, t } = useLocale();
   const { token, user } = useAuth();
 
   const [classes, setClasses] = useState<ClassRecord[]>([]);
@@ -348,7 +350,7 @@ export default function AttendancePage() {
   function confirmDiscard() {
     return (
       !hasUnsavedChanges ||
-      window.confirm("You have unsaved attendance changes. Discard them?")
+      window.confirm(t("You have unsaved attendance changes. Discard them?"))
     );
   }
 
@@ -438,12 +440,12 @@ export default function AttendancePage() {
       <header className="attendance-header">
         <div>
           <span className="attendance-eyebrow">
-            <span className="attendance-pulse" /> CLASSROOM OVERVIEW
+            <span className="attendance-pulse" /> {" "}{t("CLASSROOM OVERVIEW")}
           </span>
           <h2>
-            Daily attendance<span className="attendance-accent">.</span>
+            {t("Daily attendance")}<span className="attendance-accent">.</span>
           </h2>
-          <p>Manage attendance for each class session.</p>
+          <p>{t("Manage attendance for each class session.")}</p>
         </div>
         <div className="attendance-header-actions">
           <button
@@ -452,7 +454,7 @@ export default function AttendancePage() {
             disabled={!attendance || loadingAttendance}
             onClick={() => attendance && exportCsv(attendance)}
           >
-            <Download size={16} /> Export CSV
+            <Download size={16} /> {" "}{t("Export CSV")}
           </button>
           <button
             className="attendance-button attendance-primary"
@@ -462,7 +464,7 @@ export default function AttendancePage() {
           >
             <Check size={17} />{" "}
             {saving
-              ? "Saving..."
+              ? t("Saving...")
               : `Save attendance${pendingRecords.length ? ` (${pendingRecords.length})` : ""}`}
           </button>
         </div>
@@ -497,19 +499,19 @@ export default function AttendancePage() {
           >
             <div className="attendance-stat-top">
               <span>
-                <i /> {item.title}
+                <i /> {t(item.title)}
               </span>
               <item.icon size={19} />
             </div>
             <strong>
               {item.value}
-              <small> students</small>
+              <small> {" "}{t("students")}</small>
             </strong>
             <p>
               {attendance?.students.length
                 ? Math.round((item.value / attendance.students.length) * 100)
                 : 0}
-              % of selected students
+              {t("% of selected students")}
             </p>
           </div>
         ))}
@@ -518,25 +520,25 @@ export default function AttendancePage() {
       <section className="attendance-panel">
         <div className="attendance-panel-top">
           <div>
-            <h3>Attendance register</h3>
-            <p>Choose a class and session to review or mark attendance.</p>
+            <h3>{t("Attendance register")}</h3>
+            <p>{t("Choose a class and session to review or mark attendance.")}</p>
           </div>
           <span className="attendance-count">
-            {attendance?.students.length ?? 0} students
+            {attendance?.students.length ?? 0}{" "}{t("students")}
           </span>
         </div>
 
         <div className="attendance-filters">
           <label className="attendance-select-label">
-            <span className="attendance-sr-only">Choose class</span>
+            <span className="attendance-sr-only">{t("Choose class")}</span>
             <select
-              aria-label="Choose class"
+              aria-label={t("Choose class")}
               value={classId}
               disabled={loadingClasses || saving}
               onChange={(event) => changeClass(event.target.value)}
             >
               {classes.length === 0 && (
-                <option value="">No classes available</option>
+                <option value="">{t("No classes available")}</option>
               )}
               {classes.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -547,19 +549,19 @@ export default function AttendancePage() {
           </label>
 
           <label className="attendance-select-label">
-            <span className="attendance-sr-only">Choose session</span>
+            <span className="attendance-sr-only">{t("Choose session")}</span>
             <select
-              aria-label="Choose session"
+              aria-label={t("Choose session")}
               value={sessionId}
               disabled={!classId || loadingSessions || saving}
               onChange={(event) => changeSession(event.target.value)}
             >
               {sessions.length === 0 && (
-                <option value="">No sessions available</option>
+                <option value="">{t("No sessions available")}</option>
               )}
               {sessions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {formatDateTime(item.startsAt)} · {item.status}
+                  {formatDateTime(item.startsAt)} · {t(item.status)}
                 </option>
               ))}
             </select>
@@ -568,8 +570,8 @@ export default function AttendancePage() {
           <label className="attendance-search">
             <Search size={17} />
             <input
-              aria-label="Search students"
-              placeholder="Search students..."
+              aria-label={t("Search students")}
+              placeholder={t("Search students...")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -581,7 +583,7 @@ export default function AttendancePage() {
             disabled={!attendance || !attendance.students.length || !isEditable}
             onClick={markAllPresent}
           >
-            <CheckCheck size={16} /> Mark all present
+            <CheckCheck size={16} /> {" "}{t("Mark all present")}
           </button>
         </div>
 
@@ -590,16 +592,16 @@ export default function AttendancePage() {
             <ClipboardCheck size={15} />{" "}
             {attendance
               ? `${attendance.students.length - totals.Unmarked}/${attendance.students.length} marked`
-              : "No session selected"}
+              : t("No session selected")}
           </span>
           <span>
             {hasUnsavedChanges
               ? `${pendingRecords.length} unsaved change(s)`
               : attendance?.session.status === "COMPLETED"
-                ? "Completed · Read-only"
+                ? t("Completed · Read-only")
                 : attendance?.session.status === "CANCELLED"
-                  ? "Cancelled · Read-only"
-                  : "Up to date"}
+                  ? t("Cancelled · Read-only")
+                  : t("Up to date")}
           </span>
         </div>
 
@@ -608,7 +610,7 @@ export default function AttendancePage() {
             className="attendance-feedback attendance-feedback-error"
             role="alert"
           >
-            {error}
+            {errorText(error)}
           </p>
         )}
         {feedback && (
@@ -621,17 +623,17 @@ export default function AttendancePage() {
           <table className="attendance-table">
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Student ID</th>
-                <th>Class</th>
-                <th>Attendance status</th>
+                <th>{t("Student")}</th>
+                <th>{t("Student ID")}</th>
+                <th>{t("Class")}</th>
+                <th>{t("Attendance status")}</th>
               </tr>
             </thead>
             <tbody>
               {(loadingClasses || loadingSessions || loadingAttendance) && (
                 <tr>
                   <td colSpan={4} className="attendance-empty">
-                    Loading attendance...
+                    {t("Loading attendance...")}
                   </td>
                 </tr>
               )}
@@ -661,7 +663,7 @@ export default function AttendancePage() {
                       <div
                         className="attendance-segments"
                         role="group"
-                        aria-label={`Attendance for ${student.fullName}`}
+                        aria-label={t("Attendance for {name}", { name: student.fullName })}
                       >
                         {(["PRESENT", "ABSENT"] as const).map((status) => (
                           <button
@@ -679,11 +681,11 @@ export default function AttendancePage() {
                             {getStatus(student) === status && (
                               <Check size={13} />
                             )}
-                            {status === "PRESENT" ? "Present" : "Absent"}
+                            {status === "PRESENT" ? t("Present") : t("Absent")}
                           </button>
                         ))}
                         {getStatus(student) === null && (
-                          <span className="attendance-unmarked">Unmarked</span>
+                          <span className="attendance-unmarked">{t("Unmarked")}</span>
                         )}
                       </div>
                     </td>
@@ -696,10 +698,10 @@ export default function AttendancePage() {
                   <tr>
                     <td colSpan={4} className="attendance-empty">
                       {!classId
-                        ? "No classes available."
+                        ? t("No classes available.")
                         : !sessionId
-                          ? "No sessions available for this class."
-                          : "No students match this session or search."}
+                          ? t("No sessions available for this class.")
+                          : t("No students match this session or search.")}
                     </td>
                   </tr>
                 )}
@@ -727,9 +729,9 @@ export default function AttendancePage() {
           <span>
             {attendance
               ? `Session: ${formatDateTime(attendance.session.startsAt)} · ${attendance.session.status}`
-              : "Live attendance from ClassFlow"}
+              : t("Live attendance from ClassFlow")}
           </span>
-          <span>{visibleStudents.length} visible students</span>
+          <span>{visibleStudents.length}{" "}{t("visible students")}</span>
           <button
             className="attendance-button attendance-refresh-button"
             type="button"
@@ -738,7 +740,7 @@ export default function AttendancePage() {
             }
             onClick={() => void requestRefresh()}
           >
-            <RefreshCw size={14} /> Refresh
+            <RefreshCw size={14} /> {" "}{t("Refresh")}
           </button>
         </footer>
       </section>
