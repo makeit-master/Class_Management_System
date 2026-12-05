@@ -16,14 +16,30 @@ async function request(url, options) {
     ...options, headers, redirect: "error", signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`Render API returned HTTP ${response.status}`);
-  return response.json();
+  const body = await response.text();
+  if (!body.trim() && options?.method === "POST" && response.status === 202) return null;
+  if (!body.trim()) throw new Error(`Render API returned an empty HTTP ${response.status} response`);
+  return JSON.parse(body);
 }
 
-const deploy = await request(deploys, {
+const createdAfter = new Date(Date.now() - 30_000).toISOString();
+let deploy = await request(deploys, {
   method: "POST",
   body: JSON.stringify({ commitId: GITHUB_SHA }),
 });
-if (!/^dep-[a-z0-9]+$/.test(deploy.id ?? "")) throw new Error("Render did not return a deploy ID");
+if (deploy === null) {
+  console.log("Render accepted the release. Waiting for the queued deployment to appear.");
+  const query = new URLSearchParams({ createdAfter, limit: "20" });
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const results = await request(`${deploys}?${query}`);
+    deploy = results.find(({ deploy: candidate }) => candidate?.commit?.id === GITHUB_SHA)?.deploy;
+    if (deploy) break;
+    if (attempt < 11) await delay(5_000);
+  }
+}
+if (!/^dep-[a-z0-9]+$/.test(deploy?.id ?? "")) {
+  throw new Error("Render did not return a deploy ID for the tested commit");
+}
 console.log(`Waiting for Render deployment ${deploy.id}`);
 const active = new Set(["created", "build_in_progress", "pre_deploy_in_progress", "update_in_progress"]);
 for (let attempt = 0; attempt < 90; attempt++) {
