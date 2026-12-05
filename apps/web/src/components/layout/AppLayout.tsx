@@ -57,10 +57,6 @@ export default function AppLayout({ children }: AppLayoutProps) {
     setIsDark((previous) => !previous);
   };
 
-  const handleNotify = (message: string) => {
-    window.alert(message);
-  };
-
   const handleLogout = () => {
     if (!confirmNavigation()) return;
     logout();
@@ -81,7 +77,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         return (
           <>
             <RegistrationReview />
-            <DashboardPage navigate={handleNavigate} notify={handleNotify} />
+            <DashboardPage navigate={handleNavigate} />
           </>
         );
 

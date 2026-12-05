@@ -2169,5 +2169,152 @@ test(
         );
       },
     );
+    await t.test(
+      "M26 dashboard enforces class scope and uses marked completed attendance",
+      async () => {
+        const { getDashboard, dashboardWeek } =
+          await import("../services/dashboard.js");
+        const now = new Date("2031-03-10T00:00:00Z");
+        const week = dashboardWeek(now, "this-week");
+        assert.equal(week.from.toISOString(), "2031-03-09T17:00:00.000Z");
+        assert.equal(week.to.toISOString(), "2031-03-16T17:00:00.000Z");
+        const otherUser = await prisma.user.create({
+          data: {
+            role: "TEACHER",
+            fullName: "Dashboard other teacher",
+            email: `${randomUUID()}@test.invalid`,
+            registrationStatus: "APPROVED",
+          },
+        });
+        const otherTeacher = await prisma.teacher.create({
+          data: { userId: otherUser.id },
+        });
+        const assignedUser = await prisma.user.create({
+          data: {
+            role: "TEACHER",
+            fullName: "Dashboard assigned teacher",
+            email: `${randomUUID()}@test.invalid`,
+            registrationStatus: "APPROVED",
+          },
+        });
+        const assignedTeacher = await prisma.teacher.create({
+          data: { userId: assignedUser.id },
+        });
+        const assignedToken = await issueAccessToken(
+          assignedUser.id,
+          "TEACHER",
+        );
+        const pupil = await prisma.student.create({
+          data: { fullName: "Dashboard fixture", studentCode: randomUUID() },
+        });
+        const labels = ["M26 assigned", "M26 out of scope"];
+        const times = [
+          new Date("2031-03-09T16:59:59.999Z"),
+          new Date("2031-03-09T17:00:00.000Z"),
+          new Date("2031-03-09T18:00:00.000Z"),
+          new Date("2031-03-11T01:00:00.000Z"),
+        ];
+        for (const [index, label] of labels.entries()) {
+          const classroom = await prisma.class.create({
+            data: {
+              name: label,
+              teacherId: index ? otherTeacher.id : assignedTeacher.id,
+            },
+          });
+          const enrollment = await prisma.enrollment.create({
+            data: {
+              studentId: pupil.id,
+              classId: classroom.id,
+              periods: { create: { startedAt: week.from } },
+            },
+          });
+          for (const [slot, startsAt] of times.entries()) {
+            await prisma.classSession.create({
+              data: {
+                classId: classroom.id,
+                startsAt,
+                endsAt: new Date(+startsAt + 3_600_000),
+                status: slot === 3 ? "SCHEDULED" : "COMPLETED",
+                ...(slot === 2 && index === 0
+                  ? {}
+                  : {
+                      attendance: {
+                        create: {
+                          enrollmentId: enrollment.id,
+                          status:
+                            slot === 0 || (index === 0 && slot === 1)
+                              ? "PRESENT"
+                              : "ABSENT",
+                          markedAt: new Date("2031-03-09T19:00:00Z"),
+                        },
+                      },
+                    }),
+              },
+            });
+          }
+        }
+        const result = await getDashboard(
+          {
+            id: assignedUser.id,
+            role: "TEACHER",
+            teacherId: assignedTeacher.id,
+            fullName: assignedUser.fullName,
+            email: assignedUser.email,
+          },
+          "this-week",
+          now,
+        );
+        assert.equal(result.students, 1);
+        assert.equal(result.teachers, null);
+        assert.deepEqual(result.attendance[0], {
+          date: "2031-03-10",
+          marked: 1,
+          present: 1,
+        });
+        assert(result.attendance.slice(1).every((row) => row.marked === 0));
+        assert.deepEqual(
+          result.upcoming.map((item) => item.class.name),
+          [labels[0]],
+        );
+        assert(result.activity.length >= 1);
+        assert(result.activity.every((item) => item.className === labels[0]));
+        const school = await getDashboard(
+          {
+            id: admin.id,
+            role: "ADMIN",
+            teacherId: null,
+            fullName: admin.fullName,
+            email: admin.email,
+          },
+          "this-week",
+          now,
+        );
+        assert(school.teachers && school.teachers >= 2);
+        assert.deepEqual(school.attendance[0], {
+          date: "2031-03-10",
+          marked: 3,
+          present: 1,
+        });
+        assert.deepEqual(
+          new Set(school.upcoming.map((item) => item.class.name)),
+          new Set(labels),
+        );
+        const endpoint = `http://127.0.0.1:${port}/api/dashboard`;
+        assert.equal((await fetch(endpoint)).status, 401);
+        assert.equal(
+          (
+            await fetch(endpoint + "?period=year", {
+              headers: { Authorization: `Bearer ${assignedToken}` },
+            })
+          ).status,
+          400,
+        );
+        const response = await fetch(endpoint + "?period=last-week", {
+          headers: { Authorization: `Bearer ${assignedToken}` },
+        });
+        assert.equal(response.status, 200);
+        assert.equal((await response.json()).data.teachers, null);
+      },
+    );
   },
 );

@@ -1421,3 +1421,39 @@
     font-size: 9px;
   }
 }
+
+.dashboard-figma .dashboard-period {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.dashboard-figma .dashboard-period select {
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.dashboard-figma .dashboard-attendance {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.dashboard-figma .dashboard-attendance li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 3rem 1fr 4rem;
+  gap: 10px;
+}
+.dashboard-figma .dashboard-attendance li > :last-child {
+  text-align: right;
+}
+.dashboard-figma .dashboard-message {
+  padding: 18px;
+}
+.dashboard-figma .greeting p {
+  margin-top: 8px;
+}

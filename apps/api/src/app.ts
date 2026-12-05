@@ -2,6 +2,7 @@ import { teacherRouter } from "./routes/teacher.routes.js";
 import express from "express";
 import { env } from "./config/env.js";
 
+import { dashboardRouter } from "./routes/dashboard.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { classRouter } from "./routes/class.routes.js";
@@ -55,6 +56,7 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: "100kb" }));
 
+app.use("/api/dashboard", dashboardRouter);
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/classes/:classId/assessments", assessmentRouter);
