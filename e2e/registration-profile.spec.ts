@@ -289,6 +289,24 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
         },
       }),
     );
+    await page.route("**/api/dashboard?period=*", (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: {
+            students: 0,
+            classes: 0,
+            teachers: role === "ADMIN" ? 0 : null,
+            teacherProfile: null,
+            attendance: [],
+            comparisonAttendance: null,
+            upcoming: [],
+            activity: [],
+            asOf: "2031-03-10T00:00:00Z",
+          },
+        },
+      }),
+    );
     await page.goto("/login");
     await page.getByLabel("Email address").fill("existing@example.com");
     await page
