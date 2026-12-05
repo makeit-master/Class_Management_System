@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useState, type FormEvent } from "react";
 import { Plus, Search, Pencil, X } from "lucide-react";
@@ -28,6 +29,7 @@ const blank = {
   password: "",
 };
 export default function TeachersPage() {
+  const { t } = useLocale();
   const { token, user } = useAuth();
   const [data, setData] = useState<Directory | null>(null);
   const [query, setQuery] = useState("");
@@ -147,15 +149,18 @@ export default function TeachersPage() {
   return (
     <div className="teachers-page">
       <PageToolbar
-        title="Our teaching community"
-        subtitle="Passionate educators. Lasting impact."
+        title={t("Our teaching community", "Đội ngũ giáo viên")}
+        subtitle={t(
+          "Passionate educators. Lasting impact.",
+          "Quản lý hồ sơ và tài khoản giáo viên.",
+        )}
       >
         <button
           className="teachers-btn teachers-btn-primary"
           onClick={() => begin(null)}
         >
           <Plus size={17} />
-          Add Teacher
+          {t("Add Teacher", "Thêm giáo viên")}
         </button>
       </PageToolbar>
       <div className="teachers-toolbar">
@@ -185,7 +190,9 @@ export default function TeachersPage() {
         </div>
       )}
       {loading ? (
-        <p role="status">Loading teachers...</p>
+        <p role="status">
+          {t("Loading teachers...", "Đang tải danh sách giáo viên…")}
+        </p>
       ) : (
         !error && (
           <>
@@ -241,7 +248,7 @@ export default function TeachersPage() {
             </div>
             {data?.items.length === 0 && (
               <div className="teachers-empty">
-                <h3>No teachers found</h3>
+                <h3>{t("No teachers found", "Không tìm thấy giáo viên")}</h3>
                 <p>Try another search or add a teacher.</p>
               </div>
             )}

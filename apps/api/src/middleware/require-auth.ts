@@ -9,6 +9,8 @@ export type AuthUser = {
   email: string;
   role: "ADMIN" | "TEACHER";
   teacherId: string | null;
+  language?: "en" | "vi";
+  theme?: "dark" | "light";
 };
 
 declare global {
@@ -24,16 +26,19 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     const header = req.header("authorization");
     if (!header || !/^Bearer\s+\S+$/.test(header))
       throw new HttpError(401, "Authentication required");
-    let userId: string;
+    let claims: Awaited<ReturnType<typeof verifyAccessToken>>;
     try {
-      userId = await verifyAccessToken(header.replace(/^Bearer\s+/i, ""));
+      claims = await verifyAccessToken(header.replace(/^Bearer\s+/i, ""));
     } catch {
       throw new HttpError(401, "Authentication required");
     }
     const user = await getPrisma().user.findUnique({
-      where: { id: userId },
+      where: { id: claims.userId },
       select: {
         isActive: true,
+        authVersion: true,
+        language: true,
+        theme: true,
         registrationStatus: true,
         id: true,
         fullName: true,
@@ -45,6 +50,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
     if (
       !user ||
       !user.isActive ||
+      (user.authVersion ?? 0) !== claims.authVersion ||
       user.registrationStatus !== "APPROVED" ||
       (user.role !== "TEACHER" && user.role !== "ADMIN")
     )
@@ -54,6 +60,8 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      language: user.language,
+      theme: user.theme,
       teacherId: user.teacherProfile?.id ?? null,
     };
     next();

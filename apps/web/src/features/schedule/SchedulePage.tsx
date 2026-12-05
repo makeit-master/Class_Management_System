@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -78,6 +79,7 @@ function toLesson(session: CalendarSession): Lesson {
 }
 
 export default function SchedulePage() {
+  const { t } = useLocale();
   const { token, user, isInitializing } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const [cursor, setCursor] = useState(vietnamToday);
@@ -499,7 +501,7 @@ export default function SchedulePage() {
                 year: "numeric",
               })
         }
-        subtitle="Make room for great things."
+        subtitle={t("Make room for great things.", "Xem lịch học theo ngày, tuần hoặc tháng.")}
       >
         {token && isAdmin && (
           <button
@@ -520,19 +522,19 @@ export default function SchedulePage() {
             disabled={classes.length === 0}
             onClick={() => setManaging(true)}
           >
-            Manage schedules
+            {t("Manage schedules", "Quản lý lịch học")}
           </button>
         )}
         <div className="sc-period">
-          <button aria-label="Previous period" onClick={() => navigate(-1)}>
+          <button aria-label={t("Previous period", "Khoảng thời gian trước")} onClick={() => navigate(-1)}>
             ‹
           </button>
-          <button aria-label="Next period" onClick={() => navigate(1)}>
+          <button aria-label={t("Next period", "Khoảng thời gian sau")} onClick={() => navigate(1)}>
             ›
           </button>
-          <button onClick={() => setCursor(vietnamToday())}>Today</button>
+          <button onClick={() => setCursor(vietnamToday())}>{t("Today", "Hôm nay")}</button>
         </div>
-        <div className="sc-tabs" role="group" aria-label="Calendar view">
+        <div className="sc-tabs" role="group" aria-label={t("Calendar view", "Chế độ xem lịch")}>
           {(["Day", "Week", "Month"] as View[]).map((v) => (
             <button
               key={v}
@@ -550,7 +552,7 @@ export default function SchedulePage() {
             <span className="sc-sr">Search lessons</span>
             <input
               type="search"
-              placeholder="Search lessons, rooms…"
+              placeholder={t("Search lessons, rooms…", "Tìm buổi học hoặc phòng học…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -561,7 +563,7 @@ export default function SchedulePage() {
               value={classId}
               onChange={(event) => setClassId(event.target.value)}
             >
-              <option value="">All classes</option>
+              <option value="">{t("All classes", "Tất cả lớp học")}</option>
               {classes.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
@@ -575,7 +577,7 @@ export default function SchedulePage() {
         </div>
         {calendarLoading && (
           <p className="sc-empty" role="status">
-            Loading calendar…
+            {t("Loading calendar…", "Đang tải lịch học…")}
           </p>
         )}
         {!isInitializing && !token && (

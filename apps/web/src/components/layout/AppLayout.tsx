@@ -1,6 +1,13 @@
+import { useLocale } from "../../lib/i18n";
 import RegistrationReview from "../../pages/RegistrationReview";
 import { confirmNavigation } from "../../lib/unsaved-changes";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import DashboardPage from "../../features/dashboard/DashboardPage";
 import ClassesPage from "../../features/classes/ClassesPage";
@@ -32,18 +39,29 @@ type AppLayoutProps = {
 export default function AppLayout({ children }: AppLayoutProps) {
   const [activePage, setActivePage] = useState("Dashboard");
   const [studentDetail, setStudentDetail] = useState(false);
-  const [isDark, setIsDark] = useState(true);
+  const [themeError, setThemeError] = useState(false);
+  const [savingTheme, setSavingTheme] = useState(false);
 
   const mobile = useSyncExternalStore(
     subscribeToLayout,
     () => mobileLayout.matches,
   );
   const drawer = useRef<HTMLDialogElement>(null);
-  const { user, logout } = useAuth();
+  const { user, logout, updateAccount } = useAuth();
+  const { t, locale } = useLocale();
+  const isDark = user?.theme !== "light";
+
+  useEffect(() => {
+    const previous = document.documentElement.lang;
+    document.documentElement.lang = locale.slice(0, 2);
+    return () => {
+      document.documentElement.lang = previous;
+    };
+  }, [locale]);
 
   const handleNavigate = (page: string) => {
     if (!canAccessPage(user, page)) {
-      window.alert("You do not have permission to access this page.");
+      window.alert(t("You do not have permission to access this page."));
       return;
     }
 
@@ -53,8 +71,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
     setActivePage(page);
   };
 
-  const handleToggleTheme = () => {
-    setIsDark((previous) => !previous);
+  const handleToggleTheme = async () => {
+    if (savingTheme) return;
+    setSavingTheme(true);
+    setThemeError(false);
+    try {
+      await updateAccount({ theme: isDark ? "light" : "dark" });
+    } catch {
+      setThemeError(true);
+    } finally {
+      setSavingTheme(false);
+    }
   };
 
   const handleLogout = () => {
@@ -66,8 +93,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
     if (!canAccessPage(user, activePage)) {
       return (
         <section role="alert" className="dashboard-placeholder">
-          <h2>Access denied</h2>
-          <p>You do not have permission to view this page.</p>
+          <h2>{t("Access denied")}</h2>
+          <p>{t("You do not have permission to view this page.")}</p>
         </section>
       );
     }
@@ -106,9 +133,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         return <SchedulePage />;
 
       case "Settings":
-        return (
-          <SettingsPage isDark={isDark} onToggleTheme={handleToggleTheme} />
-        );
+        return <SettingsPage />;
 
       default:
         return children;
@@ -158,7 +183,14 @@ export default function AppLayout({ children }: AppLayoutProps) {
           user={user}
         />
 
-        <main className="main-content">{renderPage()}</main>
+        <main className="main-content">
+          {themeError && (
+            <p role="alert">
+              {t("Could not save the theme.", "Không thể lưu chủ đề.")}
+            </p>
+          )}
+          {renderPage()}
+        </main>
       </div>
     </div>
   );

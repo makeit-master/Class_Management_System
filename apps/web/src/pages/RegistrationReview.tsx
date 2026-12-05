@@ -1,4 +1,5 @@
 import "./RegistrationReview.css";
+import { useLocale } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/auth-context";
 import { registrationRequest } from "../auth/registration-api";
@@ -15,6 +16,7 @@ type Applicant = {
 };
 export default function RegistrationReview() {
   const { user, token } = useAuth();
+  const { t } = useLocale();
   const [rows, setRows] = useState<Applicant[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,11 +48,13 @@ export default function RegistrationReview() {
   return (
     <section
       className="registration-reviews"
-      aria-label="Registration approvals"
+      aria-label={t("Registration approvals", "Duyệt đăng ký")}
     >
-      <h2>Registration approvals</h2>
+      <h2>{t("Registration approvals", "Duyệt đăng ký")}</h2>
       {error && <p role="alert">{error}</p>}
-      {!rows.length && <p>No pending registrations.</p>}
+      {!rows.length && (
+        <p>{t("No pending registrations.", "Không có đăng ký chờ duyệt.")}</p>
+      )}
       {rows.map((r) => (
         <article key={r.id}>
           <h3>{r.fullName || "Incomplete profile"}</h3>

@@ -1669,99 +1669,195 @@ test(
       },
     );
 
-    await t.test("M24.9 limits exports to finalized invoices and the teacher's class scope", async () => {
-      const billingMonth = "2026-12";
-      const colleague = await prisma.user.create({ data: {
-        fullName: "Colleague", email: `${randomUUID()}@test.invalid`,
-        role: "TEACHER", registrationStatus: "APPROVED",
-      } });
-      const colleagueProfile = await prisma.teacher.create({ data: { userId: colleague.id } });
-      const colleagueToken = await issueAccessToken(colleague.id, "TEACHER");
-      const subjects = await Promise.all([
-        prisma.class.create({ data: { name: "=Owned class", teacherId: teacher.id } }),
-        prisma.class.create({ data: { name: "Other teacher private class", teacherId: colleagueProfile.id } }),
-      ]);
-      for (const [i, subject] of subjects.entries()) {
-        await prisma.classTuitionRate.create({ data: {
-          classId: subject.id, effectiveMonth: billingMonth, amountVnd: i === 0 ? 80_000 : 140_000,
-        } });
-      }
-      async function makeInvoice(name: string, classes: readonly { id: string }[], day: number, close = true) {
-        const pupil = await prisma.student.create({ data: { studentCode: randomUUID(), fullName: name } });
-        for (const subject of classes) {
-          const enrollment = await prisma.enrollment.create({ data: {
-            classId: subject.id, studentId: pupil.id,
-            periods: { create: { startedAt: new Date("2026-12-01T00:00:00Z") } },
-          } });
-          await session(enrollment, `2026-12-${day}T07:00:00Z`, "PRESENT");
+    await t.test(
+      "M24.9 limits exports to finalized invoices and the teacher's class scope",
+      async () => {
+        const billingMonth = "2026-12";
+        const colleague = await prisma.user.create({
+          data: {
+            fullName: "Colleague",
+            email: `${randomUUID()}@test.invalid`,
+            role: "TEACHER",
+            registrationStatus: "APPROVED",
+          },
+        });
+        const colleagueProfile = await prisma.teacher.create({
+          data: { userId: colleague.id },
+        });
+        const colleagueToken = await issueAccessToken(colleague.id, "TEACHER");
+        const subjects = await Promise.all([
+          prisma.class.create({
+            data: { name: "=Owned class", teacherId: teacher.id },
+          }),
+          prisma.class.create({
+            data: {
+              name: "Other teacher private class",
+              teacherId: colleagueProfile.id,
+            },
+          }),
+        ]);
+        for (const [i, subject] of subjects.entries()) {
+          await prisma.classTuitionRate.create({
+            data: {
+              classId: subject.id,
+              effectiveMonth: billingMonth,
+              amountVnd: i === 0 ? 80_000 : 140_000,
+            },
+          });
         }
-        const draft = await post("", { studentId: pupil.id, billingMonth });
-        assert.equal(draft.status, 201);
-        if (close) assert.equal((await post(`/${draft.data.id}/finalize`, {
-          expectedRevision: draft.data.draftRevision,
-        })).status, 200);
-        return draft.data;
-      }
-      const [own, mixed, outside, draft, empty] = [
-        await makeInvoice("Nguyễn Thị Ánh", [subjects[0]], 10),
-        await makeInvoice("Shared pupil", subjects, 11),
-        await makeInvoice("Unrelated pupil", [subjects[1]], 12),
-        await makeInvoice("Draft pupil", [subjects[0]], 13, false),
-        await makeInvoice("No classes pupil", [], 14),
-      ];
+        async function makeInvoice(
+          name: string,
+          classes: readonly { id: string }[],
+          day: number,
+          close = true,
+        ) {
+          const pupil = await prisma.student.create({
+            data: { studentCode: randomUUID(), fullName: name },
+          });
+          for (const subject of classes) {
+            const enrollment = await prisma.enrollment.create({
+              data: {
+                classId: subject.id,
+                studentId: pupil.id,
+                periods: {
+                  create: { startedAt: new Date("2026-12-01T00:00:00Z") },
+                },
+              },
+            });
+            await session(enrollment, `2026-12-${day}T07:00:00Z`, "PRESENT");
+          }
+          const draft = await post("", { studentId: pupil.id, billingMonth });
+          assert.equal(draft.status, 201);
+          if (close)
+            assert.equal(
+              (
+                await post(`/${draft.data.id}/finalize`, {
+                  expectedRevision: draft.data.draftRevision,
+                })
+              ).status,
+              200,
+            );
+          return draft.data;
+        }
+        const [own, mixed, outside, draft, empty] = [
+          await makeInvoice("Nguyễn Thị Ánh", [subjects[0]], 10),
+          await makeInvoice("Shared pupil", subjects, 11),
+          await makeInvoice("Unrelated pupil", [subjects[1]], 12),
+          await makeInvoice("Draft pupil", [subjects[0]], 13, false),
+          await makeInvoice("No classes pupil", [], 14),
+        ];
 
-      await prisma.class.update({ where: { id: subjects[0].id }, data: { name: "Renamed since finalization" } });
-      await prisma.student.update({ where: { id: own.studentId }, data: { fullName: "Updated name" } });
-      const send = (path: string, accessToken: string | null) => fetch(
-        `http://127.0.0.1:${port}/api/tuition-exports${path}`,
-        { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} },
-      );
-      const listPath = `/invoices?billingMonth=${billingMonth}&page=1`;
-      const csvPath = `/monthly.csv?billingMonth=${billingMonth}`;
-      const pdfPath = (id: string) => `/invoices/${id}/pdf`;
-      assert.equal((await send(csvPath, null)).status, 401);
-      const teacherList = await send(listPath, teacherToken);
-      assert.deepEqual((await teacherList.json()).data.items.map((row: { id: string }) => row.id), [own.id]);
-      const adminList = await send(listPath, token);
-      assert.deepEqual(new Set((await adminList.json()).data.items.map((row: { id: string }) => row.id)),
-        new Set([own.id, mixed.id, outside.id, empty.id]));
+        await prisma.class.update({
+          where: { id: subjects[0].id },
+          data: { name: "Renamed since finalization" },
+        });
+        await prisma.student.update({
+          where: { id: own.studentId },
+          data: { fullName: "Updated name" },
+        });
+        const send = (path: string, accessToken: string | null) =>
+          fetch(`http://127.0.0.1:${port}/api/tuition-exports${path}`, {
+            headers: accessToken
+              ? { Authorization: `Bearer ${accessToken}` }
+              : {},
+          });
+        const listPath = `/invoices?billingMonth=${billingMonth}&page=1`;
+        const csvPath = `/monthly.csv?billingMonth=${billingMonth}`;
+        const pdfPath = (id: string) => `/invoices/${id}/pdf`;
+        assert.equal((await send(csvPath, null)).status, 401);
+        const teacherList = await send(listPath, teacherToken);
+        assert.deepEqual(
+          (await teacherList.json()).data.items.map(
+            (row: { id: string }) => row.id,
+          ),
+          [own.id],
+        );
+        const adminList = await send(listPath, token);
+        assert.deepEqual(
+          new Set(
+            (await adminList.json()).data.items.map(
+              (row: { id: string }) => row.id,
+            ),
+          ),
+          new Set([own.id, mixed.id, outside.id, empty.id]),
+        );
 
-      for (const hidden of [mixed, outside, draft, empty]) {
-        assert.equal((await send(pdfPath(hidden.id), teacherToken)).status, 404);
-      }
-      assert.equal((await send(pdfPath(own.id), colleagueToken)).status, 404);
-      const teacherPdf = await send(pdfPath(own.id), teacherToken);
-      assert.equal(teacherPdf.status, 200);
-      assert.match(teacherPdf.headers.get("content-type") ?? "", /^application\/pdf/);
-      assert.match(teacherPdf.headers.get("content-disposition") ?? "", /attachment/);
-      assert.equal(teacherPdf.headers.get("cache-control"), "private, no-store");
-      assert.match(Buffer.from(await teacherPdf.arrayBuffer()).subarray(0, 8).toString(), /^%PDF-/);
-      assert.equal((await send(pdfPath(mixed.id), token)).status, 200);
-      assert.equal((await send(pdfPath(draft.id), token)).status, 404);
+        for (const hidden of [mixed, outside, draft, empty]) {
+          assert.equal(
+            (await send(pdfPath(hidden.id), teacherToken)).status,
+            404,
+          );
+        }
+        assert.equal((await send(pdfPath(own.id), colleagueToken)).status, 404);
+        const teacherPdf = await send(pdfPath(own.id), teacherToken);
+        assert.equal(teacherPdf.status, 200);
+        assert.match(
+          teacherPdf.headers.get("content-type") ?? "",
+          /^application\/pdf/,
+        );
+        assert.match(
+          teacherPdf.headers.get("content-disposition") ?? "",
+          /attachment/,
+        );
+        assert.equal(
+          teacherPdf.headers.get("cache-control"),
+          "private, no-store",
+        );
+        assert.match(
+          Buffer.from(await teacherPdf.arrayBuffer())
+            .subarray(0, 8)
+            .toString(),
+          /^%PDF-/,
+        );
+        assert.equal((await send(pdfPath(mixed.id), token)).status, 200);
+        assert.equal((await send(pdfPath(draft.id), token)).status, 404);
 
-      const teacherCsv = await send(csvPath, teacherToken);
-      assert.equal(teacherCsv.status, 200);
-      assert.match(teacherCsv.headers.get("content-type") ?? "", /^text\/csv/);
-      assert.match(teacherCsv.headers.get("content-disposition") ?? "", /attachment/);
-      const scoped = await teacherCsv.text();
-      assert.match(scoped, /Class subtotal VND/);
-      assert.match(scoped, /Shared pupil/);
-      assert.match(scoped, /Nguyễn Thị Ánh/);
-      assert.match(scoped, /"'=Owned class"/);
-      assert.doesNotMatch(scoped, /Other teacher private class|Unrelated pupil|Draft pupil|220000|Renamed since finalization|Updated name|Discount VND/);
-      const all = await (await send(csvPath, token)).text();
-      assert.match(all, /Subtotal VND/);
-      assert.match(all, /Shared pupil.*"220000"/);
-      assert.match(all, /Unrelated pupil/);
-      assert.doesNotMatch(all, /Draft pupil/);
+        const teacherCsv = await send(csvPath, teacherToken);
+        assert.equal(teacherCsv.status, 200);
+        assert.match(
+          teacherCsv.headers.get("content-type") ?? "",
+          /^text\/csv/,
+        );
+        assert.match(
+          teacherCsv.headers.get("content-disposition") ?? "",
+          /attachment/,
+        );
+        const scoped = await teacherCsv.text();
+        assert.match(scoped, /Class subtotal VND/);
+        assert.match(scoped, /Shared pupil/);
+        assert.match(scoped, /Nguyễn Thị Ánh/);
+        assert.match(scoped, /"'=Owned class"/);
+        assert.doesNotMatch(
+          scoped,
+          /Other teacher private class|Unrelated pupil|Draft pupil|220000|Renamed since finalization|Updated name|Discount VND/,
+        );
+        const all = await (await send(csvPath, token)).text();
+        assert.match(all, /Subtotal VND/);
+        assert.match(all, /Shared pupil.*"220000"/);
+        assert.match(all, /Unrelated pupil/);
+        assert.doesNotMatch(all, /Draft pupil/);
 
-      assert.equal((await post(`/${own.id}/void`, { reason: "Export regression" })).status, 200);
-      assert.equal((await send(pdfPath(own.id), token)).status, 404);
-      assert.doesNotMatch(await (await send(csvPath, teacherToken)).text(), /Nguyễn Thị Ánh/);
-      await prisma.class.update({ where: { id: subjects[1].id }, data: { teacherId: teacher.id } });
-      assert.equal((await send(pdfPath(mixed.id), teacherToken)).status, 200);
-      assert.equal((await send(pdfPath(outside.id), colleagueToken)).status, 404);
-    });
+        assert.equal(
+          (await post(`/${own.id}/void`, { reason: "Export regression" }))
+            .status,
+          200,
+        );
+        assert.equal((await send(pdfPath(own.id), token)).status, 404);
+        assert.doesNotMatch(
+          await (await send(csvPath, teacherToken)).text(),
+          /Nguyễn Thị Ánh/,
+        );
+        await prisma.class.update({
+          where: { id: subjects[1].id },
+          data: { teacherId: teacher.id },
+        });
+        assert.equal((await send(pdfPath(mixed.id), teacherToken)).status, 200);
+        assert.equal(
+          (await send(pdfPath(outside.id), colleagueToken)).status,
+          404,
+        );
+      },
+    );
 
     await t.test(
       "M24.10 ledger routes validate the current role and active account",
@@ -2169,6 +2265,124 @@ test(
         );
       },
     );
+    await t.test(
+      "M27 settings are personal and password changes revoke old tokens",
+      async () => {
+        const { hash } = await import("bcryptjs");
+        const original = "test-original-2026";
+        const replacement = "test-replacement-2026";
+        const owner = await prisma.user.create({
+          data: {
+            role: "TEACHER",
+            fullName: "Settings Owner",
+            email: `${randomUUID()}@test.invalid`,
+            passwordHash: await hash(original, 4),
+          },
+        });
+        const oldToken = await issueAccessToken(owner.id, "TEACHER");
+        const endpoint = `http://127.0.0.1:${port}/api/auth`;
+        const call = (
+          path: string,
+          method: string,
+          accessToken?: string,
+          body?: object,
+        ) =>
+          fetch(endpoint + path, {
+            method,
+            headers: {
+              "Content-Type": "application/json",
+              ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+            },
+            body: body && JSON.stringify(body),
+          });
+        assert.equal(
+          (await call("/me", "PATCH", undefined, { theme: "light" })).status,
+          401,
+        );
+        assert.equal(
+          (
+            await call("/me", "PATCH", oldToken, {
+              id: admin.id,
+              role: "ADMIN",
+            })
+          ).status,
+          400,
+        );
+        assert.equal(
+          (await call("/me", "PATCH", oldToken, { language: "fr" })).status,
+          400,
+        );
+        assert.equal(
+          (
+            await call("/me", "PATCH", oldToken, {
+              fullName: " Nguyễn An ",
+              theme: "light",
+              language: "vi",
+            })
+          ).status,
+          200,
+        );
+        const who = await (await call("/me", "GET", oldToken)).json();
+        assert.equal(who.data.user.fullName, "Nguyễn An");
+        assert.equal(who.data.user.theme, "light");
+        assert.equal(who.data.user.language, "vi");
+        assert.equal(who.data.user.role, "TEACHER");
+        assert.equal(who.data.user.passwordHash, undefined);
+        assert.equal(
+          (await prisma.user.findUniqueOrThrow({ where: { id: admin.id } }))
+            .language,
+          "en",
+        );
+        assert.equal(
+          (
+            await call("/me/password", "POST", oldToken, {
+              currentPassword: "wrong",
+              newPassword: replacement,
+            })
+          ).status,
+          403,
+        );
+        assert.equal(
+          (
+            await call("/me/password", "POST", oldToken, {
+              currentPassword: original,
+              newPassword: "ế".repeat(25),
+            })
+          ).status,
+          400,
+        );
+        assert.equal(
+          (
+            await call("/me/password", "POST", oldToken, {
+              currentPassword: original,
+              newPassword: replacement,
+            })
+          ).status,
+          204,
+        );
+        assert.equal((await call("/me", "GET", oldToken)).status, 401);
+        assert.equal(
+          (
+            await call("/login", "POST", undefined, {
+              email: owner.email,
+              password: original,
+            })
+          ).status,
+          401,
+        );
+        const login = await call("/login", "POST", undefined, {
+          email: owner.email,
+          password: replacement,
+        });
+        assert.equal(login.status, 200);
+        const loginData = await login.json();
+        assert.equal(
+          (await call("/me", "GET", loginData.data.accessToken)).status,
+          200,
+        );
+      },
+    );
+
     await t.test(
       "M26 dashboard enforces class scope and uses marked completed attendance",
       async () => {

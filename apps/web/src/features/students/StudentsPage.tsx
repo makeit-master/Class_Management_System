@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -431,6 +432,7 @@ export default function StudentsPage({
 }: {
   onDetailChange: (open: boolean) => void;
 }) {
+  const { t } = useLocale();
   const { user, token } = useAuth();
   const isAdmin = user?.role === "ADMIN";
 
@@ -857,11 +859,14 @@ export default function StudentsPage({
           <PageToolbar
             title={
               <>
-                All students{" "}
+                {t("All students", "Tất cả học sinh")}{" "}
                 <span className="students-count">{total} students</span>
               </>
             }
-            subtitle="A community of curious minds."
+            subtitle={t(
+              "A community of curious minds.",
+              "Quản lý danh sách học sinh.",
+            )}
           >
             <div className="students-toolbar-actions">
               <button
@@ -881,7 +886,7 @@ export default function StudentsPage({
                   onClick={openCreateModal}
                 >
                   <Plus size={17} />
-                  Add Student
+                  {t("Add Student", "Thêm học sinh")}
                 </button>
               )}
             </div>
@@ -900,7 +905,7 @@ export default function StudentsPage({
                 aria-pressed={studentStatus === "active"}
                 onClick={() => changeStudentStatus("active")}
               >
-                Active Students
+                {t("Active Students", "Học sinh đang học")}
               </button>
               <button
                 type="button"
@@ -908,7 +913,7 @@ export default function StudentsPage({
                 aria-pressed={studentStatus === "archived"}
                 onClick={() => changeStudentStatus("archived")}
               >
-                Archived Students
+                {t("Archived Students", "Học sinh đã lưu trữ")}
               </button>
             </div>
           )}
@@ -927,8 +932,11 @@ export default function StudentsPage({
                     setQuery(event.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search by name or student code..."
-                  aria-label="Search students"
+                  placeholder={t(
+                    "Search by name or student code...",
+                    "Tìm theo tên hoặc mã học sinh…",
+                  )}
+                  aria-label={t("Search students", "Tìm học sinh")}
                 />
               </label>
 
@@ -942,7 +950,12 @@ export default function StudentsPage({
             {loading && (
               <div className="students-empty" role="status">
                 <RefreshCw size={24} />
-                <p>Loading students from ClassFlow...</p>
+                <p>
+                  {t(
+                    "Loading students from ClassFlow...",
+                    "Đang tải danh sách học sinh…",
+                  )}
+                </p>
               </div>
             )}
 
@@ -950,7 +963,12 @@ export default function StudentsPage({
 
             {!loading && error && (
               <div className="students-empty" role="alert">
-                <h3>Unable to load students</h3>
+                <h3>
+                  {t(
+                    "Unable to load students",
+                    "Không thể tải danh sách học sinh",
+                  )}
+                </h3>
                 <p>{error}</p>
 
                 <button
@@ -1090,7 +1108,9 @@ export default function StudentsPage({
                   {students.length === 0 && (
                     <div className="students-empty">
                       <Users size={26} />
-                      <h3>No students found</h3>
+                      <h3>
+                        {t("No students found", "Không tìm thấy học sinh")}
+                      </h3>
                       <p>
                         {search
                           ? "Try another name or student code."

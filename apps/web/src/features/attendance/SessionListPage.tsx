@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { confirmNavigation } from "../../lib/unsaved-changes";
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
@@ -37,14 +38,20 @@ function sessionTime(session: SessionListItem): string {
 }
 
 export default function SessionListPage() {
+  const { t } = useLocale();
   const { token, user } = useAuth();
   return (
     <div className="session-page">
       <header className="session-heading">
         <CalendarDays size={28} aria-hidden="true" />
         <div>
-          <h2>Class sessions</h2>
-          <p>Choose a class and select a session for attendance.</p>
+          <h2>{t("Class sessions", "Buổi học")}</h2>
+          <p>
+            {t(
+              "Choose a class and select a session for attendance.",
+              "Chọn lớp và buổi học để điểm danh.",
+            )}
+          </p>
         </div>
       </header>
       {!can(user, "attendance:view") && (
@@ -62,6 +69,7 @@ export default function SessionListPage() {
 }
 
 function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
+  const { t } = useLocale();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ClassListResponse | null>(null);
   const [error, setError] = useState("");
@@ -96,14 +104,18 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
         aria-label="Class selection"
         aria-busy={loading}
       >
-        <p>{teacher ? "Your assigned classes" : "All active classes"}</p>
+        <p>
+          {teacher
+            ? t("Your assigned classes", "Lớp bạn phụ trách")
+            : t("All active classes", "Tất cả lớp đang hoạt động")}
+        </p>
         {loading ? (
-          <p role="status">Loading classes…</p>
+          <p role="status">{t("Loading classes…", "Đang tải lớp học…")}</p>
         ) : error ? (
           <div role="alert">
             <p>{error}</p>
             <button onClick={() => setRetry((value) => value + 1)}>
-              Retry classes
+              {t("Retry classes", "Tải lại danh sách lớp")}
             </button>
           </div>
         ) : (
@@ -118,7 +130,7 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                     if (confirmNavigation()) setClassId(event.target.value);
                   }}
                 >
-                  <option value="">Choose a class</option>
+                  <option value="">{t("Choose a class", "Chọn lớp")}</option>
                   {data.items.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name} · {item.teacher.user.fullName}
@@ -127,7 +139,12 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
                 </select>
               </label>
               {data.items.length === 0 && (
-                <p role="status">No active classes are available.</p>
+                <p role="status">
+                  {t(
+                    "No active classes are available.",
+                    "Chưa có lớp đang hoạt động.",
+                  )}
+                </p>
               )}
               {data.pagination.totalPages > 1 && (
                 <div className="session-paging">
@@ -171,6 +188,7 @@ function ClassChooser({ token, teacher }: { token: string; teacher: boolean }) {
 }
 
 function ClassSessions({ token, classId }: { token: string; classId: string }) {
+  const { t } = useLocale();
   const [status, setStatus] = useState<SessionStatus | "">("");
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
@@ -205,9 +223,12 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
   }, [token, classId, page, status, retry]);
 
   return (
-    <section className="session-panel" aria-label="Sessions">
+    <section
+      className="session-panel"
+      aria-label={t("Sessions", "Danh sách buổi học")}
+    >
       <div className="session-toolbar">
-        <h3>Sessions</h3>
+        <h3>{t("Sessions", "Danh sách buổi học")}</h3>
         <label className="session-field">
           Status
           <select
@@ -231,7 +252,9 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
         Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}.
       </p>
       <div aria-busy={loading}>
-        {loading && <p role="status">Loading sessions…</p>}
+        {loading && (
+          <p role="status">{t("Loading sessions…", "Đang tải buổi học…")}</p>
+        )}
         {!loading && error && (
           <div role="alert">
             <p>{error}</p>
@@ -324,8 +347,11 @@ function ClassSessions({ token, classId }: { token: string; classId: string }) {
         )}
       </div>
       {selected && !loading && !error && (
-        <aside className="session-selection" aria-label="Selected session">
-          <h3>Selected session</h3>
+        <aside
+          className="session-selection"
+          aria-label={t("Selected session", "Buổi học đã chọn")}
+        >
+          <h3>{t("Selected session", "Buổi học đã chọn")}</h3>
           <p>
             {sessionTime(selected)} · {selected.status}
           </p>

@@ -9,8 +9,12 @@ const issuer = "classflow-api";
 const audience = "classflow-web";
 export type AllowedRole = "ADMIN" | "TEACHER";
 
-export async function issueAccessToken(userId: string, role: AllowedRole): Promise<string> {
-  return new SignJWT({ role })
+export async function issueAccessToken(
+  userId: string,
+  role: AllowedRole,
+  authVersion = 0,
+): Promise<string> {
+  return new SignJWT({ role, authVersion })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(userId)
     .setIssuer(issuer)
@@ -20,8 +24,13 @@ export async function issueAccessToken(userId: string, role: AllowedRole): Promi
     .sign(secret);
 }
 
-export async function verifyAccessToken(token: string): Promise<string> {
-  const { payload } = await jwtVerify(token, secret, { issuer, audience, algorithms: ["HS256"] });
-  if (typeof payload.sub !== "string" || !payload.sub) throw new Error("Invalid token subject");
-  return payload.sub;
+export async function verifyAccessToken(token: string) {
+  const { payload } = await jwtVerify(token, secret, {
+    issuer,
+    audience,
+    algorithms: ["HS256"],
+  });
+  if (typeof payload.sub !== "string" || !payload.sub)
+    throw new Error("Invalid token subject");
+  return { userId: payload.sub, authVersion: payload.authVersion ?? 0 };
 }

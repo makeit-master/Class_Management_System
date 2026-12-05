@@ -9,8 +9,11 @@ import { requireAuth } from "../middleware/require-auth.js";
 
 import { registrationRouter } from "./registration.routes.js";
 
+import { accountSettingsRouter } from "./account-settings.routes.js";
+
 export const authRouter = Router();
 authRouter.use(registrationRouter);
+authRouter.use(accountSettingsRouter);
 
 const loginSchema = z
   .object({
@@ -89,7 +92,7 @@ authRouter.post("/login", loginLimiter, async (req, res, next) => {
       return;
     }
 
-    const token = await issueAccessToken(user.id, user.role);
+    const token = await issueAccessToken(user.id, user.role, user.authVersion);
 
     res.setHeader("Cache-Control", "no-store");
 

@@ -75,6 +75,10 @@ async function openReports(page: Page, role = "ADMIN") {
         data: {
           user: {
             id: "user",
+            theme:
+              route.request().method() === "PATCH"
+                ? route.request().postDataJSON().theme
+                : "dark",
             fullName: "Test User",
             email: "test@example.com",
             role,
@@ -266,9 +270,13 @@ test("monthly reports inherit both themes and fit desktop, tablet and mobile", a
         new RegExp(`${theme}-theme`),
       );
       // React responds to the viewport's media-query event asynchronously.
-      await expect.poll(() => page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      )).toBe(true);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        )
+        .toBe(true);
       const colors = await page
         .locator(".monthly-card")
         .first()

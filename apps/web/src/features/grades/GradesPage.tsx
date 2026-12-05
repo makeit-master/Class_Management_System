@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../auth/auth-context";
 import { getClasses, type ClassRecord } from "../../classes/class-api";
@@ -550,7 +551,11 @@ function GradebookClasses({ token }: { token: string }) {
           ))}
         </select>
       </label>
-      <div className="gradebook-actions" role="group" aria-label="Gradebook views">
+      <div
+        className="gradebook-actions"
+        role="group"
+        aria-label="Gradebook views"
+      >
         <button
           type="button"
           aria-pressed={view === "grades"}
@@ -579,19 +584,34 @@ function GradebookClasses({ token }: { token: string }) {
         </button>
       </div>
       {view === "grades" ? (
-        <ClassGradebook key={classId} token={token} classId={classId} onDirty={setDirty} busy={busy} setBusy={setBusy} />
+        <ClassGradebook
+          key={classId}
+          token={token}
+          classId={classId}
+          onDirty={setDirty}
+          busy={busy}
+          setBusy={setBusy}
+        />
       ) : (
-        <ClassEvaluations key={classId} token={token} classId={classId} onDirty={setDirty} busy={busy} setBusy={setBusy} />
+        <ClassEvaluations
+          key={classId}
+          token={token}
+          classId={classId}
+          onDirty={setDirty}
+          busy={busy}
+          setBusy={setBusy}
+        />
       )}
     </>
   );
 }
 
 export default function GradesPage() {
+  const { t } = useLocale();
   const { token } = useAuth();
   return (
     <section className="gradebook">
-      <h2>Gradebook</h2>
+      <h2>{t("Gradebook", "Sổ điểm")}</h2>
       {token && <GradebookClasses key={token} token={token} />}
     </section>
   );

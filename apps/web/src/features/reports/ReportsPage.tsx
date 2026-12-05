@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import {
   BarChart3,
@@ -132,6 +133,7 @@ function exportReport(report: Report, tab: ReportTab) {
 }
 
 export default function ReportsPage() {
+  const { t } = useLocale();
   const { token, user } = useAuth();
   const [month, setMonth] = useState(vietnamMonth);
   const [classId, setClassId] = useState("");
@@ -256,17 +258,21 @@ export default function ReportsPage() {
         </div>
         <div>
           <h2>
-            Monthly reports<span className="monthly-accent">.</span>
+            {t("Monthly reports", "Báo cáo tháng")}
+            <span className="monthly-accent">.</span>
           </h2>
           <p>
-            Class attendance and tuition estimates, based on completed sessions.
+            {t(
+              "Class attendance and tuition estimates, based on completed sessions.",
+              "Điểm danh và học phí dự tính theo các buổi học đã hoàn thành.",
+            )}
           </p>
         </div>
       </header>
 
       <section
         className="monthly-card monthly-filters"
-        aria-label="Report filters"
+        aria-label={t("Report filters", "Bộ lọc báo cáo")}
       >
         <label>
           <span>Class</span>
@@ -281,7 +287,9 @@ export default function ReportsPage() {
             }}
           >
             {classes.length === 0 && (
-              <option value="">No classes available</option>
+              <option value="">
+                {t("No classes available", "Chưa có lớp học")}
+              </option>
             )}
             {classes.map((item) => (
               <option key={item.id} value={item.id}>
@@ -291,7 +299,7 @@ export default function ReportsPage() {
           </select>
         </label>
         <label>
-          <span>Month (Vietnam time)</span>
+          <span>{t("Month (Vietnam time)", "Tháng (giờ Việt Nam)")}</span>
           <span className="monthly-month-field">
             <CalendarDays size={16} aria-hidden="true" />
             <input
@@ -315,7 +323,7 @@ export default function ReportsPage() {
           onClick={() => setRevision((value) => value + 1)}
           disabled={!classId || loading || savingRate}
         >
-          <RefreshCw size={16} aria-hidden="true" /> Refresh
+          <RefreshCw size={16} aria-hidden="true" /> {t("Refresh", "Tải lại")}
         </button>
       </section>
 
@@ -330,7 +338,8 @@ export default function ReportsPage() {
             setRateError("");
           }}
         >
-          <BarChart3 size={16} aria-hidden="true" /> Attendance statistics
+          <BarChart3 size={16} aria-hidden="true" />{" "}
+          {t("Attendance statistics", "Thống kê điểm danh")}
         </button>
         <button
           role="tab"
@@ -342,13 +351,14 @@ export default function ReportsPage() {
             setRateError("");
           }}
         >
-          <Wallet size={16} aria-hidden="true" /> Tuition estimates
+          <Wallet size={16} aria-hidden="true" />{" "}
+          {t("Tuition estimates", "Học phí dự tính")}
         </button>
       </div>
 
       {!classLoad.done && (
         <p className="monthly-message" role="status">
-          Loading classes…
+          {t("Loading classes…", "Đang tải lớp học…")}
         </p>
       )}
       {classLoad.error && (
@@ -371,7 +381,7 @@ export default function ReportsPage() {
       )}
       {loading && (
         <p className="monthly-message" role="status">
-          Loading monthly report…
+          {t("Loading monthly report…", "Đang tải báo cáo tháng…")}
         </p>
       )}
       {active?.error && (
@@ -461,7 +471,10 @@ export default function ReportsPage() {
                   Effective from:{" "}
                   {tuition.pricing.effectiveMonth ?? "Not configured"}
                 </p>
-                <p>Rates apply from the selected month until the next configured rate. Editing a rate revises estimates for that period.</p>
+                <p>
+                  Rates apply from the selected month until the next configured
+                  rate. Editing a rate revises estimates for that period.
+                </p>
                 {tuition.pricing.warning && (
                   <p className="monthly-warning" role="alert">
                     {tuition.pricing.warning}

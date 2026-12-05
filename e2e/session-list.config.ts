@@ -11,6 +11,7 @@ export default defineConfig({
     "gradebook-workflow.spec.ts",
     "tuition-workflow.spec.ts",
     "dashboard.spec.ts",
+    "settings.spec.ts",
   ],
   use: { baseURL: "http://127.0.0.1:5184", ...devices["Desktop Chrome"] },
   webServer: {

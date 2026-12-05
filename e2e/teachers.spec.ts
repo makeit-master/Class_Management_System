@@ -35,6 +35,10 @@ test("teacher forms persist through reload and show API conflicts", async ({
         data: {
           user: {
             id: "admin",
+            theme:
+              route.request().method() === "PATCH"
+                ? route.request().postDataJSON().theme
+                : "dark",
             fullName: "Admin",
             role: "ADMIN",
             email: "admin@test.com",

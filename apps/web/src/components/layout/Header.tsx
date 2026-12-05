@@ -11,6 +11,7 @@ import {
   CheckCheck,
 } from "lucide-react";
 
+import { useLocale } from "../../lib/i18n";
 import { canAccessPage } from "../../auth/permissions";
 import type { AuthUser } from "../../auth/auth-api";
 import "./Header.css";
@@ -36,6 +37,20 @@ const subtitles: Record<string, string> = {
   Schedule: "A clear view of the week ahead.",
   Settings: "Make ClassFlow work your way.",
   Login: "Welcome back to ClassFlow.",
+};
+
+const vietnameseSubtitles: Record<string, string> = {
+  Dashboard: "Tình hình hoạt động hôm nay của trường.",
+  Classes: "Quản lý lớp học.",
+  Students: "Theo dõi danh sách và hồ sơ học sinh.",
+  "Student Detail": "Thông tin và quá trình học tập của học sinh.",
+  Teachers: "Quản lý giáo viên.",
+  Attendance: "Theo dõi điểm danh.",
+  Reports: "Tổng hợp điểm danh và học phí theo tháng.",
+  Tuition: "Hóa đơn và buổi học thử.",
+  Grades: "Theo dõi kết quả học tập.",
+  Schedule: "Xem lịch học trong tuần.",
+  Settings: "Quản lý hồ sơ, bảo mật và giao diện.",
 };
 
 type OpenMenu = "notifications" | "user" | null;
@@ -68,6 +83,7 @@ export default function Header({
   onLogout,
   user,
 }: HeaderProps) {
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const matches = Object.keys(subtitles).filter(
@@ -75,7 +91,9 @@ export default function Header({
       name !== "Login" &&
       name !== "Student Detail" &&
       canAccessPage(user, name) &&
-      name.toLowerCase().includes(query.trim().toLowerCase()),
+      [name, t(name)].some((label) =>
+        label.toLowerCase().includes(query.trim().toLowerCase()),
+      ),
   );
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [notifications, setNotifications] = useState(initialNotifications);
@@ -85,7 +103,7 @@ export default function Header({
 
   const userName = user?.fullName?.trim() || "Teacher";
   const userInitial = Array.from(userName)[0]?.toUpperCase() || "T";
-  const userRole = user?.role === "ADMIN" ? "Administrator" : "Teacher account";
+  const userRole = user?.role === "ADMIN" ? t("Administrator") : t("Teacher");
 
   useEffect(() => {
     if (!openMenu) return;
@@ -140,7 +158,7 @@ export default function Header({
           <button
             type="button"
             className="header-menu-button"
-            aria-label="Open navigation"
+            aria-label={t("Open navigation")}
             onClick={onOpenNavigation}
           >
             <Menu size={22} />
@@ -148,10 +166,10 @@ export default function Header({
         )}
         <div className="header-title">
           <div className="header-breadcrumb">
-            Workspace <ChevronRight size={12} /> {pageTitle}
+            {t("Workspace")} <ChevronRight size={12} /> {t(pageTitle)}
           </div>
-          <h1>{pageTitle}</h1>
-          <p>{subtitles[pageTitle]}</p>
+          <h1>{t(pageTitle)}</h1>
+          <p>{t(subtitles[pageTitle], vietnameseSubtitles[pageTitle])}</p>
         </div>
       </div>
 
@@ -176,20 +194,20 @@ export default function Header({
                 goTo(matches[0]);
             }}
             type="search"
-            aria-label="Search"
-            placeholder="Search anything..."
+            aria-label={t("Search")}
+            placeholder={t("Search anything...")}
           />
           <kbd className="search-shortcut">Ctrl K</kbd>
           {query.trim() && (
-            <section className="search-pages" aria-label="Matching pages">
+            <section className="search-pages" aria-label={t("Matching pages")}>
               {matches.length ? (
                 matches.map((name) => (
                   <button type="button" key={name} onClick={() => goTo(name)}>
-                    {name}
+                    {t(name)}
                   </button>
                 ))
               ) : (
-                <p>No matching pages</p>
+                <p>{t("No matching pages")}</p>
               )}
             </section>
           )}
@@ -274,7 +292,7 @@ export default function Header({
             <button
               type="button"
               className="header-user"
-              aria-label="Open user menu"
+              aria-label={t("Open user menu")}
               aria-haspopup="true"
               aria-expanded={openMenu === "user"}
               onClick={() =>
@@ -289,7 +307,7 @@ export default function Header({
             {openMenu === "user" && (
               <section
                 className="header-dropdown header-user-menu"
-                aria-label="User menu"
+                aria-label={t("User menu")}
               >
                 <div className="header-user-heading">
                   <strong>{userName}</strong>
@@ -298,17 +316,17 @@ export default function Header({
 
                 <button type="button" onClick={() => goTo("Settings")}>
                   <UserRound size={16} />
-                  My profile
+                  {t("My profile")}
                 </button>
 
                 <button type="button" onClick={() => goTo("Settings")}>
                   <Settings size={16} />
-                  Settings
+                  {t("Settings")}
                 </button>
 
                 <button type="button" onClick={handleLogout}>
                   <LogOut size={16} />
-                  Sign out
+                  {t("Sign out")}
                 </button>
               </section>
             )}

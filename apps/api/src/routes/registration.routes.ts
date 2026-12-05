@@ -258,7 +258,13 @@ registrationRouter.post("/google", limit, async (req, res, next) => {
     ) {
       res.json({
         success: true,
-        data: { accessToken: await issueAccessToken(user.id, user.role) },
+        data: {
+          accessToken: await issueAccessToken(
+            user.id,
+            user.role,
+            user.authVersion,
+          ),
+        },
       });
       return;
     }

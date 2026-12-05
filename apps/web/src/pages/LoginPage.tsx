@@ -51,7 +51,9 @@ export default function LoginPage() {
       ? "Your session has expired. Please sign in again."
       : sessionNotice === "unauthorized"
         ? "Your session is no longer valid. Please sign in again."
-        : null;
+        : sessionNotice === "password-changed"
+          ? "Password changed. Sign in with your new password."
+          : null;
 
   return (
     <>

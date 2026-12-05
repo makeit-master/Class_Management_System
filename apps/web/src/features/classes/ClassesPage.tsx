@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
@@ -99,6 +100,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 // ============================================================
 
 export default function ClassesPage() {
+  const { t } = useLocale();
   const { user, token } = useAuth();
 
   const isAdmin = user?.role === "ADMIN";
@@ -590,11 +592,16 @@ export default function ClassesPage() {
       <PageToolbar
         title={
           <>
-            {isArchivedView ? "Archived classes" : "All classes"}{" "}
+            {isArchivedView
+              ? t("Archived classes", "Lớp đã lưu trữ")
+              : t("All classes", "Tất cả lớp học")}{" "}
             <span className="classes-count">{pagination.total} classes</span>
           </>
         }
-        subtitle="Manage your classes and keep learning on track."
+        subtitle={t(
+          "Manage your classes and keep learning on track.",
+          "Quản lý các lớp học.",
+        )}
       >
         {isAdmin && !isArchivedView && (
           <button
@@ -603,7 +610,7 @@ export default function ClassesPage() {
             onClick={openCreateModal}
           >
             <Plus size={17} />
-            New Class
+            {t("New Class", "Thêm lớp")}
           </button>
         )}
       </PageToolbar>
@@ -622,7 +629,7 @@ export default function ClassesPage() {
             onClick={() => switchClassView("active")}
           >
             <BookOpen size={16} />
-            Active Classes
+            {t("Active Classes", "Lớp đang hoạt động")}
           </button>
 
           <button
@@ -632,7 +639,7 @@ export default function ClassesPage() {
             onClick={() => switchClassView("archived")}
           >
             <Archive size={16} />
-            Archived Classes
+            {t("Archived Classes", "Lớp đã lưu trữ")}
           </button>
         </div>
       )}
@@ -644,15 +651,15 @@ export default function ClassesPage() {
           <Search size={17} />
 
           <input
-            aria-label="Search classes"
+            aria-label={t("Search classes", "Tìm lớp")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search classes by name..."
+            placeholder={t("Search classes by name...", "Tìm theo tên lớp…")}
           />
         </label>
 
         <select
-          aria-label="Filter by grade"
+          aria-label={t("Filter by grade", "Lọc theo khối")}
           value={grade}
           onChange={(event) => setGrade(event.target.value)}
         >
@@ -663,7 +670,7 @@ export default function ClassesPage() {
         </select>
 
         <select
-          aria-label="Filter by teacher"
+          aria-label={t("Filter by teacher", "Lọc theo giáo viên")}
           value={teacher}
           onChange={(event) => setTeacher(event.target.value)}
         >
@@ -704,7 +711,7 @@ export default function ClassesPage() {
       {loading && (
         <div className="classes-empty" role="status">
           <RefreshCw size={28} />
-          <h3>Loading classes...</h3>
+          <h3>{t("Loading classes...", "Đang tải lớp học…")}</h3>
           <p>Fetching your classes from the server.</p>
         </div>
       )}
@@ -713,7 +720,7 @@ export default function ClassesPage() {
 
       {!loading && error && (
         <div className="classes-empty" role="alert">
-          <h3>Unable to load classes</h3>
+          <h3>{t("Unable to load classes", "Không thể tải lớp học")}</h3>
           <p>{error}</p>
 
           <button
@@ -913,7 +920,7 @@ export default function ClassesPage() {
           {filteredClasses.length === 0 && (
             <div className="classes-empty">
               <Search size={28} />
-              <h3>No classes found</h3>
+              <h3>{t("No classes found", "Không tìm thấy lớp học")}</h3>
 
               <p>
                 {classes.length === 0

@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { loginRequest, meRequest, type AuthUser } from "./auth-api";
+import {
+  loginRequest,
+  meRequest,
+  updateAccountRequest,
+  type AccountUpdate,
+  type AuthUser,
+} from "./auth-api";
 
 import { AuthContext, type SessionNotice } from "./auth-context";
 
@@ -86,6 +92,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     endSession(null);
   }, [endSession]);
+
+  const passwordChanged = () => endSession("password-changed");
+
+  async function updateAccount(update: AccountUpdate) {
+    if (!token || !user) throw new Error("Authentication required");
+    const updated = await updateAccountRequest(token, update);
+    // Apply only fields written by this request so independent saves can overlap.
+    setUser((current) =>
+      current?.id === updated.id
+        ? {
+            ...current,
+            ...(update.fullName !== undefined && {
+              fullName: updated.fullName,
+            }),
+            ...(update.language !== undefined && {
+              language: updated.language,
+            }),
+            ...(update.theme !== undefined && { theme: updated.theme }),
+          }
+        : current,
+    );
+  }
 
   const clearSessionNotice = useCallback(() => {
     setSessionNotice(null);
@@ -288,6 +316,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clearSessionNotice,
         login,
         logout,
+        passwordChanged,
+        updateAccount,
       }}
     >
       {children}

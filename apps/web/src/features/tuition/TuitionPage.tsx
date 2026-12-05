@@ -1,3 +1,4 @@
+import { useLocale } from "../../lib/i18n";
 import { useState } from "react";
 import { ReceiptText } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
@@ -17,6 +18,7 @@ const sections = [
 ] as const;
 
 export default function TuitionPage() {
+  const { t } = useLocale();
   const { user, token } = useAuth();
   const admin = user?.role === "ADMIN";
   const [section, setSection] = useState<(typeof sections)[number]>(
@@ -35,7 +37,7 @@ export default function TuitionPage() {
           <ReceiptText aria-hidden="true" size={23} />
         </div>
         <div>
-          <h2>Tuition</h2>
+          <h2>{t("Tuition", "Học phí")}</h2>
           <p>
             {admin
               ? "Review monthly invoices, free trials, and discounts."

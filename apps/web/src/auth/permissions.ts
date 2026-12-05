@@ -37,6 +37,7 @@ const rolePermissions: Record<AppRole, readonly AppPermission[]> = {
     "tuition:view",
     "grades:view",
     "schedule:view",
+    "settings:manage",
   ],
 };
 

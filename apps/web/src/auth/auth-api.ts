@@ -5,6 +5,8 @@ export type AuthUser = {
   email: string;
   fullName: string;
   role: "TEACHER" | "ADMIN";
+  language?: "en" | "vi";
+  theme?: "dark" | "light";
 };
 
 export async function loginRequest(
@@ -36,4 +38,32 @@ export async function meRequest(token: string): Promise<AuthUser> {
   }
 
   return data.user;
+}
+
+export type AccountUpdate = Partial<
+  Pick<AuthUser, "fullName" | "language" | "theme">
+>;
+
+export async function updateAccountRequest(
+  token: string,
+  update: AccountUpdate,
+) {
+  const result = await apiClient<{ user: AuthUser }>("/auth/me", {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(update),
+  });
+  return result.user;
+}
+
+export function changePasswordRequest(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+) {
+  return apiClient<void>("/auth/me/password", {
+    token,
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
 }

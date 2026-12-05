@@ -20,6 +20,7 @@ import {
   ReceiptText,
 } from "lucide-react";
 
+import { useLocale } from "../../lib/i18n";
 import { canAccessPage } from "../../auth/permissions";
 import type { AuthUser } from "../../auth/auth-api";
 
@@ -66,6 +67,7 @@ export default function Sidebar({
   onLogout,
   user,
 }: SidebarProps) {
+  const { t } = useLocale();
   const [collapsed, setCollapsed] = useState(false);
 
   // Authenticated user information
@@ -73,7 +75,7 @@ export default function Sidebar({
 
   const userInitial = Array.from(userName)[0]?.toUpperCase() || "T";
 
-  const userRole = user?.role === "ADMIN" ? "Administrator" : "Teacher";
+  const userRole = user?.role === "ADMIN" ? t("Administrator") : t("Teacher");
 
   // Filter navigation according to RBAC permissions
   const visibleGroups = groups
@@ -86,7 +88,7 @@ export default function Sidebar({
   return (
     <aside
       className={`sidebar ${collapsed ? "sidebar--collapsed" : ""}`}
-      aria-label="Main navigation"
+      aria-label={t("Main navigation")}
     >
       {/* Brand */}
       <div className="sidebar-logo">
@@ -102,13 +104,13 @@ export default function Sidebar({
           type="button"
           className="sidebar-collapse"
           onClick={onClose ?? (() => setCollapsed((previous) => !previous))}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
           aria-label={
             onClose
-              ? "Close navigation"
+              ? t("Close navigation")
               : collapsed
-                ? "Expand sidebar"
-                : "Collapse sidebar"
+                ? t("Expand sidebar")
+                : t("Collapse sidebar")
           }
           aria-expanded={!collapsed}
         >
@@ -125,8 +127,15 @@ export default function Sidebar({
       <div className="sidebar-profile">
         <GraduationCap size={21} aria-hidden="true" />
         <div className="profile-info sidebar-label">
-          <strong>School workspace</strong>
-          <span>{userRole} access</span>
+          <strong>{t("School workspace")}</strong>
+          <span>
+            {t(
+              userRole + " access",
+              userRole === t("Administrator")
+                ? "Quyền quản trị viên"
+                : "Quyền giáo viên",
+            )}
+          </span>
         </div>
       </div>
 
@@ -135,15 +144,15 @@ export default function Sidebar({
         {visibleGroups.map((group) => (
           <div className="menu-section" key={group.title}>
             <p className="menu-section-title">
-              {collapsed ? "· · ·" : group.title}
+              {collapsed ? "· · ·" : t(group.title)}
             </p>
 
             {group.items.map(({ label, icon: Icon }) => (
               <button
                 type="button"
                 key={label}
-                title={collapsed ? label : undefined}
-                aria-label={label}
+                title={collapsed ? t(label) : undefined}
+                aria-label={t(label)}
                 aria-current={activePage === label ? "page" : undefined}
                 className={`sidebar-item ${
                   activePage === label ? "active" : ""
@@ -152,7 +161,7 @@ export default function Sidebar({
               >
                 <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
 
-                <span className="sidebar-label">{label}</span>
+                <span className="sidebar-label">{t(label)}</span>
               </button>
             ))}
           </div>
@@ -179,17 +188,18 @@ export default function Sidebar({
           type="button"
           className="sidebar-item"
           onClick={onToggleTheme}
-          title={collapsed ? (isDark ? "Light Mode" : "Dark Mode") : undefined}
-          aria-label={isDark ? "Light Mode" : "Dark Mode"}
+          title={
+            collapsed ? (isDark ? t("Light Mode") : t("Dark Mode")) : undefined
+          }
+          aria-label={isDark ? t("Light Mode") : t("Dark Mode")}
         >
           {isDark ? <Sun size={18} /> : <Moon size={18} />}
 
           <span className="sidebar-label">
-            {isDark ? "Light Mode" : "Dark Mode"}
+            {isDark ? t("Light Mode") : t("Dark Mode")}
           </span>
         </button>
 
-        {/* Admin-only settings */}
         {canAccessPage(user, "Settings") && (
           <button
             type="button"
@@ -197,12 +207,12 @@ export default function Sidebar({
               activePage === "Settings" ? "active" : ""
             }`}
             onClick={() => onNavigate("Settings")}
-            title={collapsed ? "Settings" : undefined}
-            aria-label="Settings"
+            title={collapsed ? t("Settings") : undefined}
+            aria-label={t("Settings")}
           >
             <Settings size={18} />
 
-            <span className="sidebar-label">Settings</span>
+            <span className="sidebar-label">{t("Settings")}</span>
           </button>
         )}
 
@@ -221,8 +231,8 @@ export default function Sidebar({
             type="button"
             className="sidebar-collapse"
             onClick={onLogout}
-            aria-label="Logout"
-            title="Logout"
+            aria-label={t("Logout")}
+            title={t("Logout")}
           >
             <LogOut size={17} />
           </button>

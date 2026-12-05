@@ -13,6 +13,7 @@ import { useAuth } from "../../auth/auth-context";
 import Button from "../../components/ui/Button";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { apiClient } from "../../lib/api-client";
+import { useLocale } from "../../lib/i18n";
 import "./Dashboard.css";
 
 type Period = "this-week" | "last-week";
@@ -43,24 +44,6 @@ type Dashboard = {
 };
 
 const zone = "Asia/Ho_Chi_Minh";
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: zone,
-  dateStyle: "medium",
-});
-const eventFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: zone,
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-const clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: zone,
-  hour: "2-digit",
-  minute: "2-digit",
-});
-const weekday = new Intl.DateTimeFormat("en-GB", {
-  timeZone: zone,
-  weekday: "short",
-});
 const number = new Intl.NumberFormat("en-GB");
 const rate = (present: number, marked: number) =>
   marked ? `${((present / marked) * 100).toFixed(1)}%` : "—";
@@ -138,6 +121,25 @@ export default function DashboardPage({
   navigate: (page: "Schedule") => void;
 }) {
   const { token } = useAuth();
+  const { t, locale } = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    dateStyle: "medium",
+  });
+  const eventFormat = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const clock = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const weekday = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    weekday: "short",
+  });
   const [period, setPeriod] = useState<Period>("this-week");
   const [refresh, setRefresh] = useState(0);
   const [result, setResult] = useState<{
@@ -184,10 +186,14 @@ export default function DashboardPage({
       <div className="page-toolbar dashboard-toolbar">
         <div className="greeting">
           <h2>
-            School overview<span className="violet-text">.</span>
+            {t("School overview", "Tổng quan trường học")}
+            <span className="violet-text">.</span>
           </h2>
           {data && (
-            <p>{dateFormat.format(new Date(data.asOf))} · Vietnam time</p>
+            <p>
+              {dateFormat.format(new Date(data.asOf))} ·{" "}
+              {t("Vietnam time", "giờ Việt Nam")}
+            </p>
           )}
         </div>
         <div className="toolbar-actions">
@@ -197,12 +203,12 @@ export default function DashboardPage({
               if (data) exportKpis(data);
             }}
           >
-            <Download size={16} /> Export KPIs CSV
+            <Download size={16} /> {t("Export KPIs CSV", "Xuất chỉ số CSV")}
           </Button>
         </div>
       </div>
       <label className="dashboard-period">
-        Attendance period
+        {t("Attendance period", "Kỳ điểm danh")}
         <select
           value={period}
           onChange={(event) =>
@@ -211,26 +217,45 @@ export default function DashboardPage({
             )
           }
         >
-          <option value="this-week">This week</option>
-          <option value="last-week">Last week</option>
+          <option value="this-week">{t("This week", "Tuần này")}</option>
+          <option value="last-week">{t("Last week", "Tuần trước")}</option>
         </select>
       </label>
-      {!current && <p role="status">Loading dashboard…</p>}
+      {!current && (
+        <p role="status">
+          {t("Loading dashboard…", "Đang tải bảng tổng quan…")}
+        </p>
+      )}
       {current?.error && (
         <div className="card dashboard-message" role="alert">
           {current.error}{" "}
           <Button onClick={() => setRefresh((value) => value + 1)}>
-            Retry
+            {t("Retry", "Thử lại")}
           </Button>
         </div>
       )}
       {data && (
         <>
-          <section className="stats-grid" aria-label="Dashboard KPIs">
+          <section
+            className="stats-grid"
+            aria-label={t("Dashboard KPIs", "Chỉ số tổng quan")}
+          >
             {dashboardMetrics(data).map((metric) => (
               <div className="stat-card card" key={metric.title}>
                 <div className="stat-top">
-                  <span>{metric.title}</span>
+                  <span>
+                    {t(
+                      metric.title,
+                      (
+                        {
+                          "Active students": "Học sinh đang học",
+                          "Active classes": "Lớp đang hoạt động",
+                          "Active teachers": "Giáo viên đang hoạt động",
+                          "Attendance rate": "Tỷ lệ có mặt",
+                        } as Record<string, string>
+                      )[metric.title],
+                    )}
+                  </span>
                   <span className={`icon-tile ${metric.color}`}>
                     <metric.icon size={21} aria-hidden="true" />
                   </span>
@@ -244,13 +269,19 @@ export default function DashboardPage({
           <div className="dashboard-middle">
             <section className="card attendance-card">
               <SectionHeading
-                title="Attendance overview"
-                subtitle="Present out of marked attendance in completed sessions."
+                title={t("Attendance overview", "Tổng quan điểm danh")}
+                subtitle={t(
+                  "Present out of marked attendance in completed sessions.",
+                  "Tỷ lệ có mặt trên tổng lượt đã điểm danh ở các buổi đã hoàn thành.",
+                )}
               />
               {data.attendance.some((item) => item.marked) ? (
                 <ul
                   className="dashboard-attendance"
-                  aria-label="Daily attendance rates"
+                  aria-label={t(
+                    "Daily attendance rates",
+                    "Tỷ lệ điểm danh theo ngày",
+                  )}
                 >
                   {data.attendance.map((item) => (
                     <li key={item.date}>
@@ -271,13 +302,22 @@ export default function DashboardPage({
                   ))}
                 </ul>
               ) : (
-                <p className="muted">No marked attendance for this week.</p>
+                <p className="muted">
+                  {t(
+                    "No marked attendance for this week.",
+                    "Tuần này chưa có điểm danh.",
+                  )}
+                </p>
               )}
             </section>
             <section className="card upcoming-card">
-              <SectionHeading title="Upcoming sessions" />
+              <SectionHeading
+                title={t("Upcoming sessions", "Buổi học sắp tới")}
+              />
               {!data.upcoming.length && (
-                <p className="muted">No upcoming sessions.</p>
+                <p className="muted">
+                  {t("No upcoming sessions.", "Chưa có buổi học sắp tới.")}
+                </p>
               )}
               <div className="class-timeline">
                 {data.upcoming.map((item) => (
@@ -308,17 +348,23 @@ export default function DashboardPage({
                 type="button"
                 onClick={() => navigate("Schedule")}
               >
-                View full schedule <ArrowRight size={15} />
+                {t("View full schedule", "Xem toàn bộ lịch học")}{" "}
+                <ArrowRight size={15} />
               </button>
             </section>
           </div>
           <section className="card activity-card">
             <SectionHeading
-              title="Recent activity"
-              subtitle="Enrollment starts and latest attendance marks over the last 14 days."
+              title={t("Recent activity", "Hoạt động gần đây")}
+              subtitle={t(
+                "Enrollment starts and latest attendance marks over the last 14 days.",
+                "Ghi danh mới và lượt điểm danh gần nhất trong 14 ngày qua.",
+              )}
             />
             {!data.activity.length && (
-              <p className="muted">No recent activity.</p>
+              <p className="muted">
+                {t("No recent activity.", "Chưa có hoạt động gần đây.")}
+              </p>
             )}
             <div className="activity-list">
               {data.activity.map((item) => (

@@ -1,8 +1,12 @@
 import { createContext, useContext } from "react";
 
-import type { AuthUser } from "./auth-api";
+import type { AccountUpdate, AuthUser } from "./auth-api";
 
-export type SessionNotice = "expired" | "unauthorized" | null;
+export type SessionNotice =
+  | "expired"
+  | "unauthorized"
+  | "password-changed"
+  | null;
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -12,6 +16,8 @@ export interface AuthContextType {
   clearSessionNotice: () => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  passwordChanged: () => void;
+  updateAccount: (update: AccountUpdate) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
