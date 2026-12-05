@@ -1969,5 +1969,205 @@ test(
         }
       },
     );
+    await t.test(
+      "M25 enforces payment scope, balance, history and invoice void guards",
+      async () => {
+        const otherUser = await prisma.user.create({
+          data: {
+            fullName: "M25 other teacher",
+            email: `${randomUUID()}@test.invalid`,
+            role: "TEACHER",
+            registrationStatus: "APPROVED",
+          },
+        });
+        const other = await prisma.teacher.create({
+          data: { userId: otherUser.id },
+        });
+        const otherToken = await issueAccessToken(otherUser.id, "TEACHER");
+        const billingMonth = "2026-12";
+        const [ownClass, otherClass] = await Promise.all(
+          [teacher.id, other.id].map((teacherId) =>
+            prisma.class.create({
+              data: {
+                name: "M25 class",
+                teacherId,
+                tuitionRates: {
+                  create: { effectiveMonth: billingMonth, amountVnd: 100_000 },
+                },
+              },
+            }),
+          ),
+        );
+        async function createInvoice(
+          classIds: string[],
+          day: number,
+          finalize = true,
+        ) {
+          const pupil = await prisma.student.create({
+            data: { fullName: "M25 fixture", studentCode: randomUUID() },
+          });
+          for (const classId of classIds) {
+            const enrollment = await prisma.enrollment.create({
+              data: {
+                classId,
+                studentId: pupil.id,
+                periods: {
+                  create: { startedAt: new Date("2026-12-01T00:00:00Z") },
+                },
+              },
+            });
+            await session(enrollment, `2026-12-${day}T08:00:00Z`, "PRESENT");
+          }
+          const draft = await post("", { studentId: pupil.id, billingMonth });
+          assert.equal(draft.status, 201);
+          if (finalize)
+            assert.equal(
+              (
+                await post(`/${draft.data.id}/finalize`, {
+                  expectedRevision: draft.data.draftRevision,
+                })
+              ).status,
+              200,
+            );
+          return String(draft.data.id);
+        }
+        const own = await createInvoice([ownClass.id], 16);
+        const mixed = await createInvoice([ownClass.id, otherClass.id], 17);
+        const draft = await createInvoice([ownClass.id], 18, false);
+        async function payment(
+          path: string,
+          body?: object,
+          accessToken: string | null = token,
+        ) {
+          const response = await fetch(
+            `http://127.0.0.1:${port}/api/tuition-payments${path}`,
+            {
+              method: body ? "POST" : "GET",
+              headers: {
+                ...(accessToken
+                  ? { Authorization: `Bearer ${accessToken}` }
+                  : {}),
+                ...(body ? { "Content-Type": "application/json" } : {}),
+              },
+              body: body ? JSON.stringify(body) : undefined,
+            },
+          );
+          return {
+            status: response.status,
+            data: (await response.json()).data,
+          };
+        }
+        const teachers = await payment(
+          `?billingMonth=${billingMonth}`,
+          undefined,
+          teacherToken,
+        );
+        assert.equal(teachers.status, 200);
+        assert(
+          teachers.data.items.some((item: { id: string }) => item.id === own),
+        );
+        assert(
+          !teachers.data.items.some((item: { id: string }) =>
+            [mixed, draft].includes(item.id),
+          ),
+        );
+        const first = { requestId: randomUUID(), amountVnd: "30000" };
+        assert.equal((await payment(`/${own}`, first, null)).status, 401);
+        assert.equal((await payment(`/${own}`, first, otherToken)).status, 404);
+        assert.equal(
+          (await payment(`/${mixed}`, first, teacherToken)).status,
+          404,
+        );
+        assert.equal(
+          (await payment(`/${mixed}`, undefined, teacherToken)).status,
+          404,
+        );
+        assert.equal((await payment(`/${draft}`, first)).status, 409);
+        assert.equal(
+          (await payment(`/${own}`, { ...first, amountVnd: "1.5" })).status,
+          400,
+        );
+        const recorded = await payment(`/${own}`, first, teacherToken);
+        assert.equal(recorded.status, 201);
+        assert.equal(recorded.data.paidVnd, "30000");
+        assert.equal(recorded.data.balanceVnd, "70000");
+        assert.equal(
+          (await payment(`/${own}`, first, teacherToken)).status,
+          200,
+        );
+        assert.equal(
+          (
+            await payment(
+              `/${own}`,
+              { ...first, amountVnd: "30001" },
+              teacherToken,
+            )
+          ).status,
+          409,
+        );
+        const attempts = await Promise.all(
+          [1, 2].map(() =>
+            payment(`/${own}`, { requestId: randomUUID(), amountVnd: "60000" }),
+          ),
+        );
+        assert.deepEqual(attempts.map((a) => a.status).sort(), [201, 409]);
+        const balance = await payment(`/${own}`);
+        assert.equal(balance.data.paidVnd, "90000");
+        assert.equal(balance.data.balanceVnd, "10000");
+        assert.equal(balance.data.payments.length, 2);
+        assert.equal(
+          (await post(`/${own}/void`, { reason: "M25 fixture" })).status,
+          409,
+        );
+        const reverse = `/${own}/${first.requestId}/reverse`;
+        assert.equal(
+          (await payment(reverse, { reason: "Fixture" }, teacherToken)).status,
+          403,
+        );
+        assert.equal((await payment(reverse, { reason: "  " })).status, 400);
+        const reversed = await payment(reverse, { reason: "Correction" });
+        assert.equal(reversed.status, 200);
+        assert.equal(reversed.data.paidVnd, "60000");
+        assert.equal(
+          reversed.data.payments.find(
+            (row: { id: string }) => row.id === first.requestId,
+          ).reversalReason,
+          "Correction",
+        );
+        assert.equal(
+          (await payment(reverse, { reason: "Second reversal" })).status,
+          409,
+        );
+        const otherPayment = balance.data.payments.find(
+          (row: { id: string }) => row.id !== first.requestId,
+        );
+        assert.equal(
+          (
+            await payment(`/${own}/${otherPayment.id}/reverse`, {
+              reason: "Fixture cleanup",
+            })
+          ).status,
+          200,
+        );
+        assert.equal(
+          (await post(`/${own}/void`, { reason: "M25 fixture" })).status,
+          200,
+        );
+        const archived = await payment(`/${own}`);
+        assert.equal(archived.data.status, "VOIDED");
+        assert.equal(archived.data.paidVnd, "0");
+        assert.equal(archived.data.balanceVnd, "0");
+        assert.equal(archived.data.payments.length, 2);
+        assert.equal(
+          (
+            await payment(`/${own}`, {
+              requestId: randomUUID(),
+              amountVnd: "1",
+            })
+          ).status,
+          409,
+        );
+      },
+    );
   },
 );

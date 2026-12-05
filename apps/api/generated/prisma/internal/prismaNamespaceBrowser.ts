@@ -70,7 +70,8 @@ export const ModelName = {
   InvoiceSessionSnapshot: 'InvoiceSessionSnapshot',
   FreeTrial: 'FreeTrial',
   DiscountCode: 'DiscountCode',
-  DiscountRedemption: 'DiscountRedemption'
+  DiscountRedemption: 'DiscountRedemption',
+  TuitionPayment: 'TuitionPayment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -403,6 +404,20 @@ export const DiscountRedemptionScalarFieldEnum = {
 } as const
 
 export type DiscountRedemptionScalarFieldEnum = (typeof DiscountRedemptionScalarFieldEnum)[keyof typeof DiscountRedemptionScalarFieldEnum]
+
+
+export const TuitionPaymentScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  amountVnd: 'amountVnd',
+  recordedAt: 'recordedAt',
+  recordedById: 'recordedById',
+  reversedAt: 'reversedAt',
+  reversedById: 'reversedById',
+  reversalReason: 'reversalReason'
+} as const
+
+export type TuitionPaymentScalarFieldEnum = (typeof TuitionPaymentScalarFieldEnum)[keyof typeof TuitionPaymentScalarFieldEnum]
 
 
 export const SortOrder = {

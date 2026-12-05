@@ -494,3 +494,79 @@ test("teacher sees a download error if access changes after the export list load
   expect(attempts).toBe(1);
   expect(downloaded).toEqual([]);
 });
+test("ADMIN records a partial tuition payment and reverses it with a reason", async ({
+  page,
+}) => {
+  const invoice = {
+    ...baseInvoice,
+    status: "FINALIZED",
+    paidVnd: "0",
+    balanceVnd: "100000",
+    payments: [] as Record<string, unknown>[],
+  };
+  await page.route(/\/api\/tuition-invoices\?/, (route) =>
+    route.fulfill({
+      json: { success: true, data: { items: [], totalPages: 0 } },
+    }),
+  );
+  await page.route("**/api/discount-codes", (route) =>
+    route.fulfill({ json: { success: true, data: [] } }),
+  );
+  await page.route(/\/api\/students\?/, (route) =>
+    route.fulfill({
+      json: { success: true, data: { items: [], pagination } },
+    }),
+  );
+  await page.route(/\/api\/tuition-payments(?:[/?]|$)/, (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/tuition-payments"))
+      return route.fulfill({
+        json: { success: true, data: { items: [invoice], totalPages: 1 } },
+      });
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON();
+      if (url.pathname.endsWith("/reverse")) {
+        expect(body).toEqual({ reason: "Incorrect entry" });
+        invoice.paidVnd = "0";
+        invoice.balanceVnd = "100000";
+        Object.assign(invoice.payments[0], {
+          reversedAt: "2026-12-05T08:10:00Z",
+          reversalReason: body.reason,
+          reversedBy: { fullName: "Fixture admin" },
+        });
+      } else {
+        expect(body.amountVnd).toBe("30000");
+        expect(body.requestId).toMatch(/^[a-f0-9-]{36}$/);
+        invoice.paidVnd = "30000";
+        invoice.balanceVnd = "70000";
+        invoice.payments = [
+          {
+            id: body.requestId,
+            amountVnd: "30000",
+            recordedAt: "2026-12-05T08:00:00Z",
+            reversedAt: null,
+            recordedBy: { fullName: "Fixture admin" },
+          },
+        ];
+      }
+    }
+    return route.fulfill({ json: { success: true, data: invoice } });
+  });
+  await openTuition(page, "ADMIN");
+  await page.getByRole("button", { name: "Payments", exact: true }).click();
+  await page.getByRole("button", { name: /An Nguyen.*Finalized/ }).click();
+  const amount = page.getByLabel("Amount received (VND)");
+  await amount.fill("100001");
+  await expect(
+    page.getByRole("button", { name: "Record payment" }),
+  ).toBeDisabled();
+  await amount.fill("30000");
+  await page.getByRole("button", { name: "Record payment" }).click();
+  const history = page.getByRole("region", { name: "Payment history" });
+  await expect(history.getByText(/70,000/)).toBeVisible();
+  await history.getByRole("button", { name: "Reverse payment" }).click();
+  await history.getByLabel("Reversal reason").fill("Incorrect entry");
+  await history.getByRole("button", { name: "Confirm reversal" }).click();
+  await expect(history.getByText("Reversed", { exact: true })).toBeVisible();
+  await expect(history.getByText(/Incorrect entry/)).toBeVisible();
+});

@@ -55,7 +55,10 @@ function throwInvoiceWriteError(error: unknown): never {
   throw error;
 }
 
-async function lockInvoice(tx: Prisma.TransactionClient, invoiceId: string) {
+export async function lockInvoice(
+  tx: Prisma.TransactionClient,
+  invoiceId: string,
+) {
   const [locked] = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT "id" FROM "TuitionInvoice" WHERE "id" = ${invoiceId}::uuid FOR UPDATE
   `;
@@ -525,6 +528,16 @@ export async function voidInvoice(
         const invoice = await lockInvoice(tx, invoiceId);
         if (invoice.status !== "FINALIZED" || !invoice.finalizedAt)
           throw new HttpError(409, "Only finalized invoices can be voided.");
+
+        const activePayment = await tx.tuitionPayment.findFirst({
+          where: { invoiceId, reversedAt: null },
+          select: { id: true },
+        });
+        if (activePayment)
+          throw new HttpError(
+            409,
+            "Reverse active payments before voiding this invoice.",
+          );
 
         const redemption = await tx.discountRedemption.findUnique({
           where: { invoiceId },

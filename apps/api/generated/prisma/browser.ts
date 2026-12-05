@@ -117,3 +117,8 @@ export type DiscountCode = Prisma.DiscountCodeModel
  *
  */
 export type DiscountRedemption = Prisma.DiscountRedemptionModel
+/**
+ * Model TuitionPayment
+ *
+ */
+export type TuitionPayment = Prisma.TuitionPaymentModel

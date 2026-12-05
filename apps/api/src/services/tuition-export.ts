@@ -3,11 +3,12 @@ import { getPrisma } from "../lib/prisma.js";
 import type { AuthUser } from "../middleware/require-auth.js";
 import { HttpError } from "../utils/http-error.js";
 
-function finalizedScope(user: AuthUser): Prisma.TuitionInvoiceWhereInput {
-  if (user.role === "ADMIN") return { status: "FINALIZED" };
+export function invoiceClassScope(
+  user: AuthUser,
+): Prisma.TuitionInvoiceWhereInput {
+  if (user.role === "ADMIN") return {};
   if (!user.teacherId) throw new HttpError(403, "Teacher profile required.");
   return {
-    status: "FINALIZED",
     items: {
       some: {},
       every: { enrollment: { class: { teacherId: user.teacherId } } },
@@ -43,7 +44,11 @@ export async function listExportableInvoices(
 ) {
   const db = getPrisma();
   const limit = 20;
-  const where = { ...finalizedScope(user), billingMonth };
+  const where: Prisma.TuitionInvoiceWhereInput = {
+    ...invoiceClassScope(user),
+    status: "FINALIZED",
+    billingMonth,
+  };
   const [items, total] = await db.$transaction(
     [
       db.tuitionInvoice.findMany({
@@ -73,7 +78,11 @@ export async function listExportableInvoices(
 }
 
 export async function loadInvoiceForPdf(user: AuthUser, invoiceId: string) {
-  const where = { ...finalizedScope(user), id: invoiceId };
+  const where: Prisma.TuitionInvoiceWhereInput = {
+    ...invoiceClassScope(user),
+    status: "FINALIZED",
+    id: invoiceId,
+  };
   const invoice = await getPrisma().$transaction(
     (tx) =>
       tx.tuitionInvoice.findFirst({

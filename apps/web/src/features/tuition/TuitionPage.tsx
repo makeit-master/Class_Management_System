@@ -3,12 +3,14 @@ import { ReceiptText } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import InvoicesPanel from "./InvoicesPanel";
 import DiscountsPanel from "./DiscountsPanel";
+import PaymentsPanel from "./PaymentsPanel";
 import ExportsPanel from "./ExportsPanel";
 import TrialsPanel from "./TrialsPanel";
 import "./TuitionPage.css";
 
 const sections = [
   "Invoices",
+  "Payments",
   "Free trials",
   "Discount codes",
   "Exports",
@@ -21,7 +23,10 @@ export default function TuitionPage() {
     admin ? "Invoices" : "Free trials",
   );
   if (!token || !user) return null;
-  const active = admin || section === "Exports" ? section : "Free trials";
+  const active =
+    admin || section === "Exports" || section === "Payments"
+      ? section
+      : "Free trials";
 
   return (
     <div className="tuition-page">
@@ -41,7 +46,11 @@ export default function TuitionPage() {
       <nav className="tuition-tabs" aria-label="Tuition sections">
         {sections
           .filter(
-            (name) => admin || name === "Free trials" || name === "Exports",
+            (name) =>
+              admin ||
+              name === "Free trials" ||
+              name === "Exports" ||
+              name === "Payments",
           )
           .map((name) => (
             <button
@@ -54,6 +63,7 @@ export default function TuitionPage() {
             </button>
           ))}
       </nav>
+      {active === "Payments" && <PaymentsPanel token={token} admin={admin} />}
       {active === "Exports" && <ExportsPanel token={token} admin={admin} />}
       {active === "Invoices" && <InvoicesPanel token={token} />}
       {active === "Discount codes" && <DiscountsPanel token={token} />}

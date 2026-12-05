@@ -81,6 +81,8 @@ model User {
   freeTrialsRevoked        FreeTrial[]          @relation("FreeTrialRevoker")
   discountCodesCreated     DiscountCode[]       @relation("DiscountCreator")
   discountCodesUpdated     DiscountCode[]       @relation("DiscountUpdater")
+  paymentsRecorded        TuitionPayment[] @relation("TuitionPaymentRecorder")
+  paymentsReversed        TuitionPayment[] @relation("TuitionPaymentReverser")
   evaluationEntries        EvaluationEntry[]
 }
 
@@ -387,6 +389,7 @@ model TuitionInvoice {
   replacedBy       TuitionInvoice?     @relation("InvoiceReplacement")
   items            InvoiceItem[]
   redemption       DiscountRedemption?
+  payments         TuitionPayment[]
 
   @@unique([id, studentId])
   @@unique([id, studentId, billingMonth])
@@ -507,4 +510,21 @@ model DiscountRedemption {
 
   @@unique([invoiceId, studentId])
   @@index([discountCodeId, status, studentId])
+}
+
+model TuitionPayment {
+  id               String    @id @db.Uuid
+  invoiceId        String    @db.Uuid
+  amountVnd        BigInt
+  recordedAt       DateTime  @default(now())
+  recordedById     String
+  reversedAt       DateTime?
+  reversedById     String?
+  reversalReason   String?
+
+  invoice    TuitionInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedBy User          @relation("TuitionPaymentRecorder", fields: [recordedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reversedBy User?         @relation("TuitionPaymentReverser", fields: [reversedById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([invoiceId, recordedAt, id])
 }

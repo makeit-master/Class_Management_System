@@ -304,6 +304,8 @@ export type UserWhereInput = {
   freeTrialsRevoked?: Prisma.FreeTrialListRelationFilter
   discountCodesCreated?: Prisma.DiscountCodeListRelationFilter
   discountCodesUpdated?: Prisma.DiscountCodeListRelationFilter
+  paymentsRecorded?: Prisma.TuitionPaymentListRelationFilter
+  paymentsReversed?: Prisma.TuitionPaymentListRelationFilter
   evaluationEntries?: Prisma.EvaluationEntryListRelationFilter
 }
 
@@ -337,6 +339,8 @@ export type UserOrderByWithRelationInput = {
   freeTrialsRevoked?: Prisma.FreeTrialOrderByRelationAggregateInput
   discountCodesCreated?: Prisma.DiscountCodeOrderByRelationAggregateInput
   discountCodesUpdated?: Prisma.DiscountCodeOrderByRelationAggregateInput
+  paymentsRecorded?: Prisma.TuitionPaymentOrderByRelationAggregateInput
+  paymentsReversed?: Prisma.TuitionPaymentOrderByRelationAggregateInput
   evaluationEntries?: Prisma.EvaluationEntryOrderByRelationAggregateInput
 }
 
@@ -373,6 +377,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   freeTrialsRevoked?: Prisma.FreeTrialListRelationFilter
   discountCodesCreated?: Prisma.DiscountCodeListRelationFilter
   discountCodesUpdated?: Prisma.DiscountCodeListRelationFilter
+  paymentsRecorded?: Prisma.TuitionPaymentListRelationFilter
+  paymentsReversed?: Prisma.TuitionPaymentListRelationFilter
   evaluationEntries?: Prisma.EvaluationEntryListRelationFilter
 }, "id" | "email" | "googleSubject" | "verificationHash">
 
@@ -456,6 +462,8 @@ export type UserCreateInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -489,6 +497,8 @@ export type UserUncheckedCreateInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -522,6 +532,8 @@ export type UserUpdateInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -555,6 +567,8 @@ export type UserUncheckedUpdateInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -892,6 +906,36 @@ export type UserUpdateOneRequiredWithoutDiscountCodesUpdatedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDiscountCodesUpdatedInput, Prisma.UserUpdateWithoutDiscountCodesUpdatedInput>, Prisma.UserUncheckedUpdateWithoutDiscountCodesUpdatedInput>
 }
 
+export type UserCreateNestedOneWithoutPaymentsRecordedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPaymentsRecordedInput, Prisma.UserUncheckedCreateWithoutPaymentsRecordedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPaymentsRecordedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutPaymentsReversedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPaymentsReversedInput, Prisma.UserUncheckedCreateWithoutPaymentsReversedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPaymentsReversedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPaymentsRecordedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPaymentsRecordedInput, Prisma.UserUncheckedCreateWithoutPaymentsRecordedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPaymentsRecordedInput
+  upsert?: Prisma.UserUpsertWithoutPaymentsRecordedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPaymentsRecordedInput, Prisma.UserUpdateWithoutPaymentsRecordedInput>, Prisma.UserUncheckedUpdateWithoutPaymentsRecordedInput>
+}
+
+export type UserUpdateOneWithoutPaymentsReversedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPaymentsReversedInput, Prisma.UserUncheckedCreateWithoutPaymentsReversedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPaymentsReversedInput
+  upsert?: Prisma.UserUpsertWithoutPaymentsReversedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPaymentsReversedInput, Prisma.UserUpdateWithoutPaymentsReversedInput>, Prisma.UserUncheckedUpdateWithoutPaymentsReversedInput>
+}
+
 export type UserCreateWithoutTeacherProfileInput = {
   id?: string
   fullName: string
@@ -921,6 +965,8 @@ export type UserCreateWithoutTeacherProfileInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -953,6 +999,8 @@ export type UserUncheckedCreateWithoutTeacherProfileInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1001,6 +1049,8 @@ export type UserUpdateWithoutTeacherProfileInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -1033,6 +1083,8 @@ export type UserUncheckedUpdateWithoutTeacherProfileInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -1065,6 +1117,8 @@ export type UserCreateWithoutRegistrationReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -1097,6 +1151,8 @@ export type UserUncheckedCreateWithoutRegistrationReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1134,6 +1190,8 @@ export type UserCreateWithoutPerformedReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -1166,6 +1224,8 @@ export type UserUncheckedCreateWithoutPerformedReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1214,6 +1274,8 @@ export type UserUpdateWithoutRegistrationReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -1246,6 +1308,8 @@ export type UserUncheckedUpdateWithoutRegistrationReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -1289,6 +1353,8 @@ export type UserUpdateWithoutPerformedReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -1321,6 +1387,8 @@ export type UserUncheckedUpdateWithoutPerformedReviewsInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -1354,6 +1422,8 @@ export type UserCreateWithoutEvaluationEntriesInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutEvaluationEntriesInput = {
@@ -1386,6 +1456,8 @@ export type UserUncheckedCreateWithoutEvaluationEntriesInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutEvaluationEntriesInput = {
@@ -1434,6 +1506,8 @@ export type UserUpdateWithoutEvaluationEntriesInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEvaluationEntriesInput = {
@@ -1466,6 +1540,8 @@ export type UserUncheckedUpdateWithoutEvaluationEntriesInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutTuitionInvoicesCreatedInput = {
@@ -1497,6 +1573,8 @@ export type UserCreateWithoutTuitionInvoicesCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -1529,6 +1607,8 @@ export type UserUncheckedCreateWithoutTuitionInvoicesCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1566,6 +1646,8 @@ export type UserCreateWithoutTuitionInvoicesFinalizedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -1598,6 +1680,8 @@ export type UserUncheckedCreateWithoutTuitionInvoicesFinalizedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1635,6 +1719,8 @@ export type UserCreateWithoutTuitionInvoicesVoidedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -1667,6 +1753,8 @@ export type UserUncheckedCreateWithoutTuitionInvoicesVoidedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1715,6 +1803,8 @@ export type UserUpdateWithoutTuitionInvoicesCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -1747,6 +1837,8 @@ export type UserUncheckedUpdateWithoutTuitionInvoicesCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -1790,6 +1882,8 @@ export type UserUpdateWithoutTuitionInvoicesFinalizedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -1822,6 +1916,8 @@ export type UserUncheckedUpdateWithoutTuitionInvoicesFinalizedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -1865,6 +1961,8 @@ export type UserUpdateWithoutTuitionInvoicesVoidedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -1897,6 +1995,8 @@ export type UserUncheckedUpdateWithoutTuitionInvoicesVoidedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -1929,6 +2029,8 @@ export type UserCreateWithoutFreeTrialsCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -1961,6 +2063,8 @@ export type UserUncheckedCreateWithoutFreeTrialsCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -1998,6 +2102,8 @@ export type UserCreateWithoutFreeTrialsRevokedInput = {
   freeTrialsCreated?: Prisma.FreeTrialCreateNestedManyWithoutCreatedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -2030,6 +2136,8 @@ export type UserUncheckedCreateWithoutFreeTrialsRevokedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -2078,6 +2186,8 @@ export type UserUpdateWithoutFreeTrialsCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -2110,6 +2220,8 @@ export type UserUncheckedUpdateWithoutFreeTrialsCreatedInput = {
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -2153,6 +2265,8 @@ export type UserUpdateWithoutFreeTrialsRevokedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUpdateManyWithoutCreatedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -2185,6 +2299,8 @@ export type UserUncheckedUpdateWithoutFreeTrialsRevokedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -2217,6 +2333,8 @@ export type UserCreateWithoutDiscountCodesCreatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialCreateNestedManyWithoutCreatedByInput
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -2249,6 +2367,8 @@ export type UserUncheckedCreateWithoutDiscountCodesCreatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutCreatedByInput
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -2286,6 +2406,8 @@ export type UserCreateWithoutDiscountCodesUpdatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialCreateNestedManyWithoutCreatedByInput
   freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
 }
 
@@ -2318,6 +2440,8 @@ export type UserUncheckedCreateWithoutDiscountCodesUpdatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutCreatedByInput
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
 }
 
@@ -2366,6 +2490,8 @@ export type UserUpdateWithoutDiscountCodesCreatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUpdateManyWithoutCreatedByNestedInput
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -2398,6 +2524,8 @@ export type UserUncheckedUpdateWithoutDiscountCodesCreatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUncheckedUpdateManyWithoutCreatedByNestedInput
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -2441,6 +2569,8 @@ export type UserUpdateWithoutDiscountCodesUpdatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUpdateManyWithoutCreatedByNestedInput
   freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
 }
 
@@ -2473,6 +2603,312 @@ export type UserUncheckedUpdateWithoutDiscountCodesUpdatedInput = {
   freeTrialsCreated?: Prisma.FreeTrialUncheckedUpdateManyWithoutCreatedByNestedInput
   freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
   discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutPaymentsRecordedInput = {
+  id?: string
+  fullName: string
+  email: string
+  role: $Enums.UserRole
+  isActive?: boolean
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  registrationStatus?: $Enums.RegistrationStatus
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.ProfileGender | null
+  phone?: string | null
+  address?: string | null
+  termsAcceptedAt?: Date | string | null
+  profileCompletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  googleSubject?: string | null
+  verificationHash?: string | null
+  verificationExpiresAt?: Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutUserInput
+  performedReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutReviewerInput
+  teacherProfile?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceCreateNestedManyWithoutCreatedByInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceCreateNestedManyWithoutFinalizedByInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceCreateNestedManyWithoutVoidedByInput
+  freeTrialsCreated?: Prisma.FreeTrialCreateNestedManyWithoutCreatedByInput
+  freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
+  discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
+  discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsReversed?: Prisma.TuitionPaymentCreateNestedManyWithoutReversedByInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutPaymentsRecordedInput = {
+  id?: string
+  fullName: string
+  email: string
+  role: $Enums.UserRole
+  isActive?: boolean
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  registrationStatus?: $Enums.RegistrationStatus
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.ProfileGender | null
+  phone?: string | null
+  address?: string | null
+  termsAcceptedAt?: Date | string | null
+  profileCompletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  googleSubject?: string | null
+  verificationHash?: string | null
+  verificationExpiresAt?: Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutUserInput
+  performedReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutReviewerInput
+  teacherProfile?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceUncheckedCreateNestedManyWithoutFinalizedByInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceUncheckedCreateNestedManyWithoutVoidedByInput
+  freeTrialsCreated?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutCreatedByInput
+  freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
+  discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
+  discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutReversedByInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutPaymentsRecordedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPaymentsRecordedInput, Prisma.UserUncheckedCreateWithoutPaymentsRecordedInput>
+}
+
+export type UserCreateWithoutPaymentsReversedInput = {
+  id?: string
+  fullName: string
+  email: string
+  role: $Enums.UserRole
+  isActive?: boolean
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  registrationStatus?: $Enums.RegistrationStatus
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.ProfileGender | null
+  phone?: string | null
+  address?: string | null
+  termsAcceptedAt?: Date | string | null
+  profileCompletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  googleSubject?: string | null
+  verificationHash?: string | null
+  verificationExpiresAt?: Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutUserInput
+  performedReviews?: Prisma.RegistrationReviewCreateNestedManyWithoutReviewerInput
+  teacherProfile?: Prisma.TeacherCreateNestedOneWithoutUserInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceCreateNestedManyWithoutCreatedByInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceCreateNestedManyWithoutFinalizedByInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceCreateNestedManyWithoutVoidedByInput
+  freeTrialsCreated?: Prisma.FreeTrialCreateNestedManyWithoutCreatedByInput
+  freeTrialsRevoked?: Prisma.FreeTrialCreateNestedManyWithoutRevokedByInput
+  discountCodesCreated?: Prisma.DiscountCodeCreateNestedManyWithoutCreatedByInput
+  discountCodesUpdated?: Prisma.DiscountCodeCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentCreateNestedManyWithoutRecordedByInput
+  evaluationEntries?: Prisma.EvaluationEntryCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutPaymentsReversedInput = {
+  id?: string
+  fullName: string
+  email: string
+  role: $Enums.UserRole
+  isActive?: boolean
+  passwordHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  registrationStatus?: $Enums.RegistrationStatus
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.ProfileGender | null
+  phone?: string | null
+  address?: string | null
+  termsAcceptedAt?: Date | string | null
+  profileCompletedAt?: Date | string | null
+  emailVerifiedAt?: Date | string | null
+  googleSubject?: string | null
+  verificationHash?: string | null
+  verificationExpiresAt?: Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutUserInput
+  performedReviews?: Prisma.RegistrationReviewUncheckedCreateNestedManyWithoutReviewerInput
+  teacherProfile?: Prisma.TeacherUncheckedCreateNestedOneWithoutUserInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceUncheckedCreateNestedManyWithoutFinalizedByInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceUncheckedCreateNestedManyWithoutVoidedByInput
+  freeTrialsCreated?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutCreatedByInput
+  freeTrialsRevoked?: Prisma.FreeTrialUncheckedCreateNestedManyWithoutRevokedByInput
+  discountCodesCreated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutCreatedByInput
+  discountCodesUpdated?: Prisma.DiscountCodeUncheckedCreateNestedManyWithoutUpdatedByInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutRecordedByInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutPaymentsReversedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPaymentsReversedInput, Prisma.UserUncheckedCreateWithoutPaymentsReversedInput>
+}
+
+export type UserUpsertWithoutPaymentsRecordedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPaymentsRecordedInput, Prisma.UserUncheckedUpdateWithoutPaymentsRecordedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPaymentsRecordedInput, Prisma.UserUncheckedCreateWithoutPaymentsRecordedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPaymentsRecordedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPaymentsRecordedInput, Prisma.UserUncheckedUpdateWithoutPaymentsRecordedInput>
+}
+
+export type UserUpdateWithoutPaymentsRecordedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationStatus?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumProfileGenderFieldUpdateOperationsInput | $Enums.ProfileGender | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUpdateManyWithoutUserNestedInput
+  performedReviews?: Prisma.RegistrationReviewUpdateManyWithoutReviewerNestedInput
+  teacherProfile?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceUpdateManyWithoutCreatedByNestedInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceUpdateManyWithoutFinalizedByNestedInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceUpdateManyWithoutVoidedByNestedInput
+  freeTrialsCreated?: Prisma.FreeTrialUpdateManyWithoutCreatedByNestedInput
+  freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
+  discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
+  discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUpdateManyWithoutReversedByNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPaymentsRecordedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationStatus?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumProfileGenderFieldUpdateOperationsInput | $Enums.ProfileGender | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutUserNestedInput
+  performedReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  teacherProfile?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceUncheckedUpdateManyWithoutFinalizedByNestedInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceUncheckedUpdateManyWithoutVoidedByNestedInput
+  freeTrialsCreated?: Prisma.FreeTrialUncheckedUpdateManyWithoutCreatedByNestedInput
+  freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
+  discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
+  discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsReversed?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutReversedByNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserUpsertWithoutPaymentsReversedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPaymentsReversedInput, Prisma.UserUncheckedUpdateWithoutPaymentsReversedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPaymentsReversedInput, Prisma.UserUncheckedCreateWithoutPaymentsReversedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPaymentsReversedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPaymentsReversedInput, Prisma.UserUncheckedUpdateWithoutPaymentsReversedInput>
+}
+
+export type UserUpdateWithoutPaymentsReversedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationStatus?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumProfileGenderFieldUpdateOperationsInput | $Enums.ProfileGender | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUpdateManyWithoutUserNestedInput
+  performedReviews?: Prisma.RegistrationReviewUpdateManyWithoutReviewerNestedInput
+  teacherProfile?: Prisma.TeacherUpdateOneWithoutUserNestedInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceUpdateManyWithoutCreatedByNestedInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceUpdateManyWithoutFinalizedByNestedInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceUpdateManyWithoutVoidedByNestedInput
+  freeTrialsCreated?: Prisma.FreeTrialUpdateManyWithoutCreatedByNestedInput
+  freeTrialsRevoked?: Prisma.FreeTrialUpdateManyWithoutRevokedByNestedInput
+  discountCodesCreated?: Prisma.DiscountCodeUpdateManyWithoutCreatedByNestedInput
+  discountCodesUpdated?: Prisma.DiscountCodeUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUpdateManyWithoutRecordedByNestedInput
+  evaluationEntries?: Prisma.EvaluationEntryUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPaymentsReversedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationStatus?: Prisma.EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumProfileGenderFieldUpdateOperationsInput | $Enums.ProfileGender | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  termsAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  googleSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutUserNestedInput
+  performedReviews?: Prisma.RegistrationReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  teacherProfile?: Prisma.TeacherUncheckedUpdateOneWithoutUserNestedInput
+  tuitionInvoicesCreated?: Prisma.TuitionInvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+  tuitionInvoicesFinalized?: Prisma.TuitionInvoiceUncheckedUpdateManyWithoutFinalizedByNestedInput
+  tuitionInvoicesVoided?: Prisma.TuitionInvoiceUncheckedUpdateManyWithoutVoidedByNestedInput
+  freeTrialsCreated?: Prisma.FreeTrialUncheckedUpdateManyWithoutCreatedByNestedInput
+  freeTrialsRevoked?: Prisma.FreeTrialUncheckedUpdateManyWithoutRevokedByNestedInput
+  discountCodesCreated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutCreatedByNestedInput
+  discountCodesUpdated?: Prisma.DiscountCodeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  paymentsRecorded?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutRecordedByNestedInput
   evaluationEntries?: Prisma.EvaluationEntryUncheckedUpdateManyWithoutActorNestedInput
 }
 
@@ -2491,6 +2927,8 @@ export type UserCountOutputType = {
   freeTrialsRevoked: number
   discountCodesCreated: number
   discountCodesUpdated: number
+  paymentsRecorded: number
+  paymentsReversed: number
   evaluationEntries: number
 }
 
@@ -2504,6 +2942,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   freeTrialsRevoked?: boolean | UserCountOutputTypeCountFreeTrialsRevokedArgs
   discountCodesCreated?: boolean | UserCountOutputTypeCountDiscountCodesCreatedArgs
   discountCodesUpdated?: boolean | UserCountOutputTypeCountDiscountCodesUpdatedArgs
+  paymentsRecorded?: boolean | UserCountOutputTypeCountPaymentsRecordedArgs
+  paymentsReversed?: boolean | UserCountOutputTypeCountPaymentsReversedArgs
   evaluationEntries?: boolean | UserCountOutputTypeCountEvaluationEntriesArgs
 }
 
@@ -2583,6 +3023,20 @@ export type UserCountOutputTypeCountDiscountCodesUpdatedArgs<ExtArgs extends run
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountPaymentsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionPaymentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPaymentsReversedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionPaymentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountEvaluationEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EvaluationEntryWhereInput
 }
@@ -2618,6 +3072,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   freeTrialsRevoked?: boolean | Prisma.User$freeTrialsRevokedArgs<ExtArgs>
   discountCodesCreated?: boolean | Prisma.User$discountCodesCreatedArgs<ExtArgs>
   discountCodesUpdated?: boolean | Prisma.User$discountCodesUpdatedArgs<ExtArgs>
+  paymentsRecorded?: boolean | Prisma.User$paymentsRecordedArgs<ExtArgs>
+  paymentsReversed?: boolean | Prisma.User$paymentsReversedArgs<ExtArgs>
   evaluationEntries?: boolean | Prisma.User$evaluationEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -2700,6 +3156,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   freeTrialsRevoked?: boolean | Prisma.User$freeTrialsRevokedArgs<ExtArgs>
   discountCodesCreated?: boolean | Prisma.User$discountCodesCreatedArgs<ExtArgs>
   discountCodesUpdated?: boolean | Prisma.User$discountCodesUpdatedArgs<ExtArgs>
+  paymentsRecorded?: boolean | Prisma.User$paymentsRecordedArgs<ExtArgs>
+  paymentsReversed?: boolean | Prisma.User$paymentsReversedArgs<ExtArgs>
   evaluationEntries?: boolean | Prisma.User$evaluationEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2719,6 +3177,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     freeTrialsRevoked: Prisma.$FreeTrialPayload<ExtArgs>[]
     discountCodesCreated: Prisma.$DiscountCodePayload<ExtArgs>[]
     discountCodesUpdated: Prisma.$DiscountCodePayload<ExtArgs>[]
+    paymentsRecorded: Prisma.$TuitionPaymentPayload<ExtArgs>[]
+    paymentsReversed: Prisma.$TuitionPaymentPayload<ExtArgs>[]
     evaluationEntries: Prisma.$EvaluationEntryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3145,6 +3605,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   freeTrialsRevoked<T extends Prisma.User$freeTrialsRevokedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$freeTrialsRevokedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FreeTrialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   discountCodesCreated<T extends Prisma.User$discountCodesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$discountCodesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DiscountCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   discountCodesUpdated<T extends Prisma.User$discountCodesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$discountCodesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DiscountCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentsRecorded<T extends Prisma.User$paymentsRecordedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsRecordedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentsReversed<T extends Prisma.User$paymentsReversedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsReversedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   evaluationEntries<T extends Prisma.User$evaluationEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$evaluationEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvaluationEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3819,6 +4281,54 @@ export type User$discountCodesUpdatedArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.DiscountCodeScalarFieldEnum | Prisma.DiscountCodeScalarFieldEnum[]
+}
+
+/**
+ * User.paymentsRecorded
+ */
+export type User$paymentsRecordedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionPayment
+   */
+  select?: Prisma.TuitionPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionPayment
+   */
+  omit?: Prisma.TuitionPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionPaymentInclude<ExtArgs> | null
+  where?: Prisma.TuitionPaymentWhereInput
+  orderBy?: Prisma.TuitionPaymentOrderByWithRelationInput | Prisma.TuitionPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionPaymentScalarFieldEnum | Prisma.TuitionPaymentScalarFieldEnum[]
+}
+
+/**
+ * User.paymentsReversed
+ */
+export type User$paymentsReversedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionPayment
+   */
+  select?: Prisma.TuitionPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionPayment
+   */
+  omit?: Prisma.TuitionPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionPaymentInclude<ExtArgs> | null
+  where?: Prisma.TuitionPaymentWhereInput
+  orderBy?: Prisma.TuitionPaymentOrderByWithRelationInput | Prisma.TuitionPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionPaymentScalarFieldEnum | Prisma.TuitionPaymentScalarFieldEnum[]
 }
 
 /**

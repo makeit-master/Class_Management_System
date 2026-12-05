@@ -416,7 +416,8 @@ export const ModelName = {
   InvoiceSessionSnapshot: 'InvoiceSessionSnapshot',
   FreeTrial: 'FreeTrial',
   DiscountCode: 'DiscountCode',
-  DiscountRedemption: 'DiscountRedemption'
+  DiscountRedemption: 'DiscountRedemption',
+  TuitionPayment: 'TuitionPayment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry" | "tuitionInvoice" | "invoiceItem" | "invoiceSessionSnapshot" | "freeTrial" | "discountCode" | "discountRedemption"
+    modelProps: "user" | "teacher" | "student" | "class" | "enrollment" | "enrollmentPeriod" | "schedule" | "classSession" | "attendance" | "assessment" | "grade" | "classTuitionRate" | "registrationReview" | "evaluationEntry" | "tuitionInvoice" | "invoiceItem" | "invoiceSessionSnapshot" | "freeTrial" | "discountCode" | "discountRedemption" | "tuitionPayment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1917,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TuitionPayment: {
+      payload: Prisma.$TuitionPaymentPayload<ExtArgs>
+      fields: Prisma.TuitionPaymentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TuitionPaymentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TuitionPaymentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>
+        }
+        findFirst: {
+          args: Prisma.TuitionPaymentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TuitionPaymentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>
+        }
+        findMany: {
+          args: Prisma.TuitionPaymentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>[]
+        }
+        create: {
+          args: Prisma.TuitionPaymentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>
+        }
+        createMany: {
+          args: Prisma.TuitionPaymentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TuitionPaymentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>[]
+        }
+        delete: {
+          args: Prisma.TuitionPaymentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>
+        }
+        update: {
+          args: Prisma.TuitionPaymentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>
+        }
+        deleteMany: {
+          args: Prisma.TuitionPaymentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TuitionPaymentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TuitionPaymentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>[]
+        }
+        upsert: {
+          args: Prisma.TuitionPaymentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TuitionPaymentPayload>
+        }
+        aggregate: {
+          args: Prisma.TuitionPaymentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTuitionPayment>
+        }
+        groupBy: {
+          args: Prisma.TuitionPaymentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TuitionPaymentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TuitionPaymentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TuitionPaymentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2269,6 +2344,20 @@ export const DiscountRedemptionScalarFieldEnum = {
 } as const
 
 export type DiscountRedemptionScalarFieldEnum = (typeof DiscountRedemptionScalarFieldEnum)[keyof typeof DiscountRedemptionScalarFieldEnum]
+
+
+export const TuitionPaymentScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  amountVnd: 'amountVnd',
+  recordedAt: 'recordedAt',
+  recordedById: 'recordedById',
+  reversedAt: 'reversedAt',
+  reversedById: 'reversedById',
+  reversalReason: 'reversalReason'
+} as const
+
+export type TuitionPaymentScalarFieldEnum = (typeof TuitionPaymentScalarFieldEnum)[keyof typeof TuitionPaymentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2730,6 +2819,7 @@ export type GlobalOmitConfig = {
   freeTrial?: Prisma.FreeTrialOmit
   discountCode?: Prisma.DiscountCodeOmit
   discountRedemption?: Prisma.DiscountRedemptionOmit
+  tuitionPayment?: Prisma.TuitionPaymentOmit
 }
 
 /* Types for Logging */

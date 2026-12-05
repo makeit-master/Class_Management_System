@@ -381,6 +381,7 @@ export type TuitionInvoiceWhereInput = {
   replacedBy?: Prisma.XOR<Prisma.TuitionInvoiceNullableScalarRelationFilter, Prisma.TuitionInvoiceWhereInput> | null
   items?: Prisma.InvoiceItemListRelationFilter
   redemption?: Prisma.XOR<Prisma.DiscountRedemptionNullableScalarRelationFilter, Prisma.DiscountRedemptionWhereInput> | null
+  payments?: Prisma.TuitionPaymentListRelationFilter
 }
 
 export type TuitionInvoiceOrderByWithRelationInput = {
@@ -416,6 +417,7 @@ export type TuitionInvoiceOrderByWithRelationInput = {
   replacedBy?: Prisma.TuitionInvoiceOrderByWithRelationInput
   items?: Prisma.InvoiceItemOrderByRelationAggregateInput
   redemption?: Prisma.DiscountRedemptionOrderByWithRelationInput
+  payments?: Prisma.TuitionPaymentOrderByRelationAggregateInput
 }
 
 export type TuitionInvoiceWhereUniqueInput = Prisma.AtLeast<{
@@ -458,6 +460,7 @@ export type TuitionInvoiceWhereUniqueInput = Prisma.AtLeast<{
   replacedBy?: Prisma.XOR<Prisma.TuitionInvoiceNullableScalarRelationFilter, Prisma.TuitionInvoiceWhereInput> | null
   items?: Prisma.InvoiceItemListRelationFilter
   redemption?: Prisma.XOR<Prisma.DiscountRedemptionNullableScalarRelationFilter, Prisma.DiscountRedemptionWhereInput> | null
+  payments?: Prisma.TuitionPaymentListRelationFilter
 }, "id" | "invoiceNumber" | "replacesInvoiceId" | "id_studentId" | "id_studentId_billingMonth" | "replacesInvoiceId_studentId_billingMonth" | "studentId_billingMonth">
 
 export type TuitionInvoiceOrderByWithAggregationInput = {
@@ -546,6 +549,7 @@ export type TuitionInvoiceCreateInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateInput = {
@@ -575,6 +579,7 @@ export type TuitionInvoiceUncheckedCreateInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUpdateInput = {
@@ -603,6 +608,7 @@ export type TuitionInvoiceUpdateInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateInput = {
@@ -632,6 +638,7 @@ export type TuitionInvoiceUncheckedUpdateInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceCreateManyInput = {
@@ -1137,6 +1144,20 @@ export type TuitionInvoiceUpdateOneRequiredWithoutRedemptionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TuitionInvoiceUpdateToOneWithWhereWithoutRedemptionInput, Prisma.TuitionInvoiceUpdateWithoutRedemptionInput>, Prisma.TuitionInvoiceUncheckedUpdateWithoutRedemptionInput>
 }
 
+export type TuitionInvoiceCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.TuitionInvoiceCreateWithoutPaymentsInput, Prisma.TuitionInvoiceUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.TuitionInvoiceCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.TuitionInvoiceWhereUniqueInput
+}
+
+export type TuitionInvoiceUpdateOneRequiredWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.TuitionInvoiceCreateWithoutPaymentsInput, Prisma.TuitionInvoiceUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.TuitionInvoiceCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.TuitionInvoiceUpsertWithoutPaymentsInput
+  connect?: Prisma.TuitionInvoiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TuitionInvoiceUpdateToOneWithWhereWithoutPaymentsInput, Prisma.TuitionInvoiceUpdateWithoutPaymentsInput>, Prisma.TuitionInvoiceUncheckedUpdateWithoutPaymentsInput>
+}
+
 export type TuitionInvoiceCreateWithoutCreatedByInput = {
   id?: string
   invoiceNumber: string
@@ -1162,6 +1183,7 @@ export type TuitionInvoiceCreateWithoutCreatedByInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutCreatedByInput = {
@@ -1190,6 +1212,7 @@ export type TuitionInvoiceUncheckedCreateWithoutCreatedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutCreatedByInput = {
@@ -1227,6 +1250,7 @@ export type TuitionInvoiceCreateWithoutFinalizedByInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutFinalizedByInput = {
@@ -1255,6 +1279,7 @@ export type TuitionInvoiceUncheckedCreateWithoutFinalizedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutFinalizedByInput = {
@@ -1292,6 +1317,7 @@ export type TuitionInvoiceCreateWithoutVoidedByInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutVoidedByInput = {
@@ -1320,6 +1346,7 @@ export type TuitionInvoiceUncheckedCreateWithoutVoidedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutVoidedByInput = {
@@ -1434,6 +1461,7 @@ export type TuitionInvoiceCreateWithoutStudentInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutStudentInput = {
@@ -1462,6 +1490,7 @@ export type TuitionInvoiceUncheckedCreateWithoutStudentInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutStudentInput = {
@@ -1515,6 +1544,7 @@ export type TuitionInvoiceCreateWithoutReplacedByInput = {
   replacesInvoice?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacedByInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutReplacedByInput = {
@@ -1543,6 +1573,7 @@ export type TuitionInvoiceUncheckedCreateWithoutReplacedByInput = {
   replacesInvoiceId?: string | null
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutReplacedByInput = {
@@ -1575,6 +1606,7 @@ export type TuitionInvoiceCreateWithoutReplacesInvoiceInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutReplacesInvoiceInput = {
@@ -1601,6 +1633,7 @@ export type TuitionInvoiceUncheckedCreateWithoutReplacesInvoiceInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutReplacesInvoiceInput = {
@@ -1644,6 +1677,7 @@ export type TuitionInvoiceUpdateWithoutReplacedByInput = {
   replacesInvoice?: Prisma.TuitionInvoiceUpdateOneWithoutReplacedByNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutReplacedByInput = {
@@ -1672,6 +1706,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutReplacedByInput = {
   replacesInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUpsertWithoutReplacesInvoiceInput = {
@@ -1710,6 +1745,7 @@ export type TuitionInvoiceUpdateWithoutReplacesInvoiceInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutReplacesInvoiceInput = {
@@ -1736,6 +1772,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutReplacesInvoiceInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceCreateWithoutItemsInput = {
@@ -1763,6 +1800,7 @@ export type TuitionInvoiceCreateWithoutItemsInput = {
   replacesInvoice?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacedByInput
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutItemsInput = {
@@ -1791,6 +1829,7 @@ export type TuitionInvoiceUncheckedCreateWithoutItemsInput = {
   replacesInvoiceId?: string | null
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutItemsInput = {
@@ -1834,6 +1873,7 @@ export type TuitionInvoiceUpdateWithoutItemsInput = {
   replacesInvoice?: Prisma.TuitionInvoiceUpdateOneWithoutReplacedByNestedInput
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutItemsInput = {
@@ -1862,6 +1902,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutItemsInput = {
   replacesInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceCreateWithoutSelectedDiscountInput = {
@@ -1889,6 +1930,7 @@ export type TuitionInvoiceCreateWithoutSelectedDiscountInput = {
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutSelectedDiscountInput = {
@@ -1917,6 +1959,7 @@ export type TuitionInvoiceUncheckedCreateWithoutSelectedDiscountInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
   redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutSelectedDiscountInput = {
@@ -1970,6 +2013,7 @@ export type TuitionInvoiceCreateWithoutRedemptionInput = {
   replacesInvoice?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacedByInput
   replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceUncheckedCreateWithoutRedemptionInput = {
@@ -1998,6 +2042,7 @@ export type TuitionInvoiceUncheckedCreateWithoutRedemptionInput = {
   replacesInvoiceId?: string | null
   replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
   items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+  payments?: Prisma.TuitionPaymentUncheckedCreateNestedManyWithoutInvoiceInput
 }
 
 export type TuitionInvoiceCreateOrConnectWithoutRedemptionInput = {
@@ -2041,6 +2086,7 @@ export type TuitionInvoiceUpdateWithoutRedemptionInput = {
   replacesInvoice?: Prisma.TuitionInvoiceUpdateOneWithoutReplacedByNestedInput
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutRedemptionInput = {
@@ -2069,6 +2115,137 @@ export type TuitionInvoiceUncheckedUpdateWithoutRedemptionInput = {
   replacesInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+}
+
+export type TuitionInvoiceCreateWithoutPaymentsInput = {
+  id?: string
+  invoiceNumber: string
+  studentNameSnapshot: string
+  studentCodeSnapshot: string
+  status?: $Enums.TuitionInvoiceStatus
+  subtotalVnd?: bigint | number
+  discountAmountVnd?: bigint | number
+  totalVnd?: bigint | number
+  draftRevision?: number
+  draftSourceHash?: string | null
+  draftCalculatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finalizedAt?: Date | string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  student: Prisma.StudentCreateNestedOneWithoutTuitionInvoicesInput
+  selectedDiscount?: Prisma.DiscountCodeCreateNestedOneWithoutDraftsInput
+  createdBy: Prisma.UserCreateNestedOneWithoutTuitionInvoicesCreatedInput
+  finalizedBy?: Prisma.UserCreateNestedOneWithoutTuitionInvoicesFinalizedInput
+  voidedBy?: Prisma.UserCreateNestedOneWithoutTuitionInvoicesVoidedInput
+  replacesInvoice?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.TuitionInvoiceCreateNestedOneWithoutReplacesInvoiceInput
+  items?: Prisma.InvoiceItemCreateNestedManyWithoutInvoiceInput
+  redemption?: Prisma.DiscountRedemptionCreateNestedOneWithoutInvoiceInput
+}
+
+export type TuitionInvoiceUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  invoiceNumber: string
+  studentId: string
+  billingMonth: string
+  studentNameSnapshot: string
+  studentCodeSnapshot: string
+  status?: $Enums.TuitionInvoiceStatus
+  subtotalVnd?: bigint | number
+  discountAmountVnd?: bigint | number
+  totalVnd?: bigint | number
+  selectedDiscountId?: string | null
+  draftRevision?: number
+  draftSourceHash?: string | null
+  draftCalculatedAt?: Date | string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finalizedById?: string | null
+  finalizedAt?: Date | string | null
+  voidedById?: string | null
+  voidedAt?: Date | string | null
+  voidReason?: string | null
+  replacesInvoiceId?: string | null
+  replacedBy?: Prisma.TuitionInvoiceUncheckedCreateNestedOneWithoutReplacesInvoiceInput
+  items?: Prisma.InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+  redemption?: Prisma.DiscountRedemptionUncheckedCreateNestedOneWithoutInvoiceInput
+}
+
+export type TuitionInvoiceCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.TuitionInvoiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.TuitionInvoiceCreateWithoutPaymentsInput, Prisma.TuitionInvoiceUncheckedCreateWithoutPaymentsInput>
+}
+
+export type TuitionInvoiceUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.TuitionInvoiceUpdateWithoutPaymentsInput, Prisma.TuitionInvoiceUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.TuitionInvoiceCreateWithoutPaymentsInput, Prisma.TuitionInvoiceUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.TuitionInvoiceWhereInput
+}
+
+export type TuitionInvoiceUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.TuitionInvoiceWhereInput
+  data: Prisma.XOR<Prisma.TuitionInvoiceUpdateWithoutPaymentsInput, Prisma.TuitionInvoiceUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type TuitionInvoiceUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  studentNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  studentCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTuitionInvoiceStatusFieldUpdateOperationsInput | $Enums.TuitionInvoiceStatus
+  subtotalVnd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  discountAmountVnd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  totalVnd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  draftSourceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  draftCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  student?: Prisma.StudentUpdateOneRequiredWithoutTuitionInvoicesNestedInput
+  selectedDiscount?: Prisma.DiscountCodeUpdateOneWithoutDraftsNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutTuitionInvoicesCreatedNestedInput
+  finalizedBy?: Prisma.UserUpdateOneWithoutTuitionInvoicesFinalizedNestedInput
+  voidedBy?: Prisma.UserUpdateOneWithoutTuitionInvoicesVoidedNestedInput
+  replacesInvoice?: Prisma.TuitionInvoiceUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
+  items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
+  redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+}
+
+export type TuitionInvoiceUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  billingMonth?: Prisma.StringFieldUpdateOperationsInput | string
+  studentNameSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  studentCodeSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTuitionInvoiceStatusFieldUpdateOperationsInput | $Enums.TuitionInvoiceStatus
+  subtotalVnd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  discountAmountVnd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  totalVnd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  selectedDiscountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  draftRevision?: Prisma.IntFieldUpdateOperationsInput | number
+  draftSourceHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  draftCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finalizedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacesInvoiceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
+  items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+  redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceCreateManyCreatedByInput = {
@@ -2171,6 +2348,7 @@ export type TuitionInvoiceUpdateWithoutCreatedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutCreatedByInput = {
@@ -2199,6 +2377,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutCreatedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2251,6 +2430,7 @@ export type TuitionInvoiceUpdateWithoutFinalizedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutFinalizedByInput = {
@@ -2279,6 +2459,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutFinalizedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateManyWithoutFinalizedByInput = {
@@ -2331,6 +2512,7 @@ export type TuitionInvoiceUpdateWithoutVoidedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutVoidedByInput = {
@@ -2359,6 +2541,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutVoidedByInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateManyWithoutVoidedByInput = {
@@ -2436,6 +2619,7 @@ export type TuitionInvoiceUpdateWithoutStudentInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutStudentInput = {
@@ -2464,6 +2648,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutStudentInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateManyWithoutStudentInput = {
@@ -2541,6 +2726,7 @@ export type TuitionInvoiceUpdateWithoutSelectedDiscountInput = {
   replacedBy?: Prisma.TuitionInvoiceUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateWithoutSelectedDiscountInput = {
@@ -2569,6 +2755,7 @@ export type TuitionInvoiceUncheckedUpdateWithoutSelectedDiscountInput = {
   replacedBy?: Prisma.TuitionInvoiceUncheckedUpdateOneWithoutReplacesInvoiceNestedInput
   items?: Prisma.InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
   redemption?: Prisma.DiscountRedemptionUncheckedUpdateOneWithoutInvoiceNestedInput
+  payments?: Prisma.TuitionPaymentUncheckedUpdateManyWithoutInvoiceNestedInput
 }
 
 export type TuitionInvoiceUncheckedUpdateManyWithoutSelectedDiscountInput = {
@@ -2603,10 +2790,12 @@ export type TuitionInvoiceUncheckedUpdateManyWithoutSelectedDiscountInput = {
 
 export type TuitionInvoiceCountOutputType = {
   items: number
+  payments: number
 }
 
 export type TuitionInvoiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | TuitionInvoiceCountOutputTypeCountItemsArgs
+  payments?: boolean | TuitionInvoiceCountOutputTypeCountPaymentsArgs
 }
 
 /**
@@ -2624,6 +2813,13 @@ export type TuitionInvoiceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Typ
  */
 export type TuitionInvoiceCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InvoiceItemWhereInput
+}
+
+/**
+ * TuitionInvoiceCountOutputType without action
+ */
+export type TuitionInvoiceCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TuitionPaymentWhereInput
 }
 
 
@@ -2660,6 +2856,7 @@ export type TuitionInvoiceSelect<ExtArgs extends runtime.Types.Extensions.Intern
   replacedBy?: boolean | Prisma.TuitionInvoice$replacedByArgs<ExtArgs>
   items?: boolean | Prisma.TuitionInvoice$itemsArgs<ExtArgs>
   redemption?: boolean | Prisma.TuitionInvoice$redemptionArgs<ExtArgs>
+  payments?: boolean | Prisma.TuitionInvoice$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.TuitionInvoiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tuitionInvoice"]>
 
@@ -2764,6 +2961,7 @@ export type TuitionInvoiceInclude<ExtArgs extends runtime.Types.Extensions.Inter
   replacedBy?: boolean | Prisma.TuitionInvoice$replacedByArgs<ExtArgs>
   items?: boolean | Prisma.TuitionInvoice$itemsArgs<ExtArgs>
   redemption?: boolean | Prisma.TuitionInvoice$redemptionArgs<ExtArgs>
+  payments?: boolean | Prisma.TuitionInvoice$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.TuitionInvoiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TuitionInvoiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2795,6 +2993,7 @@ export type $TuitionInvoicePayload<ExtArgs extends runtime.Types.Extensions.Inte
     replacedBy: Prisma.$TuitionInvoicePayload<ExtArgs> | null
     items: Prisma.$InvoiceItemPayload<ExtArgs>[]
     redemption: Prisma.$DiscountRedemptionPayload<ExtArgs> | null
+    payments: Prisma.$TuitionPaymentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3223,6 +3422,7 @@ export interface Prisma__TuitionInvoiceClient<T, Null = never, ExtArgs extends r
   replacedBy<T extends Prisma.TuitionInvoice$replacedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TuitionInvoice$replacedByArgs<ExtArgs>>): Prisma.Prisma__TuitionInvoiceClient<runtime.Types.Result.GetResult<Prisma.$TuitionInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.TuitionInvoice$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TuitionInvoice$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   redemption<T extends Prisma.TuitionInvoice$redemptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TuitionInvoice$redemptionArgs<ExtArgs>>): Prisma.Prisma__DiscountRedemptionClient<runtime.Types.Result.GetResult<Prisma.$DiscountRedemptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  payments<T extends Prisma.TuitionInvoice$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TuitionInvoice$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TuitionPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3811,6 +4011,30 @@ export type TuitionInvoice$redemptionArgs<ExtArgs extends runtime.Types.Extensio
    */
   include?: Prisma.DiscountRedemptionInclude<ExtArgs> | null
   where?: Prisma.DiscountRedemptionWhereInput
+}
+
+/**
+ * TuitionInvoice.payments
+ */
+export type TuitionInvoice$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TuitionPayment
+   */
+  select?: Prisma.TuitionPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TuitionPayment
+   */
+  omit?: Prisma.TuitionPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TuitionPaymentInclude<ExtArgs> | null
+  where?: Prisma.TuitionPaymentWhereInput
+  orderBy?: Prisma.TuitionPaymentOrderByWithRelationInput | Prisma.TuitionPaymentOrderByWithRelationInput[]
+  cursor?: Prisma.TuitionPaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TuitionPaymentScalarFieldEnum | Prisma.TuitionPaymentScalarFieldEnum[]
 }
 
 /**
