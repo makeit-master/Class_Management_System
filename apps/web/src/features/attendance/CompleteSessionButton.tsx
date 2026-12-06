@@ -1,7 +1,7 @@
 import { useLocale } from "../../lib/i18n";
 import { useId, useRef, useState } from "react";
 
-import "./CompleteSessionButton.css";
+import "../../styles/features/attendance/CompleteSessionButton.css";
 
 type SessionStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED";
 type AttendanceStatus = "PRESENT" | "ABSENT" | null;

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ChevronRight,
   Menu,
+  Moon,
+  Sun,
   Search,
   ChevronDown,
   Settings,
@@ -14,13 +15,15 @@ import { useAuth } from "../../auth/auth-context";
 import HeaderNotifications from "./HeaderNotifications";
 import { canAccessPage } from "../../auth/permissions";
 import type { AuthUser } from "../../auth/auth-api";
-import "./Header.css";
+import "../../styles/components/layout/Header.css";
 
 type HeaderProps = {
-  pageTitle: string;
   onOpenNavigation?: () => void;
   onNavigate?: (page: string) => void;
   onLogout: () => void;
+  isDark: boolean;
+  onToggleTheme: () => void;
+  savingTheme: boolean;
   user: AuthUser | null;
 };
 
@@ -40,13 +43,26 @@ const subtitles: Record<string, string> = {
   Login: "Welcome back to ClassFlow.",
 };
 
+export function WorkspaceHeading({ pageTitle }: { pageTitle: string }) {
+  const { t } = useLocale();
+  const title = { Grades: "Gradebook", Reports: "Monthly reports" }[pageTitle] ?? pageTitle;
+  return (
+    <div className="workspace-heading">
+      <h1>{t(title)}</h1>
+      <p>{t(subtitles[pageTitle])}</p>
+    </div>
+  );
+}
+
 type OpenMenu = "notifications" | "user" | null;
 
 export default function Header({
-  pageTitle,
   onOpenNavigation,
   onNavigate,
   onLogout,
+  isDark,
+  onToggleTheme,
+  savingTheme,
   user,
 }: HeaderProps) {
   const { t } = useLocale();
@@ -129,13 +145,7 @@ export default function Header({
             <Menu size={22} />
           </button>
         )}
-        <div className="header-title">
-          <div className="header-breadcrumb">
-            {t("Workspace")} <ChevronRight size={12} /> {t(pageTitle)}
-          </div>
-          <h1>{t(pageTitle)}</h1>
-          <p>{t(subtitles[pageTitle])}</p>
-        </div>
+        <span className="header-brand">ClassFlow</span>
       </div>
 
       <div className="header-actions">
@@ -179,6 +189,15 @@ export default function Header({
         </div>
 
         <div className="header-popovers" ref={popoverRef}>
+          <button
+            className="header-icon-button"
+            type="button"
+            aria-label={t(isDark ? "Light Mode" : "Dark Mode")}
+            disabled={savingTheme}
+            onClick={onToggleTheme}
+          >
+            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
           {user && token && (
             <HeaderNotifications
               key={user.id}

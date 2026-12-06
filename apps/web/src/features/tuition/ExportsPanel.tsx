@@ -120,36 +120,49 @@ export default function ExportsPanel({
         {list.data?.items.length === 0 && (
           <p>{t("No downloadable invoices for this month.")}</p>
         )}
-        <ul className="tuition-list">
-          {list.data?.items.map((invoice) => (
-            <li key={invoice.id}>
-              <button
-                type="button"
-                onClick={() =>
-                  void action.run(async () => {
-                    const blob = await apiDownload(
-                      `${path}/invoices/${encodeURIComponent(invoice.id)}/pdf`,
-                      token,
-                      "application/pdf",
-                    );
-                    download(blob, `classflow-invoice-${invoice.id}.pdf`);
-                  })
-                }
-              >
-                <span>
-                  <strong>{invoice.studentNameSnapshot}</strong>
-                  <small>
-                    {invoice.studentCodeSnapshot} · {invoice.invoiceNumber}
-                  </small>
-                </span>
-                <span>
-                  <strong>{formatVnd(invoice.totalVnd)}</strong>
-                  <small>{t("Download PDF")}</small>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {!!list.data?.items.length && (
+          <div className="workspace-table-scroll">
+            <table className="workspace-table tuition-invoice-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("Finalized invoices")}</th>
+                  <th scope="col">{t("Total")}</th>
+                  <th scope="col">{t("Actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.data.items.map((invoice) => (
+                  <tr key={invoice.id}>
+                    <td>
+                      <strong>{invoice.studentNameSnapshot}</strong>
+                      <small>{invoice.studentCodeSnapshot} · {invoice.invoiceNumber}</small>
+                    </td>
+                    <td>{formatVnd(invoice.totalVnd)}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="directory-row-action"
+                        aria-label={t("Download PDF for {name}", { name: invoice.studentNameSnapshot })}
+                        onClick={() =>
+                          void action.run(async () => {
+                            const blob = await apiDownload(
+                              `${path}/invoices/${encodeURIComponent(invoice.id)}/pdf`,
+                              token,
+                              "application/pdf",
+                            );
+                            download(blob, `classflow-invoice-${invoice.id}.pdf`);
+                          })
+                        }
+                      >
+                        {t("Download PDF")}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         <Pagination
           page={page}
           totalPages={list.data?.totalPages ?? page}

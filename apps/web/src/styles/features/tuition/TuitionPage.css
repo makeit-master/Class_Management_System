@@ -237,3 +237,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+.tuition-page.workspace-panel .tuition-tabs {
+  padding: 12px 14px;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tuition-content {
+  padding: 14px;
+  min-width: 0;
+}
+
+.tuition-invoice-table td:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

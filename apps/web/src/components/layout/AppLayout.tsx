@@ -1,5 +1,5 @@
 import { setBrowserLanguage, useLocale } from "../../lib/i18n";
-import RegistrationReview from "../../pages/RegistrationReview";
+import { readPalette, savePalette } from "../../lib/appearance";
 import { confirmNavigation } from "../../lib/unsaved-changes";
 import {
   useEffect,
@@ -25,7 +25,7 @@ import { canAccessPage } from "../../auth/permissions";
 import { useAuth } from "../../auth/auth-context";
 
 import Sidebar from "./Sidebar";
-import Header from "./Header";
+import Header, { WorkspaceHeading } from "./Header";
 
 const mobileLayout = window.matchMedia("(max-width: 760px)");
 function subscribeToLayout(listener: () => void) {
@@ -38,6 +38,7 @@ type AppLayoutProps = {
 };
 
 export default function AppLayout({ children }: AppLayoutProps) {
+  const [palette, setPalette] = useState(readPalette);
   const [activePage, setActivePage] = useState("Dashboard");
   const [studentDetail, setStudentDetail] = useState(false);
   const [themeError, setThemeError] = useState(false);
@@ -106,12 +107,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
     switch (activePage) {
       case "Dashboard":
-        return (
-          <>
-            <RegistrationReview />
-            <DashboardPage navigate={handleNavigate} />
-          </>
-        );
+        return <DashboardPage navigate={handleNavigate} />;
 
       case "System activity":
         return <SystemActivityPage />;
@@ -141,7 +137,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
         return <SchedulePage />;
 
       case "Settings":
-        return <SettingsPage />;
+        return (
+          <SettingsPage
+            palette={palette}
+            onPaletteChange={(next) => {
+              setPalette(next);
+              savePalette(next);
+            }}
+          />
+        );
 
       default:
         return children;
@@ -153,14 +157,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
       onClose={mobile ? () => drawer.current?.close() : undefined}
       activePage={activePage}
       onNavigate={handleNavigate}
-      isDark={isDark}
-      onToggleTheme={handleToggleTheme}
       onLogout={handleLogout}
       user={user}
     />
   );
   return (
-    <div className={`app-container ${isDark ? "dark-theme" : "light-theme"}`}>
+    <div className={`app-container ${isDark ? "dark-theme" : "light-theme"}`} data-palette={palette}>
       {mobile ? (
         <dialog
           ref={drawer}
@@ -181,17 +183,22 @@ export default function AppLayout({ children }: AppLayoutProps) {
           onOpenNavigation={
             mobile ? () => drawer.current?.showModal() : undefined
           }
-          pageTitle={
-            activePage === "Students" && studentDetail
-              ? "Student Detail"
-              : activePage
-          }
           onNavigate={handleNavigate}
           onLogout={handleLogout}
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+          savingTheme={savingTheme}
           user={user}
         />
 
         <main className="main-content">
+          <WorkspaceHeading
+            pageTitle={
+              activePage === "Students" && studentDetail
+                ? "Student Detail"
+                : activePage
+            }
+          />
           {themeError && <p role="alert">{t("Could not save the theme.")}</p>}
           {renderPage()}
         </main>

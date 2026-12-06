@@ -550,3 +550,63 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.teachers-toolbar > .teachers-btn-primary {
+  margin-inline-start: auto;
+}
+
+.teachers-directory {
+  margin-block: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.teachers-directory table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.teachers-directory :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.teachers-directory th {
+  background: var(--elevated);
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.teachers-directory small {
+  display: block;
+  color: var(--secondary);
+}
+
+.teachers-directory-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 99px;
+  color: var(--secondary);
+  background: var(--elevated);
+}
+
+.teachers-directory-status[data-active="true"] {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.teachers-directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .teachers-directory .teachers-directory-subject {
+    display: none;
+  }
+}

@@ -3,7 +3,7 @@ import { useAuth } from "../../auth/auth-context";
 import { apiClient } from "../../lib/api-client";
 import { useLocale } from "../../lib/i18n";
 import { actions, activityLabel, entities } from "./activity-labels";
-import "./SystemActivity.css";
+import "../../styles/features/activity/SystemActivity.css";
 
 type Entry = {
   id: string;
@@ -162,7 +162,7 @@ export default function SystemActivityPage() {
             ))}
           </select>
         </label>
-        <button type="submit">{t("Apply filters")}</button>
+        <button className="system-activity-apply" type="submit">{t("Apply filters")}</button>
       </form>
       {!current && <p role="status">{t("Loading…")}</p>}
       {current?.error && (
@@ -183,12 +183,14 @@ export default function SystemActivityPage() {
               <li key={item.id}>
                 <div className="system-activity-entry">
                   <strong>
-                    {activityLabel(item.action, item.entityType, t)}
+                    <span className="system-activity-tag">
+                      {activityLabel(item.action, item.entityType, t)}
+                    </span>
+                    <span className="system-activity-subject">
+                      {item.entityName}
+                      {item.relatedName && " · " + item.relatedName}
+                    </span>
                   </strong>
-                  <span>
-                    {item.entityName}
-                    {item.relatedName && " · " + item.relatedName}
-                  </span>
                   <span>
                     {item.actorName === "System" ? t("System") : item.actorName}
                   </span>

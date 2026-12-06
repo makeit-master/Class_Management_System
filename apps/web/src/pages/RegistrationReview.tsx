@@ -1,4 +1,4 @@
-import "./RegistrationReview.css";
+import "../styles/pages/RegistrationReview.css";
 import { useLocale } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/auth-context";
@@ -47,48 +47,62 @@ export default function RegistrationReview() {
   }
   return (
     <section
-      className="registration-reviews"
+      className="registration-reviews workspace-panel"
       aria-label={t("Registration approvals")}
     >
-      <h2>{t("Registration approvals")}</h2>
+      <h2>{t("Needs attention")}</h2>
       {error && <p role="alert">{errorText(error)}</p>}
-      {!rows.length && (
-        <p>{t("No pending registrations.")}</p>
+      {!rows.length && <p>{t("No pending registrations.")}</p>}
+      {rows.length > 0 && (
+        <details>
+          <summary>{t("Registration approvals")} · {rows.length}</summary>
+          {rows.map((r) => (
+            <article key={r.id}>
+              <h3>{r.fullName || t("Incomplete profile")}</h3>
+              <dl>
+                {(
+                  [
+                    ["Email", r.email],
+                    ["Date of birth", r.dateOfBirth?.slice(0, 10)],
+                    ["Gender", r.gender],
+                    ["Phone", r.phone],
+                    ["Address", r.address],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{t(label)}</dt>
+                    <dd>
+                      {value
+                        ? label === "Gender"
+                          ? t(value)
+                          : value
+                        : t("Not provided")}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p>
+                {r.emailVerifiedAt
+                  ? t("Email verified")
+                  : t("Email verification pending")}{" "}
+                ·{" "}
+                {r.profileCompletedAt
+                  ? t("Profile complete")
+                  : t("Profile incomplete")}
+              </p>
+              <button
+                disabled={busy || !r.profileCompletedAt || !r.emailVerifiedAt}
+                onClick={() => review(r.id, true)}
+              >
+                {t("Approve and assign Teacher")}
+              </button>
+              <button disabled={busy} onClick={() => review(r.id, false)}>
+                {t("Reject")}
+              </button>
+            </article>
+          ))}
+        </details>
       )}
-      {rows.map((r) => (
-        <article key={r.id}>
-          <h3>{r.fullName || t("Incomplete profile")}</h3>
-          <dl>
-            {([
-              ["Email", r.email],
-              ["Date of birth", r.dateOfBirth?.slice(0, 10)],
-              ["Gender", r.gender],
-              ["Phone", r.phone],
-              ["Address", r.address],
-            ] as const).map(([label, value]) => (
-              <div key={label}>
-                <dt>{t(label)}</dt>
-                <dd>{value ? (label === "Gender" ? t(value) : value) : t("Not provided")}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            {r.emailVerifiedAt
-              ? t("Email verified")
-              : t("Email verification pending")}{" "}
-            · {r.profileCompletedAt ? t("Profile complete") : t("Profile incomplete")}
-          </p>
-          <button
-            disabled={busy || !r.profileCompletedAt || !r.emailVerifiedAt}
-            onClick={() => review(r.id, true)}
-          >
-            {t("Approve and assign Teacher")}
-          </button>
-          <button disabled={busy} onClick={() => review(r.id, false)}>
-            {t("Reject")}
-          </button>
-        </article>
-      ))}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import "../../styles/features/grades/ClassEvaluations.css";
 import { useLocale } from "../../lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -316,7 +317,7 @@ function StudentEvaluation({
       {!history.writable && <p>{t("This enrollment is read-only.")}</p>}
       {history.writable && !draft && (
         <div className="gradebook-actions">
-          <button onClick={() => open({ kind: "EVALUATION", text: "" })}>
+          <button className="gradebook-primary" onClick={() => open({ kind: "EVALUATION", text: "" })}>
             {t("Add evaluation")}
           </button>
         </div>

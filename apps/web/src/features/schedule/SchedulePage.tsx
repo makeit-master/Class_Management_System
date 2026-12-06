@@ -1,8 +1,7 @@
 import { useLocale } from "../../lib/i18n";
-import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import "./Schedule.css";
+import "../../styles/features/schedule/Schedule.css";
 import { useAuth } from "../../auth/auth-context";
 
 import { getClasses, type ClassRecord } from "../../classes/class-api";
@@ -84,6 +83,7 @@ export default function SchedulePage() {
   const [cursor, setCursor] = useState(vietnamToday);
   const today = vietnamToday();
   const [view, setView] = useState<View>("Week");
+  const [listView, setListView] = useState(true);
   const [classes, setClasses] = useState<ClassRecord[]>([]);
   const [classId, setClassId] = useState("");
   const [query, setQuery] = useState("");
@@ -461,16 +461,18 @@ export default function SchedulePage() {
     }
   }
 
+  function openLesson(lesson: Lesson) {
+    setEditingLesson(false);
+    setSessionError("");
+    setSelected(lesson);
+  }
+
   function lessonButton(l: Lesson) {
     return (
       <button
         key={l.id}
         className={`sc-lesson sc-tone-${l.tone}`}
-        onClick={() => {
-          setEditingLesson(false);
-          setSessionError("");
-          setSelected(l);
-        }}
+        onClick={() => openLesson(l)}
       >
         <span className="sc-time">
           {l.start} – {l.end}
@@ -488,64 +490,40 @@ export default function SchedulePage() {
   }
   return (
     <section className="sc-page" aria-label={t("Teaching schedule")}>
-      <PageToolbar
-        title={
-          view === "Week"
-            ? [days[0], days[6]]
-                .map((day) => pretty(day, { day: "numeric", month: "short" }))
-                .join(" – ")
-            : pretty(cursor, {
-                month: "long",
-                ...(view === "Day" && { day: "numeric" }),
-                year: "numeric",
-              })
-        }
-        subtitle={t("Make room for great things.")}
-      >
-        {token && isAdmin && (
-          <button
-            className="sc-primary"
-            disabled={classes.length === 0}
-            onClick={() => {
-              setCreating(true);
-              setError("");
-              setNotice("");
-            }}
-          >
-            {t("＋ Add lesson")}
-          </button>
-        )}
-        {token && isAdmin && (
-          <button
-            className="sc-secondary"
-            disabled={classes.length === 0}
-            onClick={() => setManaging(true)}
-          >
-            {t("Manage schedules")}
-          </button>
-        )}
-        <div className="sc-period">
-          <button aria-label={t("Previous period")} onClick={() => navigate(-1)}>
-            ‹
-          </button>
-          <button aria-label={t("Next period")} onClick={() => navigate(1)}>
-            ›
-          </button>
-          <button onClick={() => setCursor(vietnamToday())}>{t("Today")}</button>
-        </div>
-        <div className="sc-tabs" role="group" aria-label={t("Calendar view")}>
-          {(["Day", "Week", "Month"] as View[]).map((v) => (
-            <button
-              key={v}
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-      </PageToolbar>
       <div className="sc-calendar">
+        <div className="sc-toolbar">
+          <div className="sc-period">
+            <button aria-label={t("Previous period")} onClick={() => navigate(-1)}>
+              ‹
+            </button>
+            <h2>
+              {view === "Week"
+                ? [days[0], days[6]]
+                    .map((day) => pretty(day, { day: "numeric", month: "short" }))
+                    .join(" – ")
+                : pretty(cursor, {
+                    month: "long",
+                    ...(view === "Day" && { day: "numeric" }),
+                    year: "numeric",
+                  })}
+            </h2>
+            <button aria-label={t("Next period")} onClick={() => navigate(1)}>
+              ›
+            </button>
+            <button onClick={() => setCursor(vietnamToday())}>{t("Today")}</button>
+          </div>
+          <div className="sc-tabs" role="group" aria-label={t("Calendar view")}>
+            {(["Day", "Week", "Month"] as View[]).map((v) => (
+              <button
+                key={v}
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+              >
+                {t(v)}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="sc-filters">
           <label>
             <span className="sc-sr">{t("Search lessons")}</span>
@@ -573,6 +551,38 @@ export default function SchedulePage() {
           {!calendarLoading && token && !loadError && (
             <span>{visible.length}{" "}{t("lessons in view")}</span>
           )}
+          <div className="sc-filter-actions">
+            <button
+              className="sc-secondary"
+              type="button"
+              aria-pressed={listView}
+              onClick={() => setListView(!listView)}
+            >
+              {t("List view")}
+            </button>
+            {token && isAdmin && (
+              <button
+                className="sc-primary"
+                disabled={classes.length === 0}
+                onClick={() => {
+                  setCreating(true);
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                {t("＋ Add lesson")}
+              </button>
+            )}
+            {token && isAdmin && (
+              <button
+                className="sc-secondary"
+                disabled={classes.length === 0}
+                onClick={() => setManaging(true)}
+              >
+                {t("Manage schedules")}
+              </button>
+            )}
+          </div>
         </div>
         {calendarLoading && (
           <p className="sc-empty" role="status">
@@ -607,7 +617,42 @@ export default function SchedulePage() {
           </div>
         )}
         <div className="sc-calendar-scroll">
-          {view !== "Month" ? (
+          {listView ? (
+            <div className="sc-agenda" aria-label={t("List view")}>
+              {days.map((day) => {
+                const key = dateKey(day);
+                const entries = visible
+                  .filter((lesson) => lesson.date === key)
+                  .sort((a, b) => a.start.localeCompare(b.start));
+                if (!entries.length) return null;
+                return (
+                  <section key={key}>
+                    <h3>{pretty(day, { weekday: "long", day: "numeric", month: "numeric" })}</h3>
+                    <div className="sc-agenda-lessons">
+                      {entries.map((lesson) => (
+                        <div className="sc-agenda-entry" key={lesson.id}>
+                          <div>
+                            <strong>{lesson.title}</strong>
+                            <p>{lesson.start}–{lesson.end} · {lesson.group} · {lesson.room}</p>
+                            <span className={`sc-session-status sc-session-${lesson.status.toLowerCase()}`}>
+                              {t(lesson.status)}
+                            </span>
+                          </div>
+                          <button
+                            className="sc-secondary directory-row-action"
+                            type="button"
+                            onClick={() => openLesson(lesson)}
+                          >
+                            {t("Session details")}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          ) : view !== "Month" ? (
             <div
               className={`time-grid ${view.toLowerCase()}`}
               aria-label={t("{view} calendar", { view: t(view) })}

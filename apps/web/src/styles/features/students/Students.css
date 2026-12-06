@@ -102,13 +102,10 @@
   box-shadow: 0 7px 25px rgba(0, 0, 0, 0.025);
   min-width: 0;
 }
-.students-table-panel {
-  overflow: visible;
-}
 .students-filters {
   display: flex;
   gap: 12px;
-  padding: 20px;
+  padding: 14px;
   align-items: center;
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
@@ -155,7 +152,7 @@
 .students-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 860px;
+  min-width: 0;
 }
 .students-table th {
   color: var(--secondary);
@@ -1070,4 +1067,76 @@
 .student-profile-sections button[aria-pressed="true"] {
   color: var(--violet);
   border-color: var(--violet);
+}
+
+
+@media (max-width: 760px) {
+
+  .students-table :is(th, td):first-child,
+  .students-table :is(th, td):has(.students-row-actions),
+  .students-table:has(.students-row-actions) thead th:last-child {
+    position: sticky;
+    z-index: 1;
+    background: var(--surface);
+  }
+
+  .students-table :is(th, td):first-child {
+    left: 0;
+    max-width: 154px;
+    box-shadow: 1px 0 var(--border);
+  }
+
+  .students-table :is(th, td):has(.students-row-actions),
+  .students-table:has(.students-row-actions) thead th:last-child {
+    right: 0;
+    box-shadow: -1px 0 var(--border);
+  }
+
+  .students-table .students-person {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .students-table .students-directory-email {
+    display: none;
+  }
+
+  .students-table .students-person .students-directory-code {
+    display: block;
+  }
+
+  .students-row-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.students-filters .students-toolbar-actions {
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 560px) {
+  .students-filters .students-toolbar-actions {
+    margin-inline-start: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .students-table :is(th, td) {
+    padding-inline: 8px;
+  }
+  .students-table .students-avatar {
+    display: none;
+  }
+  .students-row-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.students-table-panel .students-status-tabs {
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
 }

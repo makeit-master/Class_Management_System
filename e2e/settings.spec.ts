@@ -52,12 +52,25 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("status")).toHaveText("Changes saved.");
     await page.getByRole("button", { name: "Appearance" }).click();
+    await expect(page.locator(".app-container")).toHaveAttribute(
+      "data-palette",
+      "matcha",
+    );
+    await page.getByRole("button", { name: "Sky Mist" }).click();
+    await expect(page.locator(".app-container")).toHaveAttribute(
+      "data-palette",
+      "mist",
+    );
     await page.getByLabel("Language").selectOption("vi");
     await page.getByLabel("Theme").selectOption("light");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("heading", { name: "Cài đặt" })).toBeVisible();
     await expect(page.locator(".app-container")).toHaveClass(/light-theme/);
     await page.reload();
+    await expect(page.locator(".app-container")).toHaveAttribute(
+      "data-palette",
+      "mist",
+    );
     await expect(page.locator("html")).toHaveAttribute("lang", "vi");
     await expect(page.locator(".app-container")).toHaveClass(/light-theme/);
     await page.getByRole("button", { name: "Cài đặt", exact: true }).click();

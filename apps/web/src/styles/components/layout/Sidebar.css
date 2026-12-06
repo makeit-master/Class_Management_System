@@ -1,7 +1,7 @@
 /* Sidebar styles scoped to the layout component. */
 .app-container .sidebar {
-  width: clamp(240px, 16.25vw, 312px);
-  min-width: clamp(240px, 16.25vw, 312px);
+  width: 220px;
+  min-width: 220px;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
@@ -11,7 +11,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 36px 24px 0;
+  padding: 24px 16px 0;
+  color: var(--sidebar-text);
   background: var(--sidebar);
   border-right: 1px solid var(--border);
   transition:
@@ -85,7 +86,7 @@
   border-radius: 50%;
   color: white;
   font-weight: 700;
-  background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+  background: var(--primary-fill);
 }
 .app-container .profile-info {
   min-width: 0;
@@ -99,7 +100,7 @@
 }
 .app-container .profile-info span {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--sidebar-muted);
   white-space: nowrap;
 }
 .app-container .sidebar-nav {
@@ -116,7 +117,7 @@
 .app-container .menu-section-title {
   padding: 0 12px;
   margin: 0 0 10px;
-  color: var(--muted);
+  color: var(--sidebar-muted);
   font-weight: 700;
   font-size: 10px;
   letter-spacing: 1.2px;
@@ -129,7 +130,7 @@
   gap: 12px;
   padding: 11px 12px;
   margin-bottom: 4px;
-  color: var(--secondary);
+  color: var(--sidebar-text);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 9px;
@@ -149,8 +150,8 @@
   background: var(--elevated);
 }
 .app-container .sidebar-item.active {
-  color: var(--violet);
-  background: var(--violet-bg);
+  color: var(--sidebar-text);
+  background: var(--sidebar-active);
   border-color: transparent;
   position: relative;
 }
@@ -170,7 +171,7 @@
   border-top: 1px solid var(--border);
 }
 .app-container .sidebar-item.logout {
-  color: #ef4444;
+  color: var(--red);
 }
 .app-container .sidebar-item:disabled {
   opacity: 0.48;
@@ -226,7 +227,7 @@
   margin-top: 10px;
 }
 .sidebar-help p {
-  color: var(--muted);
+  color: var(--sidebar-muted);
 }
 .sidebar-help button {
   display: flex;
@@ -270,13 +271,6 @@
   background: #0009;
   backdrop-filter: blur(3px);
 }
-@media (max-width: 1200px) {
-  .app-container .sidebar {
-    width: 215px;
-    min-width: 215px;
-    padding-inline: 16px;
-  }
-}
 @media (max-width: 760px) {
   .app-container .sidebar {
     width: 255px;
@@ -307,11 +301,12 @@
   font-size: clamp(21px, 1.7vw, 25px);
 }
 .app-container .sidebar-nav .sidebar-item {
-  min-height: 47px;
+  min-height: var(--control-height);
+  padding-block: 8px;
 }
 .app-container .sidebar-logo {
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 }
 .app-container .sidebar-profile {
-  margin-bottom: 30px;
+  margin-bottom: 16px;
 }

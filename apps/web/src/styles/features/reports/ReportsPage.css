@@ -348,3 +348,20 @@
     width: 100%;
   }
 }
+
+.monthly-page.workspace-panel .monthly-filters {
+  margin: 0;
+  padding: 12px 14px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.monthly-page.workspace-panel .monthly-tabs {
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.monthly-page.workspace-panel > :not(.monthly-filters, .monthly-tabs) {
+  margin-inline: 14px;
+}

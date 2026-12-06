@@ -61,6 +61,10 @@ test("teacher forms persist through reload and show API conflicts", async ({
       const body = req.postDataJSON();
       teacher = {
         ...teacher,
+        employeeCode: body.employeeCode,
+        subject: body.subject,
+        phone: body.phone,
+        bio: body.bio,
         user: { ...teacher.user, fullName: body.fullName, email: body.email },
       };
       created = true;
@@ -91,13 +95,17 @@ test("teacher forms persist through reload and show API conflicts", async ({
   await page.getByLabel("Full name").fill("Persisted Teacher");
   await page.getByLabel("Email address").fill("persisted@test.com");
   await page.getByLabel("Initial password").fill("Secure-test-1234");
+  await page.getByLabel("Employee code").fill("GV-012");
+  await page.getByLabel("Subject", { exact: true }).fill("Math");
+  await page.getByLabel("Phone").fill("0900000000");
+  await page.getByLabel("Biography").fill("Math teacher.");
   await page.getByRole("button", { name: "Save teacher" }).click();
   await expect(
-    page.getByRole("heading", { name: "Persisted Teacher" }),
+    page.getByRole("row").filter({ hasText: "Persisted Teacher" }),
   ).toBeVisible();
   await open();
   await expect(
-    page.getByRole("heading", { name: "Persisted Teacher" }),
+    page.getByRole("row").filter({ hasText: "Persisted Teacher" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Edit Persisted Teacher" }).click();
   await page.getByLabel("Subject", { exact: true }).fill("Physics");
@@ -135,6 +143,10 @@ test("teacher forms persist through reload and show API conflicts", async ({
   await page.getByLabel("Full name").fill("Duplicate");
   await page.getByLabel("Email address").fill("persisted@test.com");
   await page.getByLabel("Initial password").fill("Secure-test-1234");
+  await page.getByLabel("Employee code").fill("GV-012");
+  await page.getByLabel("Subject", { exact: true }).fill("Math");
+  await page.getByLabel("Phone").fill("0900000000");
+  await page.getByLabel("Biography").fill("Math teacher.");
   await page.getByRole("button", { name: "Save teacher" }).click();
   await expect(page.getByRole("alert")).toContainText("already in use");
 });

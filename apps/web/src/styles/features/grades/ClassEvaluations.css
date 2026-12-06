@@ -1,0 +1,46 @@
+.evaluation-panel,
+.evaluation-editor {
+  display: grid;
+  gap: 12px;
+}
+
+.evaluation-editor {
+  max-width: 38rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  padding: 12px;
+}
+
+.evaluation-editor textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.evaluation-panel h3,
+.evaluation-history {
+  margin: 0;
+}
+
+.evaluation-history {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+
+.evaluation-history li {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-note {
+  white-space: pre-wrap;
+}

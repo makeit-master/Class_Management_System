@@ -3,33 +3,6 @@ import type { Translate } from "../../lib/i18n";
 
 export type AttendanceDay = { date: string; present: number; marked: number };
 
-const steps = [100, 75, 50, 25, 0];
-const chartHeight = 144;
-
-function points(days: AttendanceDay[]) {
-  return days.map((day, index) => {
-    const x = (360 / 7) * (index + 0.5);
-    return day.marked
-      ? { x, y: 8 + chartHeight * (1 - day.present / day.marked) }
-      : null;
-  });
-}
-
-function segments(series: ReturnType<typeof points>) {
-  const paths: string[] = [];
-  let path = "";
-  for (const point of series) {
-    if (point) {
-      path += `${path ? " L" : "M"}${point.x},${point.y}`;
-    } else if (path) {
-      paths.push(path);
-      path = "";
-    }
-  }
-  if (path) paths.push(path);
-  return paths;
-}
-
 export default function AttendanceTrend({
   attendance,
   comparison,
@@ -44,70 +17,31 @@ export default function AttendanceTrend({
   t: Translate;
 }) {
   const title = useId();
-  const selected = points(attendance);
-  const previous = points(comparison);
   const dayLabel = (date: string) =>
     weekday.format(new Date(date + "T00:00:00Z"));
 
   return (
     <figure className="attendance-trend">
-      <div className="attendance-trend-plot">
-        <div className="attendance-trend-scale" aria-hidden="true">
-          {steps.map((step) => (
-            <span key={step}>{step}%</span>
-          ))}
-        </div>
-        <svg
-          viewBox="0 0 360 160"
-          preserveAspectRatio="none"
-          role="img"
-          aria-labelledby={title}
-        >
-          <title id={title}>{t("Attendance trend by day")}</title>
-          {steps.map((step) => {
-            const y = 8 + chartHeight * (1 - step / 100);
-            return (
-              <line
-                className="attendance-trend-grid"
-                key={step}
-                x1="0"
-                x2="360"
-                y1={y}
-                y2={y}
-              />
-            );
-          })}
-          {([previous, selected] as const).map((series, index) => (
-            <g
-              key={index}
-              className={
-                index === 0
-                  ? "attendance-trend-previous"
-                  : "attendance-trend-current"
-              }
-            >
-              {segments(series).map((path) => (
-                <path
-                  key={path}
-                  d={path}
-                  fill="none"
-                  vectorEffect="non-scaling-stroke"
-                />
+      <div className="attendance-bars" role="img" aria-labelledby={title}>
+        <span className="attendance-bars-label" id={title}>{t("Attendance trend by day")}</span>
+        {attendance.map((day, index) => (
+          <div className="attendance-bars-row" key={day.date} aria-hidden="true">
+            <span>{dayLabel(day.date)}</span>
+            <div className="attendance-bars-tracks">
+              {[day, comparison[index]].map((entry, series) => (
+                <div className="attendance-bars-track" key={series}>
+                  {!!entry?.marked && (
+                    <i
+                      data-comparison={series === 1}
+                      style={{ width: `${(entry.present / entry.marked) * 100}%` }}
+                    />
+                  )}
+                </div>
               ))}
-              {series.map(
-                (point) =>
-                  point && (
-                    <circle key={point.x} cx={point.x} cy={point.y} r="3" />
-                  ),
-              )}
-            </g>
-          ))}
-        </svg>
-        <div className="attendance-trend-days" aria-hidden="true">
-          {attendance.map((day) => (
-            <span key={day.date}>{dayLabel(day.date)}</span>
-          ))}
-        </div>
+            </div>
+            <strong>{formatRate(day)}</strong>
+          </div>
+        ))}
       </div>
       <figcaption className="attendance-trend-legend">
         <span>

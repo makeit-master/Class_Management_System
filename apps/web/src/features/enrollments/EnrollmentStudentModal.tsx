@@ -11,7 +11,7 @@ import { createEnrollment } from "./enrollment.api";
 
 import type { CreateEnrollmentData } from "./enrollment.types";
 
-import "./EnrollmentStudentModal.css";
+import "../../styles/features/enrollments/EnrollmentStudentModal.css";
 
 interface EnrollStudentModalProps {
   classId: string;

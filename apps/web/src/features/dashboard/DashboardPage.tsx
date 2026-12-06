@@ -15,10 +15,11 @@ import Button from "../../components/ui/Button";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { apiClient } from "../../lib/api-client";
 import { useLocale } from "../../lib/i18n";
+import RegistrationReview from "../../pages/RegistrationReview";
 import AttendanceTrend, { type AttendanceDay } from "./AttendanceTrend";
 import TeacherOverview, { type TeacherProfile } from "./TeacherOverview";
 import { activityLabel } from "../activity/activity-labels";
-import "./Dashboard.css";
+import "../../styles/features/dashboard/Dashboard.css";
 
 type Period = "this-week" | "last-week";
 type Dashboard = {
@@ -196,6 +197,46 @@ export default function DashboardPage({
   });
   const displayRate = (day: AttendanceDay) =>
     day.marked ? percentage.format(day.present / day.marked) : "—";
+  const upcoming = data ? (
+    <section className="card upcoming-card">
+      <SectionHeading title={t("Upcoming sessions")} />
+      {!data.upcoming.length && (
+        <p className="muted">{t("No upcoming sessions.")}</p>
+      )}
+      <div className="class-timeline">
+        {data.upcoming.map((item) => (
+          <div className="upcoming-class" key={item.id}>
+            <div className="class-line violet" />
+            <div className="upcoming-inner">
+              <div className="class-time">
+                <Clock3 size={13} />{" "}
+                {dateFormat.format(new Date(item.startsAt))} ·{" "}
+                {clock.format(new Date(item.startsAt))}–
+                {clock.format(new Date(item.endsAt))}
+              </div>
+              <div className="class-title-row">
+                <h4>{item.class.name}</h4>
+                {item.class.room && (
+                  <span className="muted">{item.class.room}</span>
+                )}
+              </div>
+              <p className="muted">
+                {item.class.teacher.user.fullName}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button
+        className="card-footer-link"
+        type="button"
+        onClick={() => navigate("Schedule")}
+      >
+        {t("View full schedule")} <ArrowRight size={15} />
+      </button>
+    </section>
+  ) : null;
+
   return (
     <div className="dashboard-figma">
       {user?.role === "TEACHER" && data?.teacherProfile && (
@@ -204,43 +245,23 @@ export default function DashboardPage({
           onOpenProfile={() => navigate("Settings")}
         />
       )}
-      <div className="page-toolbar dashboard-toolbar">
-        <div className="greeting">
-          <h2>
-            {t("School overview")}
-            <span className="violet-text">.</span>
-          </h2>
-          {data && (
-            <p>
-              {dateFormat.format(new Date(data.asOf))} · {t("Vietnam time")}
-            </p>
-          )}
-        </div>
-        <div className="toolbar-actions">
-          <Button
-            disabled={!data}
-            onClick={() => {
-              if (data) exportKpis(data);
-            }}
+      <div className="workspace-toolbar dashboard-controls">
+        <label className="dashboard-period">
+          {t("Attendance period")}
+          <select
+            value={period}
+            onChange={(event) =>
+              setPeriod(event.target.value === "last-week" ? "last-week" : "this-week")
+            }
           >
-            <Download size={16} /> {t("Export KPIs CSV")}
-          </Button>
-        </div>
+            <option value="this-week">{t("This week")}</option>
+            <option value="last-week">{t("Last week")}</option>
+          </select>
+        </label>
+        <Button disabled={!data} onClick={() => { if (data) exportKpis(data); }}>
+          <Download size={16} /> {t("Export KPIs CSV")}
+        </Button>
       </div>
-      <label className="dashboard-period">
-        {t("Attendance period")}
-        <select
-          value={period}
-          onChange={(event) =>
-            setPeriod(
-              event.target.value === "last-week" ? "last-week" : "this-week",
-            )
-          }
-        >
-          <option value="this-week">{t("This week")}</option>
-          <option value="last-week">{t("Last week")}</option>
-        </select>
-      </label>
       {!current && <p role="status">{t("Loading dashboard…")}</p>}
       {current?.error && (
         <div className="card dashboard-message" role="alert">
@@ -328,43 +349,7 @@ export default function DashboardPage({
                 </p>
               )}
             </section>
-            <section className="card upcoming-card">
-              <SectionHeading title={t("Upcoming sessions")} />
-              {!data.upcoming.length && (
-                <p className="muted">{t("No upcoming sessions.")}</p>
-              )}
-              <div className="class-timeline">
-                {data.upcoming.map((item) => (
-                  <div className="upcoming-class" key={item.id}>
-                    <div className="class-line violet" />
-                    <div className="upcoming-inner">
-                      <div className="class-time">
-                        <Clock3 size={13} />{" "}
-                        {dateFormat.format(new Date(item.startsAt))} ·{" "}
-                        {clock.format(new Date(item.startsAt))}–
-                        {clock.format(new Date(item.endsAt))}
-                      </div>
-                      <div className="class-title-row">
-                        <h4>{item.class.name}</h4>
-                        {item.class.room && (
-                          <span className="muted">{item.class.room}</span>
-                        )}
-                      </div>
-                      <p className="muted">
-                        {item.class.teacher.user.fullName}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <button
-                className="card-footer-link"
-                type="button"
-                onClick={() => navigate("Schedule")}
-              >
-                {t("View full schedule")} <ArrowRight size={15} />
-              </button>
-            </section>
+            {user?.role === "ADMIN" ? <RegistrationReview /> : upcoming}
           </div>
           <section className="card activity-card">
             <SectionHeading
@@ -439,6 +424,7 @@ export default function DashboardPage({
               ))}
             </div>
           </section>
+          {user?.role === "ADMIN" && upcoming}
         </>
       )}
     </div>

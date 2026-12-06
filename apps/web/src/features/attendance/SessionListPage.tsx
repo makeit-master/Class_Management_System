@@ -1,7 +1,6 @@
 import { useLocale } from "../../lib/i18n";
 import { confirmNavigation } from "../../lib/unsaved-changes";
 import { useEffect, useState } from "react";
-import { CalendarDays } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import { can } from "../../auth/permissions";
 import SessionAttendanceTable from "./SessionAttendanceTable";
@@ -13,7 +12,7 @@ import type {
   SessionListItem,
   SessionStatus,
 } from "./attendance.types";
-import "./SessionList.css";
+import "../../styles/features/attendance/SessionList.css";
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -42,17 +41,6 @@ export default function SessionListPage() {
   const { token, user } = useAuth();
   return (
     <div className="session-page">
-      <header className="session-heading">
-        <CalendarDays size={28} aria-hidden="true" />
-        <div>
-          <h2>{t("Class sessions")}</h2>
-          <p>
-            {t(
-              "Choose a class and select a session for attendance.",
-            )}
-          </p>
-        </div>
-      </header>
       {!can(user, "attendance:view") && (
         <p role="alert">{t("You do not have permission to view attendance.")}</p>
       )}

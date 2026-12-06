@@ -104,11 +104,20 @@ async function openReports(page: Page, role = "ADMIN", language = "en") {
     route.fulfill({ json: { success: true, data: report } }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: language === "vi" ? "Báo cáo" : "Reports", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: language === "vi" ? "Báo cáo" : "Reports",
+      exact: true,
+    })
+    .click();
   await expect(
-    page.getByRole("heading", { name: language === "vi" ? /Báo cáo tháng/ : /Monthly reports/ }),
+    page.getByRole("heading", {
+      name: language === "vi" ? /Báo cáo tháng/ : /Monthly reports/,
+    }),
   ).toBeVisible();
-  await page.getByLabel(language === "vi" ? "Tháng báo cáo" : "Report month").fill(month);
+  await page
+    .getByLabel(language === "vi" ? "Tháng báo cáo" : "Report month")
+    .fill(month);
 }
 
 test("M19.2 displays completed-only monthly attendance, history and CSV export", async ({
@@ -289,7 +298,7 @@ test("monthly reports inherit both themes and fit desktop, tablet and mobile", a
             .trim(),
         }));
       expect(colors.actual).toBe(
-        theme === "dark" ? "rgb(17, 17, 20)" : "rgb(255, 255, 255)",
+        theme === "dark" ? "rgb(30, 42, 34)" : "rgb(255, 255, 252)",
       );
       await page.screenshot({
         path: testInfo.outputPath(`reports-${theme}-${width}.png`),
@@ -350,27 +359,50 @@ test("report errors can be retried and an empty month is clearly displayed", asy
   await expect(page.getByText("N/A", { exact: true })).toBeVisible();
 });
 
-test("Vietnamese reports translate both tabs, enrollment states and downloaded CSV", async ({ page }) => {
+test("Vietnamese reports translate both tabs, enrollment states and downloaded CSV", async ({
+  page,
+}) => {
   await page.route(`**/api/classes/${classId}/tuition/monthly?*`, (route) =>
-    route.fulfill({ json: { success: true, data: {
-      ...report,
-      pricing: {
-        currency: "VND", billableStatus: "PRESENT", absenceBillable: false,
-        effectiveMonth: null, amountPerSessionVnd: null, ready: false,
-        warning: "No tuition rate is configured for this class and month.",
+    route.fulfill({
+      json: {
+        success: true,
+        data: {
+          ...report,
+          pricing: {
+            currency: "VND",
+            billableStatus: "PRESENT",
+            absenceBillable: false,
+            effectiveMonth: null,
+            amountPerSessionVnd: null,
+            ready: false,
+            warning: "No tuition rate is configured for this class and month.",
+          },
+          totals: { ...report.totals, billableSessions: 3, amountVnd: null },
+          students: people.map((person) => ({
+            ...person,
+            billableSessions: person.present,
+            amountVnd: null,
+          })),
+        },
       },
-      totals: { ...report.totals, billableSessions: 3, amountVnd: null },
-      students: people.map((person) => ({ ...person, billableSessions: person.present, amountVnd: null })),
-    } } }),
+    }),
   );
   await openReports(page, "ADMIN", "vi");
-  await expect(page.getByRole("heading", { name: "Tổng quan điểm danh" })).toBeVisible();
-  await expect(page.getByRole("columnheader", { name: "Ghi danh" })).toBeVisible();
-  await expect(page.getByRole("row", { name: /Student B/ })).toContainText("Đã thôi học");
+  await expect(
+    page.getByRole("heading", { name: "Tổng quan điểm danh" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Ghi danh" }),
+  ).toBeVisible();
+  await expect(page.getByRole("row", { name: /Student B/ })).toContainText(
+    "Đã thôi học",
+  );
   await expect(page.getByText("60,0%", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Học phí dự tính" }).click();
   await expect(page.getByLabel("Mức học phí (VND)")).toBeVisible();
-  await expect(page.getByText("Chưa cấu hình mức học phí cho lớp trong tháng này.")).toBeVisible();
+  await expect(
+    page.getByText("Chưa cấu hình mức học phí cho lớp trong tháng này."),
+  ).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Xuất CSV" }).click(),

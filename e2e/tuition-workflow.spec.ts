@@ -430,7 +430,7 @@ for (const role of ["ADMIN", "TEACHER"] as const) {
     await page.getByLabel("Export month").fill("2026-11");
     const [pdf] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: /An Nguyen.*Download PDF/ }).click(),
+      page.getByRole("button", { name: /Download PDF for An Nguyen/ }).click(),
     ]);
     expect(pdf.suggestedFilename()).toBe("classflow-invoice-invoice-1.pdf");
     const [csv] = await Promise.all([
@@ -485,7 +485,7 @@ test("teacher sees a download error if access changes after the export list load
   page.on("download", (file) => downloaded.push(file.suggestedFilename()));
   await openTuition(page, "TEACHER");
   await page.getByRole("button", { name: "Exports", exact: true }).click();
-  const pdf = page.getByRole("button", { name: /An Nguyen.*Download PDF/ });
+  const pdf = page.getByRole("button", { name: /Download PDF for An Nguyen/ });
   await pdf.click();
   await expect(page.getByRole("alert")).toHaveText(
     "Finalized invoice not available.",

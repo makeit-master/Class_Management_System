@@ -16,7 +16,7 @@ import {
   type GradeEdit,
 } from "./gradebook.api";
 import { ClassEvaluations } from "./ClassEvaluations";
-import "./Grades.css";
+import "../../styles/features/grades/Grades.css";
 
 type Draft = Omit<GradeEdit, "score"> & { value: string; maxScore: string };
 type ColumnForm = {
@@ -529,57 +529,57 @@ function GradebookClasses({ token }: { token: string }) {
   if (!classes.length) return <p>{t("No active classes available.")}</p>;
 
   return (
-    <>
-      <label className="gradebook-class">
-        <span id="gradebook-class-label">{t("Class")}</span>
-        <select
-          aria-labelledby="gradebook-class-label"
-          value={classId}
-          disabled={busy}
-          onChange={(event) => {
-            if (!confirmNavigation()) return;
-            setDirty(false);
-            setClassId(event.target.value);
-          }}
+    <div className="gradebook-panel">
+      <div className="gradebook-navigation">
+        <label className="gradebook-class">
+          <span id="gradebook-class-label">{t("Class")}</span>
+          <select
+            aria-labelledby="gradebook-class-label"
+            value={classId}
+            disabled={busy}
+            onChange={(event) => {
+              if (!confirmNavigation()) return;
+              setDirty(false);
+              setClassId(event.target.value);
+            }}
+          >
+            {classes.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div
+          className="gradebook-actions gradebook-tabs"
+          role="group"
+          aria-label={t("Gradebook views")}
         >
-          {classes.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div
-        className="gradebook-actions"
-        role="group"
-        aria-label={t("Gradebook views")}
-      >
-        <button
-          type="button"
-          aria-pressed={view === "grades"}
-          className={view === "grades" ? "gradebook-primary" : undefined}
-          disabled={busy}
-          onClick={() => {
-            if (view === "grades" || !confirmNavigation()) return;
-            setDirty(false);
-            setView("grades");
-          }}
-        >
-          {t("Academic grades")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={view === "evaluations"}
-          className={view === "evaluations" ? "gradebook-primary" : undefined}
-          disabled={busy}
-          onClick={() => {
-            if (view === "evaluations" || !confirmNavigation()) return;
-            setDirty(false);
-            setView("evaluations");
-          }}
-        >
-          {t("Evaluations")}
-        </button>
+          <button
+            type="button"
+            aria-pressed={view === "grades"}
+            disabled={busy}
+            onClick={() => {
+              if (view === "grades" || !confirmNavigation()) return;
+              setDirty(false);
+              setView("grades");
+            }}
+          >
+            {t("Academic grades")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === "evaluations"}
+            disabled={busy}
+            onClick={() => {
+              if (view === "evaluations" || !confirmNavigation()) return;
+              setDirty(false);
+              setView("evaluations");
+            }}
+          >
+            {t("Evaluations")}
+          </button>
+        </div>
       </div>
       {view === "grades" ? (
         <ClassGradebook
@@ -600,16 +600,14 @@ function GradebookClasses({ token }: { token: string }) {
           setBusy={setBusy}
         />
       )}
-    </>
+    </div>
   );
 }
 
 export default function GradesPage() {
-  const { t } = useLocale();
   const { token } = useAuth();
   return (
     <section className="gradebook">
-      <h2>{t("Gradebook")}</h2>
       {token && <GradebookClasses key={token} token={token} />}
     </section>
   );

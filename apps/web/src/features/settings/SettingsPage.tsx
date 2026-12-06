@@ -2,9 +2,10 @@ import { useState, type FormEvent } from "react";
 import { ChevronRight, LockKeyhole, Sun, UserRound } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import { useLocale } from "../../lib/i18n";
+import { appearancePalettes, type AppearancePalette } from "../../lib/appearance";
 import { ApiError } from "../../lib/api-client";
 import { changePasswordRequest } from "../../auth/auth-api";
-import "./Settings.css";
+import "../../styles/features/settings/Settings.css";
 
 const tabs = [
   { id: "profile", message: "Profile", icon: UserRound },
@@ -14,7 +15,12 @@ const tabs = [
 
 type Notice = { kind: "success" | "error"; message: string };
 
-export default function SettingsPage() {
+type SettingsPageProps = {
+  palette: AppearancePalette;
+  onPaletteChange: (palette: AppearancePalette) => void;
+};
+
+export default function SettingsPage({ palette, onPaletteChange }: SettingsPageProps) {
   const { user, token, updateAccount, passwordChanged } = useAuth();
   const { t } = useLocale();
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("profile");
@@ -209,6 +215,26 @@ export default function SettingsPage() {
                         <option value="light">{t("Light")}</option>
                       </select>
                     </label>
+                    <fieldset className="settings-page__palettes settings-page__full">
+                      <legend>{t("Color palette")}</legend>
+                      <div className="settings-page__palette-grid">
+                        {appearancePalettes.map(({ id, label }) => (
+                          <button
+                            className="settings-page__palette"
+                            key={id}
+                            type="button"
+                            aria-pressed={palette === id}
+                            onClick={() => onPaletteChange(id)}
+                          >
+                            <span className="settings-page__palette-preview" data-palette={id} aria-hidden="true">
+                              <i /><i /><i />
+                            </span>
+                            {t(label)}
+                          </button>
+                        ))}
+                      </div>
+                      <small>{t("Color palette is saved in this browser.")}</small>
+                    </fieldset>
                   </>
                 )}
               </div>

@@ -520,25 +520,44 @@ export default function InvoicesPanel({ token }: { token: string }) {
           {list.data?.items.length === 0 && (
             <p>{t("No invoices for this month.")}</p>
           )}
-          <ul className="tuition-list">
-            {list.data?.items.map((row) => (
-              <li key={row.id}>
-                <button
-                  type="button"
-                  aria-pressed={selectedId === row.id}
-                  onClick={() => setSelected({ id: row.id })}
-                >
-                  <span>
-                    <strong>{row.studentNameSnapshot}</strong>
-                    <small>
-                      {row.studentCodeSnapshot} · {t(statusLabel[row.status])}
-                    </small>
-                  </span>
-                  <strong>{formatVnd(row.totalVnd)}</strong>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {!!list.data?.items.length && (
+            <div className="workspace-table-scroll">
+              <table className="workspace-table tuition-invoice-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("Student")}</th>
+                    <th scope="col">{t("Total")}</th>
+                    <th scope="col">{t("Status")}</th>
+                    <th scope="col">{t("Actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.data.items.map((row) => (
+                    <tr key={row.id}>
+                      <td><strong>{row.studentNameSnapshot}</strong><small>{row.studentCodeSnapshot}</small></td>
+                      <td>{formatVnd(row.totalVnd)}</td>
+                      <td>
+                        <span className="workspace-status" data-active={row.status === "FINALIZED"}>
+                          {t(statusLabel[row.status])}
+                        </span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="directory-row-action"
+                          aria-label={t("View invoice for {name}", { name: row.studentNameSnapshot })}
+                          aria-pressed={selectedId === row.id}
+                          onClick={() => setSelected({ id: row.id })}
+                        >
+                          {t("View invoice")}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <Pagination
             page={page}
             totalPages={list.data?.totalPages ?? page}

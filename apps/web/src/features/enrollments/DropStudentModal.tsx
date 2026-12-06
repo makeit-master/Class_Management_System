@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { dropEnrollment, EnrollmentApiError } from "./enrollment.api";
 
-import "./DropStudentModal.css";
+import "../../styles/features/enrollments/DropStudentModal.css";
 
 interface DropStudentModalProps {
   enrollmentId: string;

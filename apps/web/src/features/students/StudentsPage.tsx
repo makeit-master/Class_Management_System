@@ -1,5 +1,4 @@
 import { useLocale } from "../../lib/i18n";
-import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useState, type FormEvent } from "react";
 
 import {
@@ -8,7 +7,6 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  Mail,
   Pencil,
   Plus,
   RefreshCw,
@@ -40,7 +38,7 @@ import {
   type StudentDetail,
 } from "./student-api";
 
-import "./Students.css";
+import "../../styles/features/students/Students.css";
 
 // ============================================================
 // TYPES & CONSTANTS
@@ -769,6 +767,11 @@ export default function StudentsPage({
       notes: optionalText(form.notes),
     };
 
+    if (!isEditing && Object.values(sharedInput).some((value) => !value)) {
+      setFormError("Complete all fields before creating the record.");
+      return;
+    }
+
     setSubmitting(true);
     setFormError("");
 
@@ -855,42 +858,53 @@ export default function StudentsPage({
         />
       ) : (
         <>
-          {/* HEADER */}
+          {/* TABLE PANEL */}
 
-          <PageToolbar
-            title={
-              <>
-                {t("All students")}{" "}
-                <span className="students-count">{total}{" "}{t("students")}</span>
-              </>
-            }
-            subtitle={t(
-              "A community of curious minds.",
-            )}
-          >
-            <div className="students-toolbar-actions">
-              <button
-                type="button"
-                className="students-btn"
-                onClick={refreshStudents}
-                disabled={loading}
-              >
-                <RefreshCw size={16} />
-                {t("Refresh")}
-              </button>
+          <div className="students-panel students-table-panel">
+            <div className="students-filters">
+              <label className="students-search">
+                <Search size={17} />
 
-              {isAdmin && studentStatus === "active" && (
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={t(
+                    "Search by name or student code...",
+                  )}
+                  aria-label={t("Search students")}
+                />
+              </label>
+
+              <span className="students-results">
+                {loading ? t("Loading...") : t("{count} results", { count: total })}
+              </span>
+              <div className="students-toolbar-actions">
                 <button
                   type="button"
-                  className="students-btn students-btn-primary"
-                  onClick={openCreateModal}
+                  className="students-btn"
+                  onClick={refreshStudents}
+                  disabled={loading}
                 >
-                  <Plus size={17} />
-                  {t("Add Student")}
+                  <RefreshCw size={16} />
+                  {t("Refresh")}
                 </button>
-              )}
+
+                {isAdmin && studentStatus === "active" && (
+                  <button
+                    type="button"
+                    className="students-btn students-btn-primary"
+                    onClick={openCreateModal}
+                  >
+                    <Plus size={17} />
+                    {t("Add Student")}
+                  </button>
+                )}
+              </div>
             </div>
-          </PageToolbar>
 
           {/* ACTIVE / ARCHIVED TABS */}
           {isAdmin && (
@@ -917,32 +931,6 @@ export default function StudentsPage({
               </button>
             </div>
           )}
-
-          {/* TABLE PANEL */}
-
-          <div className="students-panel students-table-panel">
-            <div className="students-filters">
-              <label className="students-search">
-                <Search size={17} />
-
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setPage(1);
-                  }}
-                  placeholder={t(
-                    "Search by name or student code...",
-                  )}
-                  aria-label={t("Search students")}
-                />
-              </label>
-
-              <span className="students-results">
-                {loading ? t("Loading...") : t("{count} results", { count: total })}
-              </span>
-            </div>
 
             {/* LOADING */}
 
@@ -983,17 +971,14 @@ export default function StudentsPage({
 
             {!loading && !error && (
               <>
-                <div className="students-table-scroll">
+                <div className="students-table-scroll" role="region" aria-label={t("Students")} tabIndex={0}>
                   <table className="students-table">
                     <thead>
                       <tr>
-                        <th>{t("Student")}</th>
-                        <th>{t("Student Code")}</th>
-                        <th>{t("Phone")}</th>
-                        <th>{t("Active Classes")}</th>
-                        <th>{t("Created")}</th>
-                        <th>{t("Status")}</th>
-                        {isAdmin && <th>{t("Actions")}</th>}
+                        <th scope="col">{t("Student")}</th>
+                        <th scope="col" className="students-directory-email">{t("Email")}</th>
+                        <th scope="col">{t("Status")}</th>
+                        <th scope="col">{t("Actions")}</th>
                       </tr>
                     </thead>
 
@@ -1001,55 +986,16 @@ export default function StudentsPage({
                       {students.map((student) => (
                         <tr key={student.id}>
                           <td>
-                            {student.archivedAt ? (
-                              <div className="students-person">
-                                <StudentAvatar student={student} />
-                                <span>
-                                  <b>{student.fullName}</b>
-                                  <small>
-                                    <Mail size={12} />
-                                    {student.email || t("No email")}
-                                  </small>
-                                </span>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                className="students-person students-person-link"
-                                onClick={() => openStudentDetail(student)}
-                                aria-label={t("View profile of {name}", { name: student.fullName })}
-                              >
-                                <StudentAvatar student={student} />
-                                <span>
-                                  <b>{student.fullName}</b>
-                                  <small>
-                                    <Mail size={12} />
-                                    {student.email || t("No email")}
-                                  </small>
-                                </span>
-                              </button>
-                            )}
+                            <div className="students-person">
+                              <StudentAvatar student={student} />
+                              <span>
+                                <b>{student.fullName}</b>
+                                <small className="students-directory-code">{student.studentCode}</small>
+                              </span>
+                            </div>
                           </td>
-
-                          <td className="students-muted">
-                            {student.studentCode}
-                          </td>
-
-                          <td className="students-muted">
-                            {student.phone || t("Not provided")}
-                          </td>
-
-                          <td>
-                            <span className="students-class-pill">
-                              {student._count.enrollments}{" "}
-                              {student._count.enrollments === 1
-                                ? t("class")
-                                : t("classes")}
-                            </span>
-                          </td>
-
-                          <td className="students-muted">
-                            {formatDate(student.createdAt)}
+                          <td className="students-muted students-directory-email">
+                            {student.email || t("No email")}
                           </td>
 
                           <td>
@@ -1061,42 +1007,44 @@ export default function StudentsPage({
                             </span>
                           </td>
 
-                          {isAdmin && (
-                            <td>
-                              <div className="students-row-actions">
-                                {!student.archivedAt && (
-                                  <button
-                                    type="button"
-                                    className="students-icon-btn"
-                                    aria-label={t("Edit {name}", { name: student.fullName })}
-                                    title={t("Edit student")}
-                                    onClick={() => openEditModal(student)}
-                                    disabled={lifecycleBusy}
-                                  >
-                                    <Pencil size={17} />
-                                  </button>
-                                )}
+                          <td>
+                            <div className="students-row-actions">
+                              {!student.archivedAt && (
                                 <button
                                   type="button"
-                                  className="students-icon-btn students-lifecycle-action"
+                                  className="students-btn directory-row-action"
+                                  aria-label={t("View profile of {name}", { name: student.fullName })}
+                                  onClick={() => openStudentDetail(student)}
+                                >
+                                  {t("View profile")}
+                                </button>
+                              )}
+                              {isAdmin && !student.archivedAt && (
+                                <button
+                                  type="button"
+                                  className="students-icon-btn directory-row-action"
+                                  aria-label={t("Edit {name}", { name: student.fullName })}
+                                  title={t("Edit student")}
+                                  onClick={() => openEditModal(student)}
+                                  disabled={lifecycleBusy}
+                                >
+                                  <Pencil size={16} />
+                                </button>
+                              )}
+                              {isAdmin && (
+                                <button
+                                  type="button"
+                                  className="students-icon-btn students-lifecycle-action directory-row-action"
                                   aria-label={t(student.archivedAt ? "Restore {name}" : "Archive {name}", { name: student.fullName })}
-                                  title={
-                                    student.archivedAt
-                                      ? t("Restore student")
-                                      : t("Archive student")
-                                  }
+                                  title={t(student.archivedAt ? "Restore student" : "Archive student")}
                                   onClick={() => openLifecycleModal(student)}
                                   disabled={lifecycleBusy}
                                 >
-                                  {student.archivedAt ? (
-                                    <RotateCcw size={17} />
-                                  ) : (
-                                    <Archive size={17} />
-                                  )}
+                                  {student.archivedAt ? <RotateCcw size={16} /> : <Archive size={16} />}
                                 </button>
-                              </div>
-                            </td>
-                          )}
+                              )}
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1330,6 +1278,7 @@ export default function StudentsPage({
                     }
                     placeholder="student@example.com"
                     maxLength={255}
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>
@@ -1344,6 +1293,7 @@ export default function StudentsPage({
                     }
                     placeholder={t("Phone number")}
                     maxLength={20}
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>
@@ -1356,6 +1306,7 @@ export default function StudentsPage({
                     onChange={(event) =>
                       updateForm("dateOfBirth", event.target.value)
                     }
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>
@@ -1370,6 +1321,7 @@ export default function StudentsPage({
                         event.target.value as StudentForm["gender"],
                       )
                     }
+                    required={!isEditing}
                     disabled={submitting}
                   >
                     <option value="">{t("Not specified")}</option>
@@ -1388,6 +1340,7 @@ export default function StudentsPage({
                     }
                     placeholder={t("Guardian name")}
                     maxLength={120}
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>
@@ -1402,6 +1355,7 @@ export default function StudentsPage({
                     }
                     placeholder={t("Guardian phone")}
                     maxLength={20}
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>
@@ -1415,6 +1369,7 @@ export default function StudentsPage({
                     }
                     placeholder={t("Student address")}
                     maxLength={500}
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>
@@ -1429,6 +1384,7 @@ export default function StudentsPage({
                     }
                     placeholder={t("Additional student information...")}
                     maxLength={2000}
+                    required={!isEditing}
                     disabled={submitting}
                   />
                 </label>

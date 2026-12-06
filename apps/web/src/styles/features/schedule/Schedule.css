@@ -111,7 +111,8 @@
   overflow: hidden;
 }
 .sc-toolbar {
-  padding: 20px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
   display: flex;
   gap: 14px;
   align-items: center;
@@ -120,6 +121,7 @@
 }
 .sc-period {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   align-items: center;
 }
@@ -137,6 +139,7 @@
 }
 .sc-tabs {
   display: flex;
+  flex-wrap: wrap;
   background: var(--elevated);
   padding: 3px;
   border-radius: 7px;
@@ -855,4 +858,68 @@
 .sc-inactive {
   color: var(--secondary);
   background: var(--elevated);
+}
+
+.sc-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-filter-actions [aria-pressed="true"] {
+  color: var(--violet);
+  border-color: var(--violet);
+  background: var(--violet-bg);
+}
+
+.sc-agenda {
+  display: grid;
+  gap: 16px;
+}
+
+.sc-agenda:not(:empty) {
+  padding: 0 20px 16px;
+}
+
+.sc-agenda section h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.sc-agenda-lessons {
+  display: grid;
+  gap: 8px;
+}
+
+.sc-agenda .sc-lesson {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--control-radius);
+}
+
+@media (max-width: 760px) {
+  .sc-filters {
+    padding-top: 12px;
+  }
+
+  .sc-agenda:not(:empty) {
+    padding-inline: 12px;
+  }
+}
+
+.sc-agenda-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.sc-agenda-entry p {
+  margin: 2px 0 4px;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
 }

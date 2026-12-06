@@ -1425,3 +1425,44 @@
     font-size: 18px;
   }
 }
+
+.classes-directory .classes-filters,
+.classes-directory .classes-status-tabs {
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.classes-directory .classes-grid,
+.classes-directory .classes-enrollment-section {
+  margin: 14px;
+}
+
+.classes-table .classes-card-actions {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 0;
+}
+
+.classes-table .classes-card-actions .classes-details-button {
+  min-height: 32px;
+  width: auto;
+  flex: 0 1 auto;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+
+.classes-table .classes-admin-actions {
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 580px) {
+  .classes-table .classes-table-teacher {
+    display: none;
+  }
+}

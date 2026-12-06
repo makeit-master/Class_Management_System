@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useAuth } from "../auth/auth-context";
 import { ApiError } from "../lib/api-client";
-import "./LoginPage.css";
+import "../styles/pages/LoginPage.css";
 import GoogleSignIn from "./GoogleSignIn";
 import { Link } from "react-router-dom";
 

@@ -1,0 +1,224 @@
+.attendance-page {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  --at-border: var(--border);
+  --at-surface: var(--surface);
+  --at-text: var(--text);
+}
+
+.attendance-page :is(h2, h3, p) {
+  margin: 0;
+}
+
+.attendance-page .page-heading {
+  margin: 0;
+}
+
+.attendance-page .page-heading > div:first-child > p {
+  margin-top: 6px;
+}
+
+.attendance-page
+  :is(
+    .attendance-panel-top,
+    .attendance-filters,
+    .attendance-summary,
+    .attendance-footer
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.attendance-panel-top {
+  justify-content: space-between;
+}
+
+.attendance-panel-top p,
+.attendance-footer,
+.attendance-stat p,
+.attendance-muted {
+  color: var(--secondary);
+}
+
+.attendance-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+
+.attendance-stat,
+.attendance-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  min-width: 0;
+}
+
+.attendance-stat {
+  padding: 14px;
+}
+
+.attendance-stat-green {
+  --stat-color: var(--green);
+}
+.attendance-stat-red {
+  --stat-color: var(--red);
+}
+.attendance-stat-orange {
+  --stat-color: var(--orange);
+}
+
+.attendance-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--stat-color);
+}
+
+.attendance-stat strong {
+  display: block;
+  margin: 5px 0;
+  font-size: 22px;
+}
+
+.attendance-stat strong small {
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.attendance-page :is(.attendance-button, select, .attendance-search) {
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--elevated);
+  color: var(--text);
+  min-height: var(--control-height);
+  padding: 8px 12px;
+}
+
+.attendance-page
+  :is(.attendance-button, .attendance-search, .attendance-student) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attendance-page .attendance-primary {
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: #fff;
+}
+
+.attendance-page .attendance-primary:hover:not(:disabled) {
+  background: var(--primary-solid-hover);
+  border-color: var(--primary-solid-hover);
+}
+
+.attendance-page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.attendance-page .attendance-select-label {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.attendance-page .attendance-select-label select {
+  max-width: 100%;
+}
+
+.attendance-search {
+  min-width: 0;
+}
+
+.attendance-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.attendance-search:focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.attendance-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.attendance-table-scroll {
+  overflow-x: auto;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.attendance-table :is(th, td) {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.attendance-table th {
+  color: var(--secondary);
+  background: var(--elevated);
+}
+
+.attendance-segments {
+  min-width: max-content;
+}
+
+.attendance-page .attendance-segments .is-present {
+  color: var(--green);
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.attendance-page .attendance-segments .is-absent {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+
+.attendance-page .attendance-segments .is-late {
+  color: var(--orange);
+  border-color: var(--orange);
+  background: var(--orange-bg);
+}
+
+.attendance-empty,
+.attendance-feedback {
+  padding: 14px 16px;
+}
+
+.attendance-feedback-error {
+  color: var(--red);
+}
+
+.attendance-complete-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.attendance-footer {
+  border-top: 1px solid var(--border);
+}
+
+.attendance-refresh-button {
+  margin-inline-start: auto;
+}

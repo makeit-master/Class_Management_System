@@ -18,7 +18,7 @@ import {
   type MonthlyAttendanceReport,
   type MonthlyTuitionReport,
 } from "./reports.api";
-import "./ReportsPage.css";
+import "../../styles/features/reports/ReportsPage.css";
 
 type ReportTab = "attendance" | "tuition";
 type Report = MonthlyAttendanceReport | MonthlyTuitionReport;
@@ -247,24 +247,7 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="monthly-page">
-      <header className="monthly-heading">
-        <div className="monthly-heading-icon">
-          <BarChart3 size={25} aria-hidden="true" />
-        </div>
-        <div>
-          <h2>
-            {t("Monthly reports")}
-            <span className="monthly-accent">.</span>
-          </h2>
-          <p>
-            {t(
-              "Class attendance and tuition estimates, based on completed sessions.",
-            )}
-          </p>
-        </div>
-      </header>
-
+    <div className="monthly-page workspace-panel">
       <section
         className="monthly-card monthly-filters"
         aria-label={t("Report filters")}

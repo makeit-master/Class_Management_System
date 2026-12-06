@@ -1,8 +1,6 @@
 import { useState } from "react";
 import {
   X,
-  Sparkles,
-  ArrowUpRight,
   CalendarDays,
   BookOpen,
   UsersRound,
@@ -12,8 +10,6 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Moon,
-  Sun,
   PanelLeftClose,
   PanelLeftOpen,
   LayoutDashboard,
@@ -25,14 +21,12 @@ import { useLocale } from "../../lib/i18n";
 import { canAccessPage } from "../../auth/permissions";
 import type { AuthUser } from "../../auth/auth-api";
 
-import "./Sidebar.css";
+import "../../styles/components/layout/Sidebar.css";
 
 type SidebarProps = {
   activePage: string;
   onClose?: () => void;
   onNavigate: (page: string) => void;
-  isDark: boolean;
-  onToggleTheme: () => void;
   onLogout: () => void;
   user: AuthUser | null;
 };
@@ -43,6 +37,11 @@ const groups = [
     items: [
       { label: "Dashboard", icon: LayoutDashboard },
       { label: "System activity", icon: History },
+    ],
+  },
+  {
+    title: "Management",
+    items: [
       { label: "Classes", icon: BookOpen },
       { label: "Students", icon: UsersRound },
       { label: "Teachers", icon: GraduationCap },
@@ -51,11 +50,11 @@ const groups = [
   {
     title: "ACADEMIC",
     items: [
-      { label: "Attendance", icon: CheckCheck },
-      { label: "Reports", icon: BarChart3 },
-      { label: "Tuition", icon: ReceiptText },
-      { label: "Grades", icon: TrendingUp },
       { label: "Schedule", icon: CalendarDays },
+      { label: "Attendance", icon: CheckCheck },
+      { label: "Grades", icon: TrendingUp },
+      { label: "Tuition", icon: ReceiptText },
+      { label: "Reports", icon: BarChart3 },
     ],
   },
 ];
@@ -64,8 +63,6 @@ export default function Sidebar({
   activePage,
   onClose,
   onNavigate,
-  isDark,
-  onToggleTheme,
   onLogout,
   user,
 }: SidebarProps) {
@@ -171,38 +168,6 @@ export default function Sidebar({
 
       {/* Bottom actions */}
       <div className="sidebar-bottom">
-        <div className="sidebar-help sidebar-label">
-          <Sparkles size={18} />
-          <strong>{t("A little help goes a long way.")}</strong>
-          <p>{t("We’re here for your school.")}</p>
-          <button
-            type="button"
-            onClick={() =>
-              window.alert(
-                t("Please contact your school administrator for help."),
-              )
-            }
-          >
-            {t("Visit help center")} <ArrowUpRight size={14} />
-          </button>
-        </div>
-        {/* Theme toggle */}
-        <button
-          type="button"
-          className="sidebar-item"
-          onClick={onToggleTheme}
-          title={
-            collapsed ? (isDark ? t("Light Mode") : t("Dark Mode")) : undefined
-          }
-          aria-label={isDark ? t("Light Mode") : t("Dark Mode")}
-        >
-          {isDark ? <Sun size={18} /> : <Moon size={18} />}
-
-          <span className="sidebar-label">
-            {isDark ? t("Light Mode") : t("Dark Mode")}
-          </span>
-        </button>
-
         {canAccessPage(user, "Settings") && (
           <button
             type="button"

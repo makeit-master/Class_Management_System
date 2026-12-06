@@ -57,13 +57,13 @@ button {
 .light-theme,
 .cf-login--light {
   color-scheme: light;
-  --bg: #f8f9fb;
+  --bg: #f5f5fa;
   --sidebar: #fff;
   --surface: #fff;
   --elevated: #f3f4f6;
-  --border: #e5e7eb;
+  --border: #e4e0ec;
   --border-soft: #eef0f3;
-  --text: #171b29;
+  --text: #211b30;
   --secondary: #646b79;
   --muted: #8b91a0;
   --violet: #7950d6;
@@ -82,7 +82,16 @@ button {
 :root {
   --primary-fill: linear-gradient(110deg, #9362ed, #7062e8);
   --primary-hover-fill: linear-gradient(110deg, #a277f3, #8376ef);
-  --card-radius: 13px;
+  --card-radius: 12px;
+  --control-radius: 8px;
+  --control-height: 40px;
+  --primary-solid: #6541bd;
+  --primary-solid-hover: #5734aa;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+  }
 }
 :focus-visible {
   outline: 2px solid var(--violet);

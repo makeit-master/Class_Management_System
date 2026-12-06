@@ -35,3 +35,18 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.dashboard-figma .registration-reviews {
+  margin: 0;
+  padding: 14px;
+}
+
+.registration-reviews summary {
+  color: var(--violet);
+  cursor: pointer;
+  padding-block: 8px;
+}
+
+.registration-reviews h2 {
+  font-size: 16px;
+}

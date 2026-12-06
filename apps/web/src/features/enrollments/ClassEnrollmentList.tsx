@@ -14,7 +14,7 @@ import type {
   EnrollmentStatus,
 } from "./enrollment.types";
 
-import "./ClassEnrollmentList.css";
+import "../../styles/features/enrollments/ClassEnrollmentList.css";
 import { useAuth } from "../../auth/auth-context";
 
 interface ClassEnrollmentListProps {

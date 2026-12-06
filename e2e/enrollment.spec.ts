@@ -260,16 +260,13 @@ test("ADMIN completes Enroll, Drop and Re-enroll lifecycle", async ({
       page.getByRole("textbox", { name: "Search classes" }).fill(className),
     ]);
 
-    const classCard = page.locator(".classes-card").filter({
-      has: page.getByRole("heading", {
-        name: className,
-        exact: true,
-      }),
+    const classCard = page.getByRole("row").filter({
+      has: page.getByText(className, { exact: true }),
     });
 
     await expect(classCard).toBeVisible();
 
-    const cardCount = classCard.locator(".classes-metadata > span").first();
+    const cardCount = classCard.locator(".classes-list-count");
 
     const countText = await cardCount.innerText();
 

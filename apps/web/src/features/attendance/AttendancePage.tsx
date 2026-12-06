@@ -15,8 +15,7 @@ import { getClasses, type ClassRecord } from "../../classes/class-api";
 import { apiClient, ApiError } from "../../lib/api-client";
 import CompleteSessionButton from "./CompleteSessionButton";
 
-import "./Attendance.css";
-import "./AttendancePage.extra.css";
+import "../../styles/features/attendance/Attendance.css";
 
 type AttendanceStatus = "PRESENT" | "ABSENT";
 type SessionStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED";
@@ -437,17 +436,12 @@ export default function AttendancePage() {
 
   return (
     <div className="attendance-page">
-      <header className="attendance-header">
+      <header className="page-heading">
         <div>
-          <span className="attendance-eyebrow">
-            <span className="attendance-pulse" /> {" "}{t("CLASSROOM OVERVIEW")}
-          </span>
-          <h2>
-            {t("Daily attendance")}<span className="attendance-accent">.</span>
-          </h2>
+          <h2>{t("Daily attendance")}</h2>
           <p>{t("Manage attendance for each class session.")}</p>
         </div>
-        <div className="attendance-header-actions">
+        <div className="page-heading-actions">
           <button
             className="attendance-button"
             type="button"
@@ -465,7 +459,7 @@ export default function AttendancePage() {
             <Check size={17} />{" "}
             {saving
               ? t("Saving...")
-              : `Save attendance${pendingRecords.length ? ` (${pendingRecords.length})` : ""}`}
+              : `${t("Save attendance")}${pendingRecords.length ? ` (${pendingRecords.length})` : ""}`}
           </button>
         </div>
       </header>
@@ -619,7 +613,7 @@ export default function AttendancePage() {
           </p>
         )}
 
-        <div className="attendance-table-scroll">
+        <div className="attendance-table-scroll" role="region" aria-label={t("Attendance register")} tabIndex={0}>
           <table className="attendance-table">
             <thead>
               <tr>
@@ -728,7 +722,7 @@ export default function AttendancePage() {
         <footer className="attendance-footer">
           <span>
             {attendance
-              ? `Session: ${formatDateTime(attendance.session.startsAt)} · ${attendance.session.status}`
+              ? `${t("Session")}: ${formatDateTime(attendance.session.startsAt)} · ${attendance.session.status}`
               : t("Live attendance from ClassFlow")}
           </span>
           <span>{visibleStudents.length}{" "}{t("visible students")}</span>

@@ -1,26 +1,19 @@
 .app-container .app-header {
   position: relative;
   z-index: 40;
-  min-height: 125px;
-  padding: 24px 40px;
+  min-height: 64px;
+  padding: 10px var(--workspace-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface);
   overflow: visible;
 }
-.app-container .header-title h1 {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.8px;
-}
-.app-container .header-title p {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--muted);
+.header-brand {
+  font-size: 15px;
+  font-weight: 750;
 }
 .app-container .header-actions {
   display: flex;
@@ -230,24 +223,15 @@
   opacity: 0.5;
 }
 @media (max-width: 1000px) {
-  .app-container .app-header {
-    padding: 20px;
-  }
   .app-container .search-box {
     width: 190px;
   }
 }
 
-.header-leading,
-.header-breadcrumb {
+.header-leading {
   display: flex;
   align-items: center;
   gap: 9px;
-}
-.header-breadcrumb {
-  font-size: 10px;
-  color: var(--secondary);
-  margin-bottom: 10px;
 }
 .header-menu-button {
   display: grid;
@@ -256,6 +240,8 @@
   border: 0;
   color: var(--secondary);
   padding: 4px;
+  min-width: 44px;
+  min-height: 44px;
 }
 .app-container .header-user {
   border-color: transparent;
@@ -275,23 +261,15 @@
 }
 @media (max-width: 760px) {
   .app-container .app-header {
-    min-height: 112px;
-    padding: 18px 20px;
     gap: 8px;
   }
-  .app-container .header-leading,
-  .app-container .header-title {
+  .app-container .header-leading {
     min-width: 0;
   }
   .app-container .header-menu-button,
   .app-container .header-actions {
     flex-shrink: 0;
   }
-  .app-container .header-title h1 {
-    font-size: 23px;
-    overflow-wrap: anywhere;
-  }
-  .app-container .header-title p,
   .app-container .search-shortcut {
     display: none;
   }
@@ -327,7 +305,7 @@
   }
   .app-container .notifications-menu {
     position: fixed;
-    top: 85px;
+    top: 64px;
     right: 12px;
     max-width: calc(100vw - 24px);
   }
@@ -345,9 +323,6 @@
   .app-container .header-icon-button {
     width: 33px;
     height: 33px;
-  }
-  .header-breadcrumb {
-    gap: 4px;
   }
 }
 
@@ -384,7 +359,6 @@
   border-radius: 4px;
   background: var(--elevated);
 }
-
 
 .header-notification-list {
   max-height: min(58vh, 390px);

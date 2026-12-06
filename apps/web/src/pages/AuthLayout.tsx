@@ -2,8 +2,8 @@ import { setBrowserLanguage, useLocale } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { GraduationCap, Moon, Sun } from "lucide-react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import "./LoginPage.css";
-import "./RegistrationPage.css";
+import "../styles/pages/LoginPage.css";
+import "../styles/pages/RegistrationPage.css";
 export default function AuthLayout() {
   const { t, language } = useLocale();
   const [light, setLight] = useState(

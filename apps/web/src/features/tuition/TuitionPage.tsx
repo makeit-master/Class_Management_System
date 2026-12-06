@@ -1,13 +1,12 @@
 import { useLocale } from "../../lib/i18n";
 import { useState } from "react";
-import { ReceiptText } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import InvoicesPanel from "./InvoicesPanel";
 import DiscountsPanel from "./DiscountsPanel";
 import PaymentsPanel from "./PaymentsPanel";
 import ExportsPanel from "./ExportsPanel";
 import TrialsPanel from "./TrialsPanel";
-import "./TuitionPage.css";
+import "../../styles/features/tuition/TuitionPage.css";
 
 const sections = [
   "Invoices",
@@ -31,20 +30,7 @@ export default function TuitionPage() {
       : "Free trials";
 
   return (
-    <div className="tuition-page">
-      <header className="tuition-heading">
-        <div className="tuition-icon">
-          <ReceiptText aria-hidden="true" size={23} />
-        </div>
-        <div>
-          <h2>{t("Tuition")}</h2>
-          <p>
-            {admin
-              ? t("Review monthly invoices, free trials, and discounts.")
-              : t("View free trials and export tuition records for your assigned classes.")}
-          </p>
-        </div>
-      </header>
+    <div className="tuition-page workspace-panel">
       <nav className="tuition-tabs" aria-label={t("Tuition sections")}>
         {sections
           .filter(
@@ -65,11 +51,13 @@ export default function TuitionPage() {
             </button>
           ))}
       </nav>
+      <div className="tuition-content">
       {active === "Payments" && <PaymentsPanel token={token} admin={admin} />}
       {active === "Exports" && <ExportsPanel token={token} admin={admin} />}
       {active === "Invoices" && <InvoicesPanel token={token} />}
       {active === "Discount codes" && <DiscountsPanel token={token} />}
       {active === "Free trials" && <TrialsPanel token={token} admin={admin} />}
+      </div>
     </div>
   );
 }

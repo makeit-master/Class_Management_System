@@ -1,10 +1,9 @@
 import { useLocale } from "../../lib/i18n";
-import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useState, type FormEvent } from "react";
 import { Plus, Search, Pencil, X } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import { apiClient } from "../../lib/api-client";
-import "./Teachers.css";
+import "../../styles/features/teachers/Teachers.css";
 
 type Teacher = {
   id: string;
@@ -100,6 +99,10 @@ export default function TeachersPage() {
   }
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (!editing && Object.values(draft).some((value) => !value.trim())) {
+      setFormError("Complete all fields before creating the record.");
+      return;
+    }
     setBusy(true);
     setFormError("");
     try {
@@ -148,18 +151,6 @@ export default function TeachersPage() {
   const button = "teachers-btn teachers-btn-secondary";
   return (
     <div className="teachers-page">
-      <PageToolbar
-        title={translate("Our teaching community")}
-        subtitle={translate("Passionate educators. Lasting impact.")}
-      >
-        <button
-          className="teachers-btn teachers-btn-primary"
-          onClick={() => begin(null)}
-        >
-          <Plus size={17} />
-          {translate("Add Teacher")}
-        </button>
-      </PageToolbar>
       <div className="teachers-toolbar">
         <label className="teachers-search">
           <Search size={17} />
@@ -176,6 +167,13 @@ export default function TeachersPage() {
         <span className="teachers-results">
           {data?.pagination.total ?? 0} {translate("teachers")}
         </span>
+        <button
+          className="teachers-btn teachers-btn-primary"
+          onClick={() => begin(null)}
+        >
+          <Plus size={17} />
+          {translate("Add Teacher")}
+        </button>
       </div>
       {message && <p role="status">{translate(message)}</p>}
       {error && (
@@ -191,60 +189,52 @@ export default function TeachersPage() {
       ) : (
         !error && (
           <>
-            <div className="teachers-grid">
-              {data?.items.map((t) => (
-                <article className="teachers-card" key={t.id}>
-                  <div
-                    className={`teachers-status ${t.user.isActive ? "" : "is-busy"}`}
-                  >
-                    <span />
-                    {t.user.isActive
-                      ? translate("Active")
-                      : translate("Inactive")}
-                  </div>
-                  <div className="teachers-avatar">
-                    {t.user.fullName
-                      .split(/\s+/)
-                      .slice(-2)
-                      .map((v) => v[0])
-                      .join("")}
-                  </div>
-                  <h3>{t.user.fullName}</h3>
-                  <p className="teachers-subject">
-                    {t.subject || translate("Subject not provided")}
-                  </p>
-                  <p className="teachers-subject">
-                    {t.employeeCode || translate("No employee code")}
-                  </p>
-                  <div className="teachers-stats">
-                    <div>
-                      <strong>
-                        {t.classes.filter((c) => !c.archivedAt).length}
-                      </strong>
-                      <span>{translate("Active classes")}</span>
-                    </div>
-                    <div>
-                      <strong>{t.classes.length}</strong>
-                      <span>{translate("Total classes")}</span>
-                    </div>
-                  </div>
-                  <div className="teachers-card-actions">
-                    <button className={button} onClick={() => profile(t)}>
-                      {translate("View profile")}
-                    </button>
-                    <button
-                      className="teachers-icon-btn"
-                      aria-label={translate("Edit {name}", {
-                        name: t.user.fullName,
-                      })}
-                      onClick={() => begin(t)}
-                    >
-                      <Pencil size={16} />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
+            {!!data?.items.length && (
+              <div className="teachers-directory" role="region" aria-label={translate("Teachers")} tabIndex={0}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{translate("Teacher")}</th>
+                      <th scope="col" className="teachers-directory-subject">{translate("Subject")}</th>
+                      <th scope="col">{translate("Status")}</th>
+                      <th scope="col">{translate("Actions")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.items.map((teacher) => (
+                      <tr key={teacher.id}>
+                        <td>
+                          <strong>{teacher.user.fullName}</strong>
+                          <small>{teacher.employeeCode || translate("No employee code")}</small>
+                        </td>
+                        <td className="teachers-directory-subject">
+                          {teacher.subject || translate("Subject not provided")}
+                        </td>
+                        <td>
+                          <span className="teachers-directory-status" data-active={teacher.user.isActive}>
+                            {translate(teacher.user.isActive ? "Active" : "Inactive")}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="teachers-directory-actions">
+                            <button className={`${button} directory-row-action`} onClick={() => profile(teacher)}>
+                              {translate("View profile")}
+                            </button>
+                            <button
+                              className="teachers-icon-btn directory-row-action"
+                              aria-label={translate("Edit {name}", { name: teacher.user.fullName })}
+                              onClick={() => begin(teacher)}
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             {data?.items.length === 0 && (
               <div className="teachers-empty">
                 <h3>{translate("No teachers found")}</h3>
@@ -330,8 +320,7 @@ export default function TeachersPage() {
                     .filter((k) => k !== "password" || !editing)
                     .map((k) => (
                       <label key={k}>
-                        {
-                          {
+                        {translate({
                             fullName: "Full name",
                             email: "Email address",
                             employeeCode: "Employee code",
@@ -339,13 +328,10 @@ export default function TeachersPage() {
                             phone: "Phone",
                             bio: "Biography",
                             password: "Initial password",
-                          }[k]
-                        }
+                        }[k])}
                         <input
                           autoFocus={k === "fullName"}
-                          required={["fullName", "email", "password"].includes(
-                            k,
-                          )}
+                          required={!editing || k === "fullName" || k === "email"}
                           type={
                             k === "password"
                               ? "password"
@@ -407,8 +393,8 @@ export default function TeachersPage() {
                       .join(", "),
                   }).map(([k, v]) => (
                     <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v || translate("Not provided")}</dd>
+                      <dt>{translate(k)}</dt>
+                      <dd>{k === "Status" && v ? translate(v) : v || translate("Not provided")}</dd>
                     </div>
                   ))}
                 </dl>

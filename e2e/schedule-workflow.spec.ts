@@ -476,7 +476,7 @@ test("E2E03 - Preview, generate and refresh calendar", async ({ page }) => {
     .click();
 
   await expect(
-    page.locator(".sc-lesson").filter({
+    page.locator(".sc-agenda-entry").filter({
       hasText: "18:00",
     }),
   ).toBeVisible();
@@ -539,7 +539,10 @@ test("E2E05 - Delete valid sessions and protect attendance", async ({
   await openCalendar(page);
 
   const lesson = (room: string) =>
-    page.locator(".sc-lesson").filter({ hasText: room });
+    page
+      .locator(".sc-agenda-entry")
+      .filter({ hasText: room })
+      .getByRole("button", { name: "Session details" });
 
   // A protected session must not be deleted.
   await lesson("Room 102").click();
@@ -634,10 +637,11 @@ test("E2E06 - TEACHER can view but cannot modify schedules", async ({
   ).toHaveCount(0);
 
   await page
-    .locator(".sc-lesson")
+    .locator(".sc-agenda-entry")
     .filter({
       hasText: "Room 101",
     })
+    .getByRole("button", { name: "Session details" })
     .click();
 
   const dialog = page.getByRole("dialog");

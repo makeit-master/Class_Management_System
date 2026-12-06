@@ -1,0 +1,156 @@
+/* Shared dimensions for full-size form controls and actions. */
+.app-container
+  :is(
+    .button,
+    .students-btn,
+    .teachers-btn,
+    .classes-primary,
+    .students-search,
+    .students-filters > select,
+    .teachers-search,
+    .teachers-filter,
+    .classes-search,
+    .classes-filters select,
+    .settings-page__form-grid input,
+    .settings-page__form-grid select,
+    .settings-page__primary,
+    .settings-page__nav-btn,
+    .session-page :is(button, select),
+    .attendance-button,
+    .attendance-filters .attendance-select-label select,
+    .attendance-refresh-button,
+    .sc-period button,
+    .sc-primary,
+    .sc-secondary,
+    .sc-page :is(input, select),
+    .system-activity :is(button, input, select),
+    .monthly-page :is(button, input, select),
+    .tuition-page :is(button, input:not([type="checkbox"]), select),
+    .gradebook :is(button, input, select)
+  ) {
+  min-height: var(--control-height);
+  border-radius: var(--control-radius);
+}
+
+.app-container
+  :is(
+    .classes-search,
+    .classes-filters select,
+    .students-search,
+    .students-filters > select,
+    .teachers-search,
+    .teachers-filter
+  ) {
+  height: var(--control-height);
+}
+
+.app-container
+  :is(.students-search, .classes-search, .teachers-search):focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* View switches reuse the same selected, unselected and focus states. */
+.app-container
+  :is(
+    .students-status-tabs,
+    .classes-status-tabs,
+    .attendance-segments,
+    .cms-enrollment-tabs,
+    .monthly-tabs,
+    .tuition-tabs,
+    .sc-tabs,
+    .gradebook-tabs
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-container
+  :is(
+    .students-status-tabs,
+    .classes-status-tabs,
+    .attendance-segments,
+    .cms-enrollment-tabs,
+    .monthly-tabs,
+    .tuition-tabs,
+    .sc-tabs,
+    .gradebook-tabs
+  )
+  button {
+  min-height: var(--control-height);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--secondary);
+  padding: 8px 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.app-container
+  :is(
+    .students-status-tabs,
+    .classes-status-tabs,
+    .attendance-segments,
+    .cms-enrollment-tabs,
+    .monthly-tabs,
+    .tuition-tabs,
+    .sc-tabs,
+    .gradebook-tabs
+  )
+  button:is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    .active,
+    .is-active
+  ) {
+  color: var(--violet);
+  background: var(--violet-bg);
+  border-color: var(--violet);
+}
+
+.app-container
+  :is(
+    .students-btn-primary,
+    .teachers-btn-primary,
+    .classes-primary,
+    .button.primary,
+    .sc-primary,
+    .settings-page__primary,
+    .system-activity button.system-activity-apply,
+    .tuition-page button.tuition-primary
+  ) {
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: #fff;
+}
+
+.app-container
+  :is(
+    .students-btn-primary,
+    .teachers-btn-primary,
+    .classes-primary,
+    .button.primary,
+    .sc-primary,
+    .settings-page__primary,
+    .system-activity button.system-activity-apply,
+    .tuition-page button.tuition-primary
+  ):hover:not(:disabled) {
+  background: var(--primary-solid-hover);
+  border-color: var(--primary-solid-hover);
+}
+
+.app-container :is(.directory-row-action, .tuition-list button) {
+  min-height: 32px;
+  font-size: 13px;
+  line-height: 1.25;
+  padding: 5px 9px;
+}
+
+@media (pointer: coarse) {
+  .app-container :is(.directory-row-action, .tuition-list button) {
+    min-height: 44px;
+  }
+}

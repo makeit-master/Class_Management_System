@@ -1,5 +1,4 @@
 import { useLocale } from "../../lib/i18n";
-import PageToolbar from "../../components/ui/PageToolbar";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import {
@@ -38,7 +37,7 @@ import {
   type TeacherOption,
 } from "../../classes/class-api";
 
-import "./Classes.css";
+import "../../styles/features/classes/Classes.css";
 
 // ============================================================
 // TYPES & CONSTANTS
@@ -131,7 +130,7 @@ export default function ClassesPage() {
   const [teacher, setTeacher] = useState("All teachers");
 
   const [page, setPage] = useState(1);
-  const [view, setView] = useState<ViewMode>("grid");
+  const [view, setView] = useState<ViewMode>("list");
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -581,6 +580,65 @@ export default function ClassesPage() {
     setSelectedId(null);
   }
 
+  function renderClassActions(item: ClassRecord, expanded: boolean) {
+    return (
+      <div className="classes-card-actions">
+        <button
+          type="button"
+          className="classes-details-button"
+          aria-expanded={expanded}
+          onClick={() => toggleDetails(item.id)}
+        >
+          <span>
+            {expanded ? t("Hide class details") : t("View class details")}
+          </span>
+          <ArrowRight size={16} />
+        </button>
+
+        {/* Active: Edit and Archive */}
+        {isAdmin && !isArchivedView && (
+          <div className="classes-admin-actions">
+            <button
+              type="button"
+              className="classes-edit-button"
+              aria-label={t("Edit {name}", { name: item.name })}
+              title={t("Edit class")}
+              onClick={() => openEditModal(item)}
+            >
+              <Pencil size={16} />
+            </button>
+
+            <button
+              type="button"
+              className="classes-archive-button"
+              aria-label={t("Archive {name}", { name: item.name })}
+              title={t("Archive class")}
+              onClick={() => openArchiveModal(item)}
+            >
+              <Archive size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* Archived: Restore only */}
+        {isAdmin && isArchivedView && (
+          <div className="classes-admin-actions">
+            <button
+              type="button"
+              className="classes-restore-button"
+              onClick={() => openRestoreModal(item)}
+              title={t("Restore {name}", { name: item.name })}
+              aria-label={t("Restore {name}", { name: item.name })}
+            >
+              <RotateCcw size={16} />
+              <span>{t("Restore")}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   // ==========================================================
   // RENDER
   // ==========================================================
@@ -589,381 +647,360 @@ export default function ClassesPage() {
     <div className="classes-ui">
       {/* TOOLBAR */}
 
-      <PageToolbar
-        title={
+      <section className="workspace-panel classes-directory">
+        {/* FILTERS */}
+
+        <div className="classes-filters">
+          <label className="classes-search">
+            <Search size={17} />
+
+            <input
+              aria-label={t("Search classes")}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("Search classes by name...")}
+            />
+          </label>
+
+          <select
+            aria-label={t("Filter by grade")}
+            value={grade}
+            onChange={(event) => setGrade(event.target.value)}
+          >
+            <option value={"All grades"}>{t("All grades")}</option>
+            <option value="10">{t("Grade 10")}</option>
+            <option value="11">{t("Grade 11")}</option>
+            <option value="12">{t("Grade 12")}</option>
+          </select>
+
+          <select
+            aria-label={t("Filter by teacher")}
+            value={teacher}
+            onChange={(event) => setTeacher(event.target.value)}
+          >
+            <option value={"All teachers"}>{t("All teachers")}</option>
+
+            {teachers.map((teacherName) => (
+              <option key={teacherName} value={teacherName}>
+                {teacherName}
+              </option>
+            ))}
+          </select>
+
+          <div className="classes-view-switch" aria-label={t("Layout mode")}>
+            <button
+              type="button"
+              aria-label={t("Grid view")}
+              aria-pressed={view === "grid"}
+              className={view === "grid" ? "selected" : ""}
+              onClick={() => setView("grid")}
+            >
+              <LayoutGrid size={18} />
+            </button>
+
+            <button
+              type="button"
+              aria-label={t("List view")}
+              aria-pressed={view === "list"}
+              className={view === "list" ? "selected" : ""}
+              onClick={() => setView("list")}
+            >
+              <List size={18} />
+            </button>
+          </div>
+          {isAdmin && !isArchivedView && (
+            <button
+              type="button"
+              className="classes-primary"
+              onClick={openCreateModal}
+            >
+              <Plus size={17} />
+              {t("New Class")}
+            </button>
+          )}
+        </div>
+        {/* ACTIVE / ARCHIVED TABS */}
+        {isAdmin && (
+          <div
+            className="classes-status-tabs"
+            role="group"
+            aria-label={t("Class status")}
+          >
+            <button
+              type="button"
+              className={!isArchivedView ? "active" : ""}
+              aria-pressed={!isArchivedView}
+              onClick={() => switchClassView("active")}
+            >
+              <BookOpen size={16} />
+              {t("Active Classes")}
+            </button>
+
+            <button
+              type="button"
+              className={isArchivedView ? "active" : ""}
+              aria-pressed={isArchivedView}
+              onClick={() => switchClassView("archived")}
+            >
+              <Archive size={16} />
+              {t("Archived Classes")}
+            </button>
+          </div>
+        )}
+
+
+        {/* LOADING */}
+
+        {loading && (
+          <div className="classes-empty" role="status">
+            <RefreshCw size={28} />
+            <h3>{t("Loading classes...")}</h3>
+            <p>{t("Fetching your classes from the server.")}</p>
+          </div>
+        )}
+
+        {/* ERROR */}
+
+        {!loading && error && (
+          <div className="classes-empty" role="alert">
+            <h3>{t("Unable to load classes")}</h3>
+            <p>{errorText(error)}</p>
+
+            <button
+              type="button"
+              className="classes-primary"
+              onClick={retryLoadClasses}
+            >
+              <RefreshCw size={16} />
+              {t("Try again")}
+            </button>
+          </div>
+        )}
+
+        {/* CLASS CARDS */}
+
+        {!loading && !error && (
           <>
-            {isArchivedView
-              ? t("Archived classes")
-              : t("All classes")}{" "}
-            <span className="classes-count">{pagination.total}{" "}{t("classes")}</span>
-          </>
-        }
-        subtitle={t(
-          "Manage your classes and keep learning on track.",
-        )}
-      >
-        {isAdmin && !isArchivedView && (
-          <button
-            type="button"
-            className="classes-primary"
-            onClick={openCreateModal}
-          >
-            <Plus size={17} />
-            {t("New Class")}
-          </button>
-        )}
-      </PageToolbar>
+            {view === "list" ? (
+              <div className="workspace-table-scroll">
+                <table className="workspace-table classes-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("Class")}</th>
+                      <th scope="col" className="classes-table-teacher">{t("Teacher")}</th>
+                      <th scope="col">{t("Status")}</th>
+                      <th scope="col">{t("Actions")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredClasses.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <strong>{item.name}</strong>
+                          <small>{item.subject || t("Subject not assigned")}</small>
+                          <small className="classes-list-count">
+                            {item._count.enrollments} {t("students")}
+                          </small>
+                          {selectedId === item.id && (
+                            <>
+                              <small>{item.room || t("Room not assigned")}</small>
+                              {item.description && <small>{item.description}</small>}
+                              {isArchivedView && item.archivedAt && (
+                                <small>{t("Archived")} {new Date(item.archivedAt).toLocaleDateString()}</small>
+                              )}
+                            </>
+                          )}
+                        </td>
+                        <td className="classes-table-teacher">{getTeacherName(item)}</td>
+                        <td>
+                          <span className="workspace-status" data-active={!isArchivedView}>
+                            {t(isArchivedView ? "Archived" : "Active")}
+                          </span>
+                        </td>
+                        <td>{renderClassActions(item, selectedId === item.id)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="classes-grid">
+                {filteredClasses.map((item) => {
+                  const color = classColor(item.id);
+                  const teacherName = getTeacherName(item);
+                  const expanded = selectedId === item.id;
 
-      {/* ACTIVE / ARCHIVED TABS */}
-      {isAdmin && (
-        <div
-          className="classes-status-tabs"
-          role="group"
-          aria-label={t("Class status")}
-        >
-          <button
-            type="button"
-            className={!isArchivedView ? "active" : ""}
-            aria-pressed={!isArchivedView}
-            onClick={() => switchClassView("active")}
-          >
-            <BookOpen size={16} />
-            {t("Active Classes")}
-          </button>
-
-          <button
-            type="button"
-            className={isArchivedView ? "active" : ""}
-            aria-pressed={isArchivedView}
-            onClick={() => switchClassView("archived")}
-          >
-            <Archive size={16} />
-            {t("Archived Classes")}
-          </button>
-        </div>
-      )}
-
-      {/* FILTERS */}
-
-      <div className="classes-filters">
-        <label className="classes-search">
-          <Search size={17} />
-
-          <input
-            aria-label={t("Search classes")}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("Search classes by name...")}
-          />
-        </label>
-
-        <select
-          aria-label={t("Filter by grade")}
-          value={grade}
-          onChange={(event) => setGrade(event.target.value)}
-        >
-          <option value={"All grades"}>{t("All grades")}</option>
-          <option value="10">{t("Grade 10")}</option>
-          <option value="11">{t("Grade 11")}</option>
-          <option value="12">{t("Grade 12")}</option>
-        </select>
-
-        <select
-          aria-label={t("Filter by teacher")}
-          value={teacher}
-          onChange={(event) => setTeacher(event.target.value)}
-        >
-          <option value={"All teachers"}>{t("All teachers")}</option>
-
-          {teachers.map((teacherName) => (
-            <option key={teacherName} value={teacherName}>
-              {teacherName}
-            </option>
-          ))}
-        </select>
-
-        <div className="classes-view-switch" aria-label={t("Layout mode")}>
-          <button
-            type="button"
-            aria-label={t("Grid view")}
-            aria-pressed={view === "grid"}
-            className={view === "grid" ? "selected" : ""}
-            onClick={() => setView("grid")}
-          >
-            <LayoutGrid size={18} />
-          </button>
-
-          <button
-            type="button"
-            aria-label={t("List view")}
-            aria-pressed={view === "list"}
-            className={view === "list" ? "selected" : ""}
-            onClick={() => setView("list")}
-          >
-            <List size={18} />
-          </button>
-        </div>
-      </div>
-
-      {/* LOADING */}
-
-      {loading && (
-        <div className="classes-empty" role="status">
-          <RefreshCw size={28} />
-          <h3>{t("Loading classes...")}</h3>
-          <p>{t("Fetching your classes from the server.")}</p>
-        </div>
-      )}
-
-      {/* ERROR */}
-
-      {!loading && error && (
-        <div className="classes-empty" role="alert">
-          <h3>{t("Unable to load classes")}</h3>
-          <p>{errorText(error)}</p>
-
-          <button
-            type="button"
-            className="classes-primary"
-            onClick={retryLoadClasses}
-          >
-            <RefreshCw size={16} />
-            {t("Try again")}
-          </button>
-        </div>
-      )}
-
-      {/* CLASS CARDS */}
-
-      {!loading && !error && (
-        <>
-          <div className={`classes-grid ${view === "list" ? "is-list" : ""}`}>
-            {filteredClasses.map((item) => {
-              const color = classColor(item.id);
-              const teacherName = getTeacherName(item);
-              const expanded = selectedId === item.id;
-
-              return (
-                <article className="classes-card" key={item.id}>
-                  <div className="classes-card-top">
-                    <span className={`classes-icon classes-${color}`}>
-                      <BookOpen size={22} strokeWidth={1.7} />
-                    </span>
-
-                    <span
-                      className={
-                        isArchivedView
-                          ? "classes-status is-archived"
-                          : "classes-status"
-                      }
-                    >
-                      <span />
-                      {isArchivedView ? t("Archived") : t("Active")}
-                    </span>
-                  </div>
-
-                  <h3>{item.name}</h3>
-
-                  <p className="classes-subject">
-                    {item.subject || t("Subject not assigned")}
-                  </p>
-
-                  <div className="classes-teacher">
-                    <span className={`classes-avatar classes-${color}`}>
-                      {initials(teacherName)}
-                    </span>
-
-                    <span>
-                      <strong>{teacherName}</strong>
-                      <small>{t("Class teacher")}</small>
-                    </span>
-                  </div>
-
-                  <div className="classes-metadata">
-                    <span>
-                      <Users size={15} />
-                      {item._count.enrollments}{" "}{t("students")}
-                    </span>
-
-                    <span>
-                      <MapPin size={15} />
-                      {item.room || t("Room not assigned")}
-                    </span>
-                  </div>
-
-                  {/* Expanded details */}
-
-                  {expanded && (
-                    <div className="classes-detail">
-                      {isArchivedView && item.archivedAt && (
-                        <span>
-                          <Archive size={15} />
-                          {t("Archived")}{" "}
-                          {new Date(item.archivedAt).toLocaleDateString()}
+                  return (
+                    <article className="classes-card" key={item.id}>
+                      <div className="classes-card-top">
+                        <span className={`classes-icon classes-${color}`}>
+                          <BookOpen size={22} strokeWidth={1.7} />
                         </span>
+
+                        <span
+                          className={
+                            isArchivedView
+                              ? "classes-status is-archived"
+                              : "classes-status"
+                          }
+                        >
+                          <span />
+                          {isArchivedView ? t("Archived") : t("Active")}
+                        </span>
+                      </div>
+
+                      <h3>{item.name}</h3>
+
+                      <p className="classes-subject">
+                        {item.subject || t("Subject not assigned")}
+                      </p>
+
+                      <div className="classes-teacher">
+                        <span className={`classes-avatar classes-${color}`}>
+                          {initials(teacherName)}
+                        </span>
+
+                        <span>
+                          <strong>{teacherName}</strong>
+                          <small>{t("Class teacher")}</small>
+                        </span>
+                      </div>
+
+                      <div className="classes-metadata">
+                        <span>
+                          <Users size={15} />
+                          {item._count.enrollments}{" "}{t("students")}
+                        </span>
+
+                        <span>
+                          <MapPin size={15} />
+                          {item.room || t("Room not assigned")}
+                        </span>
+                      </div>
+
+                      {/* Expanded details */}
+
+                      {expanded && (
+                        <div className="classes-detail">
+                          {isArchivedView && item.archivedAt && (
+                            <span>
+                              <Archive size={15} />
+                              {t("Archived")}{" "}
+                              {new Date(item.archivedAt).toLocaleDateString()}
+                            </span>
+                          )}
+
+                          <span>
+                            <CalendarDays size={15} />
+                            {t("Created")}{" "}{new Date(item.createdAt).toLocaleDateString()}
+                          </span>
+
+                          {item.description && <span>{item.description}</span>}
+                        </div>
                       )}
 
-                      <span>
-                        <CalendarDays size={15} />
-                        {t("Created")}{" "}{new Date(item.createdAt).toLocaleDateString()}
+                      {/* Class actions */}
+                      {renderClassActions(item, expanded)}
+                    </article>
+                  );
+                })}
+              </div>
+              )}
+
+              {/* =====================================================
+        M17.4.2 - CLASS ENROLLMENT PANEL
+    ===================================================== */}
+
+              {!isArchivedView && selectedClass && token && (
+                <section
+                  className="classes-enrollment-section"
+                  aria-label={t("Enrollments for {name}", { name: selectedClass.name })}
+                >
+                  <div className="classes-enrollment-section-header">
+                    <div>
+                      <span className="classes-enrollment-eyebrow">
+                        {t("CLASS ENROLLMENTS")}
                       </span>
 
-                      {item.description && <span>{item.description}</span>}
-                    </div>
-                  )}
+                      <h3>{selectedClass.name}</h3>
 
-                  {/* Class actions */}
-                  <div className="classes-card-actions">
+                      <p>{t("View students enrolled in this class.")}</p>
+                    </div>
+
                     <button
                       type="button"
-                      className="classes-details-button"
-                      aria-expanded={expanded}
-                      onClick={() => toggleDetails(item.id)}
+                      className="classes-enrollment-close"
+                      onClick={() => setSelectedId(null)}
+                      aria-label={t("Close enrollment panel")}
                     >
-                      <span>
-                        {expanded ? t("Hide class details") : t("View class details")}
-                      </span>
-                      <ArrowRight size={16} />
+                      <X size={16} />
+                      {t("Close")}
                     </button>
-
-                    {/* Active: Edit and Archive */}
-                    {isAdmin && !isArchivedView && (
-                      <div className="classes-admin-actions">
-                        <button
-                          type="button"
-                          className="classes-edit-button"
-                          aria-label={t("Edit {name}", { name: item.name })}
-                          title={t("Edit class")}
-                          onClick={() => openEditModal(item)}
-                        >
-                          <Pencil size={16} />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="classes-archive-button"
-                          aria-label={t("Archive {name}", { name: item.name })}
-                          title={t("Archive class")}
-                          onClick={() => openArchiveModal(item)}
-                        >
-                          <Archive size={16} />
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Archived: Restore only */}
-                    {isAdmin && isArchivedView && (
-                      <div className="classes-admin-actions">
-                        <button
-                          type="button"
-                          className="classes-restore-button"
-                          onClick={() => openRestoreModal(item)}
-                          title={t("Restore {name}", { name: item.name })}
-                          aria-label={t("Restore {name}", { name: item.name })}
-                        >
-                          <RotateCcw size={16} />
-                          <span>{t("Restore")}</span>
-                        </button>
-                      </div>
-                    )}
                   </div>
-                </article>
-              );
-            })}
-          </div>
 
-          {/* =====================================================
-    M17.4.2 - CLASS ENROLLMENT PANEL
-===================================================== */}
+                  <ClassEnrollmentList
+                    key={selectedClass.id}
+                    classId={selectedClass.id}
+                    token={token}
+                    onEnrollmentChanged={() => {
+                      void refreshClassEnrollmentCount(selectedClass.id);
+                    }}
+                  />
+                </section>
+            )}
 
-          {!isArchivedView && selectedClass && token && (
-            <section
-              className="classes-enrollment-section"
-              aria-label={t("Enrollments for {name}", { name: selectedClass.name })}
-            >
-              <div className="classes-enrollment-section-header">
-                <div>
-                  <span className="classes-enrollment-eyebrow">
-                    {t("CLASS ENROLLMENTS")}
-                  </span>
+            {/* EMPTY STATE */}
 
-                  <h3>{selectedClass.name}</h3>
+            {filteredClasses.length === 0 && (
+              <div className="classes-empty">
+                <Search size={28} />
+                <h3>{t("No classes found")}</h3>
 
-                  <p>{t("View students enrolled in this class.")}</p>
-                </div>
+                <p>
+                  {classes.length === 0
+                    ? isArchivedView
+                      ? t("There are no archived classes matching your search.")
+                      : t("There are no active classes matching your search.")
+                    : t("Try another grade or teacher filter.")}
+                </p>
+              </div>
+            )}
+
+            {/* PAGINATION */}
+
+            {pagination.totalPages > 1 && (
+              <div
+                className="classes-modal-actions"
+                style={{
+                  justifyContent: "center",
+                  marginTop: 24,
+                }}
+              >
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={goToPreviousPage}
+                >
+                  {t("Previous")}
+                </button>
+
+                <span>
+                  {t("Page")}{" "}{pagination.page}{" "}{t("of")}{" "}{pagination.totalPages}
+                </span>
 
                 <button
                   type="button"
-                  className="classes-enrollment-close"
-                  onClick={() => setSelectedId(null)}
-                  aria-label={t("Close enrollment panel")}
+                  disabled={page >= pagination.totalPages}
+                  onClick={goToNextPage}
                 >
-                  <X size={16} />
-                  {t("Close")}
+                  {t("Next")}
                 </button>
               </div>
+            )}
+          </>
+        )}
 
-              <ClassEnrollmentList
-                key={selectedClass.id}
-                classId={selectedClass.id}
-                token={token}
-                onEnrollmentChanged={() => {
-                  void refreshClassEnrollmentCount(selectedClass.id);
-                }}
-              />
-            </section>
-          )}
-
-          {/* EMPTY STATE */}
-
-          {filteredClasses.length === 0 && (
-            <div className="classes-empty">
-              <Search size={28} />
-              <h3>{t("No classes found")}</h3>
-
-              <p>
-                {classes.length === 0
-                  ? isArchivedView
-                    ? t("There are no archived classes matching your search.")
-                    : t("There are no active classes matching your search.")
-                  : t("Try another grade or teacher filter.")}
-              </p>
-            </div>
-          )}
-
-          {/* PAGINATION */}
-
-          {pagination.totalPages > 1 && (
-            <div
-              className="classes-modal-actions"
-              style={{
-                justifyContent: "center",
-                marginTop: 24,
-              }}
-            >
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={goToPreviousPage}
-              >
-                {t("Previous")}
-              </button>
-
-              <span>
-                {t("Page")}{" "}{pagination.page}{" "}{t("of")}{" "}{pagination.totalPages}
-              </span>
-
-              <button
-                type="button"
-                disabled={page >= pagination.totalPages}
-                onClick={goToNextPage}
-              >
-                {t("Next")}
-              </button>
-            </div>
-          )}
-        </>
-      )}
+      </section>
 
       {/* =====================================================
           SHARED CREATE / EDIT MODAL

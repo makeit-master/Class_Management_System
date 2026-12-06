@@ -7,8 +7,10 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import AuthGate from "./auth/AuthGate";
 
-import "./index.css";
-import "./App.css";
+import "./styles/index.css";
+import "./styles/Palettes.css";
+import "./styles/App.css";
+import "./styles/Controls.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
