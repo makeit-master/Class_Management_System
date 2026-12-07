@@ -40,8 +40,8 @@ export default function TeacherOverview({
             <BadgeCheck aria-hidden="true" size={16} /> {t("Status")}
           </dt>
           <dd>
-            <span className={profile.isActive ? "teacher-active" : "muted"}>
-              {t(profile.isActive ? "Active" : "Inactive")}
+            <span className="workspace-status" data-active={profile.isActive}>
+              {t(profile.isActive ? "Activated" : "Deactivated")}
             </span>
           </dd>
         </div>

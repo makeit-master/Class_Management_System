@@ -277,7 +277,7 @@ export default function DashboardPage({
       )}
       {data && (
         <>
-          <section className="stats-grid" aria-label={t("Dashboard KPIs")}>
+          <section className="stats-grid" data-teacher={user?.role === "TEACHER"} aria-label={t("Dashboard KPIs")}>
             {dashboardMetrics(data).map((metric) => (
               <div className="stat-card card" key={metric.title}>
                 <div className="stat-top">

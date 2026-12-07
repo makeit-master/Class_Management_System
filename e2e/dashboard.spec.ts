@@ -91,7 +91,13 @@ test("teacher sees rendered dashboard metrics and downloads the selected period"
   const identity = page.getByRole("region", { name: "Teacher information" });
   await expect(identity).toContainText("GV-012");
   await expect(identity).toContainText("teacher@example.test");
-  await expect(identity).toContainText("Active");
+  await expect(identity.getByText("Activated", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const fillsMetricsRow = await metrics.evaluate((grid) => {
+    const lastCard = grid.lastElementChild?.getBoundingClientRect();
+    return lastCard && Math.abs(lastCard.right - grid.getBoundingClientRect().right) < 2;
+  });
+  expect(fillsMetricsRow).toBe(true);
   await page.setViewportSize({ width: 390, height: 840 });
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))

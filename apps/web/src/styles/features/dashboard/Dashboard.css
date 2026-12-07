@@ -1523,12 +1523,6 @@
   margin: 6px 0 0;
   font-weight: 600;
 }
-.dashboard-figma .teacher-active {
-  color: var(--text);
-  background: color-mix(in srgb, var(--green) 18%, var(--surface));
-  padding: 3px 8px;
-  border-radius: 8px;
-}
 .dashboard-figma .teacher-overview-link {
   max-width: 100%;
 }
@@ -1691,6 +1685,12 @@
 
 .dashboard-figma > :is(.stats-grid, .dashboard-middle, .teacher-overview) {
   margin: 0;
+}
+
+@media (min-width: 901px) {
+  .dashboard-figma .stats-grid[data-teacher="true"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .dashboard-heading-row,

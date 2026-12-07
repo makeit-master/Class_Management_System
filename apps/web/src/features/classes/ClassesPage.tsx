@@ -1,4 +1,5 @@
 import { useLocale } from "../../lib/i18n";
+import ListPagination from "../../components/ui/ListPagination";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import {
@@ -570,16 +571,6 @@ export default function ClassesPage() {
     }
   }
 
-  function goToPreviousPage() {
-    setPage((current) => Math.max(1, current - 1));
-    setSelectedId(null);
-  }
-
-  function goToNextPage() {
-    setPage((current) => Math.min(pagination.totalPages, current + 1));
-    setSelectedId(null);
-  }
-
   function renderClassActions(item: ClassRecord, expanded: boolean) {
     return (
       <div className="classes-card-actions">
@@ -966,36 +957,21 @@ export default function ClassesPage() {
               </div>
             )}
 
-            {/* PAGINATION */}
-
-            {pagination.totalPages > 1 && (
-              <div
-                className="classes-modal-actions"
-                style={{
-                  justifyContent: "center",
-                  marginTop: 24,
+            {pagination.total > 0 && (
+              <ListPagination
+                label={t("Class pages")}
+                summary={t("Showing {first}–{last} of {total} classes", {
+                  first: (pagination.page - 1) * pagination.limit + 1,
+                  last: Math.min(pagination.page * pagination.limit, pagination.total),
+                  total: pagination.total,
+                })}
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                onPageChange={(nextPage) => {
+                  setPage(nextPage);
+                  setSelectedId(null);
                 }}
-              >
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={goToPreviousPage}
-                >
-                  {t("Previous")}
-                </button>
-
-                <span>
-                  {t("Page")}{" "}{pagination.page}{" "}{t("of")}{" "}{pagination.totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  disabled={page >= pagination.totalPages}
-                  onClick={goToNextPage}
-                >
-                  {t("Next")}
-                </button>
-              </div>
+              />
             )}
           </>
         )}

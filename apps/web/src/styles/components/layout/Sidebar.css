@@ -228,6 +228,16 @@
 }
 .sidebar-account .profile-info {
   flex: 1;
+  min-width: 0;
+}
+.sidebar-account .profile-info strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-account > button {
+  flex-shrink: 0;
 }
 .app-container .profile-avatar {
   background: var(--violet-bg);
