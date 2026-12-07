@@ -814,7 +814,7 @@ export default function ClassesPage() {
                         <td className="classes-table-teacher">{getTeacherName(item)}</td>
                         <td>
                           <span className="workspace-status" data-active={!isArchivedView}>
-                            {t(isArchivedView ? "Archived" : "Active")}
+                            {t(isArchivedView ? "Archived" : "Open for classes")}
                           </span>
                         </td>
                         <td>{renderClassActions(item, selectedId === item.id)}</td>

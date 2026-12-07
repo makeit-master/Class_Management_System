@@ -249,6 +249,15 @@
   min-width: 0;
 }
 
+.tuition-invoice-table :is(th, td):first-child {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.tuition-invoice-table :is(th, td):not(:first-child) {
+  text-align: center;
+}
+
 .tuition-invoice-table td:nth-child(2) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

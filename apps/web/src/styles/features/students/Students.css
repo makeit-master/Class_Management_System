@@ -157,9 +157,9 @@
 .students-table th {
   color: var(--secondary);
   text-align: left;
-  font-size: 11px;
-  font-weight: 750;
-  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--elevated);
   padding: 14px 15px;
   white-space: nowrap;
 }
@@ -278,29 +278,6 @@
   background: var(--violet-bg);
   border-radius: 7px;
   padding: 6px 10px;
-}
-.students-status {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 7px 10px;
-  border-radius: 999px;
-}
-.students-status i {
-  width: 6px;
-  height: 6px;
-  border-radius: 100%;
-  background: currentColor;
-}
-.students-status-active {
-  background: rgba(43, 190, 131, 0.11);
-  color: #36c596;
-}
-.students-status-pending {
-  background: rgba(244, 167, 77, 0.12);
-  color: #eeac61;
 }
 .students-action-wrap {
   position: relative;
@@ -1002,18 +979,6 @@
   outline: 2px solid #8056e9;
   outline-offset: 3px;
 }
-.students-status-archived {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(128, 128, 145, 0.12);
-  color: inherit;
-  opacity: 0.7;
-}
-.students-status-archived i {
-  background: #92929f;
-}
-
 /* M16.5.4 - Student Archive / Restore actions */
 
 .students-row-actions {

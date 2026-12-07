@@ -571,10 +571,6 @@
   padding: 14px 15px;
 }
 
-.teachers-directory th {
-  background: var(--surface);
-}
-
 .teachers-directory tbody tr:hover {
   background: var(--elevated);
 }
@@ -595,17 +591,6 @@
   background: var(--violet-bg);
   font-size: 12px;
   font-weight: 800;
-}
-
-.teachers-directory-status::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  margin-inline-end: 6px;
-  vertical-align: 2px;
 }
 
 .teachers-directory-panel > .teachers-modal-actions {

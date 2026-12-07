@@ -175,11 +175,23 @@
 }
 
 .workspace-status {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
   color: var(--secondary);
   background: var(--elevated);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.workspace-status::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .workspace-status[data-active="true"] {

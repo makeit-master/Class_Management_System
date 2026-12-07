@@ -208,10 +208,9 @@ function StudentDetailView({
               <p>{student.studentCode}</p>
 
               <span
-                className={`students-status ${student.archivedAt ? "students-status-archived" : "students-status-active"}`}
+                className="workspace-status" data-active={!student.archivedAt}
               >
-                <i />
-                {student.archivedAt ? t("Archived") : t("Active")}
+                {t(student.archivedAt ? "Archived" : "Studying")}
               </span>
             </div>
 
@@ -1000,10 +999,9 @@ export default function StudentsPage({
 
                           <td>
                             <span
-                              className={`students-status ${student.archivedAt ? "students-status-archived" : "students-status-active"}`}
+                              className="workspace-status" data-active={!student.archivedAt}
                             >
-                              <i />
-                              {student.archivedAt ? t("Archived") : t("Active")}
+                              {t(student.archivedAt ? "Archived" : "Studying")}
                             </span>
                           </td>
 

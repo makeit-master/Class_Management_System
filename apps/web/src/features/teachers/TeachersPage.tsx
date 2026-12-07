@@ -219,8 +219,8 @@ export default function TeachersPage() {
                             {teacher.subject || translate("Subject not provided")}
                           </td>
                           <td>
-                            <span className="workspace-status teachers-directory-status" data-active={teacher.user.isActive}>
-                              {translate(teacher.user.isActive ? "Active" : "Inactive")}
+                            <span className="workspace-status" data-active={teacher.user.isActive}>
+                              {translate(teacher.user.isActive ? "Activated" : "Deactivated")}
                             </span>
                           </td>
                           <td>

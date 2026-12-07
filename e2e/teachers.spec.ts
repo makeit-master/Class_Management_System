@@ -114,7 +114,7 @@ test("teacher forms persist through reload and show API conflicts", async ({
   await page.getByRole("button", { name: "View profile" }).click();
   await page.getByRole("button", { name: "Deactivate", exact: true }).click();
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect(page.getByText("Inactive", { exact: true })).toBeVisible();
+  await expect(page.getByText("Deactivated", { exact: true })).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("m20-teachers-dark.png"),
     fullPage: true,
@@ -122,7 +122,7 @@ test("teacher forms persist through reload and show API conflicts", async ({
   await page.getByRole("button", { name: "View profile" }).click();
   await page.getByRole("button", { name: "Reactivate", exact: true }).click();
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect(page.getByText("Active", { exact: true })).toBeVisible();
+  await expect(page.getByText("Activated", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Light Mode", exact: true }).click();
   await page.screenshot({
     path: testInfo.outputPath("m20-teachers-light.png"),

@@ -18,6 +18,8 @@ export const vietnamese: Readonly<Record<string, string>> = {
   Restored: "Đã khôi phục",
   Reassigned: "Đã đổi phân công",
   Activated: "Đã kích hoạt",
+  Studying: "Đang học",
+  "Open for classes": "Đang mở",
   Deactivated: "Đã vô hiệu hóa",
   "Changed password": "Đã đổi mật khẩu",
   "Registration review": "Duyệt đăng ký",
