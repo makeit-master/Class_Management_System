@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../auth/auth-context";
 import Button from "../../components/ui/Button";
+import { WorkspaceHeading } from "../../components/layout/Header";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { apiClient } from "../../lib/api-client";
 import { useLocale } from "../../lib/i18n";
@@ -239,29 +240,32 @@ export default function DashboardPage({
 
   return (
     <div className="dashboard-figma">
+      <div className="dashboard-heading-row">
+        <WorkspaceHeading pageTitle="Dashboard" />
+        <div className="workspace-toolbar dashboard-controls">
+          <label className="dashboard-period">
+            {t("Attendance period")}
+            <select
+              value={period}
+              onChange={(event) =>
+                setPeriod(event.target.value === "last-week" ? "last-week" : "this-week")
+              }
+            >
+              <option value="this-week">{t("This week")}</option>
+              <option value="last-week">{t("Last week")}</option>
+            </select>
+          </label>
+          <Button disabled={!data} onClick={() => { if (data) exportKpis(data); }}>
+            <Download size={16} /> {t("Export KPIs CSV")}
+          </Button>
+        </div>
+      </div>
       {user?.role === "TEACHER" && data?.teacherProfile && (
         <TeacherOverview
           profile={data.teacherProfile}
           onOpenProfile={() => navigate("Settings")}
         />
       )}
-      <div className="workspace-toolbar dashboard-controls">
-        <label className="dashboard-period">
-          {t("Attendance period")}
-          <select
-            value={period}
-            onChange={(event) =>
-              setPeriod(event.target.value === "last-week" ? "last-week" : "this-week")
-            }
-          >
-            <option value="this-week">{t("This week")}</option>
-            <option value="last-week">{t("Last week")}</option>
-          </select>
-        </label>
-        <Button disabled={!data} onClick={() => { if (data) exportKpis(data); }}>
-          <Download size={16} /> {t("Export KPIs CSV")}
-        </Button>
-      </div>
       {!current && <p role="status">{t("Loading dashboard…")}</p>}
       {current?.error && (
         <div className="card dashboard-message" role="alert">
@@ -351,80 +355,84 @@ export default function DashboardPage({
             </section>
             {user?.role === "ADMIN" ? <RegistrationReview /> : upcoming}
           </div>
-          <section className="card activity-card">
-            <SectionHeading
-              title={t("Recent activity")}
-              subtitle={t(
-                user?.role === "ADMIN"
-                  ? "Recent changes across ClassFlow."
-                  : "Enrollment starts and latest attendance marks over the last 14 days.",
+          <div className={`dashboard-summary ${user?.role === "ADMIN" ? "dashboard-summary--split" : ""}`}>
+            <section className="card activity-card">
+              <div className="dashboard-activity-heading">
+                <SectionHeading
+                  title={t("Recent activity")}
+                  subtitle={t(
+                    user?.role === "ADMIN"
+                      ? "Recent changes across ClassFlow."
+                      : "Enrollment starts and latest attendance marks over the last 14 days.",
+                  )}
+                />
+                {user?.role === "ADMIN" && (
+                  <button
+                    type="button"
+                    className="button secondary directory-row-action"
+                    onClick={() => navigate("System activity")}
+                  >
+                    {t("View system activity")} <ArrowRight size={15} />
+                  </button>
+                )}
+              </div>
+              {!data.activity.length && (
+                <p className="muted">{t("No recent activity.")}</p>
               )}
-            />
-            {user?.role === "ADMIN" && (
-              <button
-                type="button"
-                className="card-footer-link"
-                onClick={() => navigate("System activity")}
-              >
-                {t("View system activity")} <ArrowRight size={15} />
-              </button>
-            )}
-            {!data.activity.length && (
-              <p className="muted">{t("No recent activity.")}</p>
-            )}
-            <div className="activity-list">
-              {data.activity.map((item) => (
-                <div className="activity-item" key={item.id}>
-                  <span className="activity-icon violet">
-                    {item.kind === "STUDENT_CREATED" ? (
-                      <UserRoundPlus size={17} aria-hidden="true" />
-                    ) : item.kind === "ENROLLED" ? (
-                      <CalendarDays size={17} />
-                    ) : (
-                      <CheckCheck size={17} />
-                    )}
-                  </span>
-                  <div className="activity-copy">
-                    <p>
+              <div className="activity-list">
+                {data.activity.map((item) => (
+                  <div className="activity-item" key={item.id}>
+                    <span className="activity-icon violet">
                       {item.kind === "STUDENT_CREATED" ? (
-                        <>
-                          {t("Added student")} <b>{item.studentName}</b>
-                          {" · "}
-                          {item.actorName}
-                        </>
-                      ) : item.kind === "SYSTEM" ? (
-                        <>
-                          {activityLabel(
-                            item.action ?? "UPDATE",
-                            item.entityType ?? "",
-                            t,
-                          )}
-                          : <b>{item.studentName}</b>
-                          {item.className && " · " + item.className} ·{" "}
-                          {item.actorName === "System"
-                            ? t("System")
-                            : item.actorName}
-                        </>
+                        <UserRoundPlus size={17} aria-hidden="true" />
                       ) : item.kind === "ENROLLED" ? (
-                        <>
-                          <b>{item.studentName}</b> {t("enrolled in")}{" "}
-                          <b>{item.className}</b>
-                        </>
+                        <CalendarDays size={17} />
                       ) : (
-                        <>
-                          {t("Attendance marked for")} <b>{item.className}</b>
-                        </>
+                        <CheckCheck size={17} />
                       )}
-                    </p>
+                    </span>
+                    <div className="activity-copy">
+                      <p>
+                        {item.kind === "STUDENT_CREATED" ? (
+                          <>
+                            {t("Added student")} <b>{item.studentName}</b>
+                            {" · "}
+                            {item.actorName}
+                          </>
+                        ) : item.kind === "SYSTEM" ? (
+                          <>
+                            {activityLabel(
+                              item.action ?? "UPDATE",
+                              item.entityType ?? "",
+                              t,
+                            )}
+                            : <b>{item.studentName}</b>
+                            {item.className && " · " + item.className} ·{" "}
+                            {item.actorName === "System"
+                              ? t("System")
+                              : item.actorName}
+                          </>
+                        ) : item.kind === "ENROLLED" ? (
+                          <>
+                            <b>{item.studentName}</b> {t("enrolled in")}{" "}
+                            <b>{item.className}</b>
+                          </>
+                        ) : (
+                          <>
+                            {t("Attendance marked for")} <b>{item.className}</b>
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <time dateTime={item.at}>
+                      {eventFormat.format(new Date(item.at))}
+                    </time>
                   </div>
-                  <time dateTime={item.at}>
-                    {eventFormat.format(new Date(item.at))}
-                  </time>
-                </div>
-              ))}
-            </div>
-          </section>
-          {user?.role === "ADMIN" && upcoming}
+                ))}
+              </div>
+            </section>
+            {user?.role === "ADMIN" && upcoming}
+          </div>
         </>
       )}
     </div>

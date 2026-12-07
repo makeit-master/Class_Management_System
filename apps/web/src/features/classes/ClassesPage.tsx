@@ -583,18 +583,6 @@ export default function ClassesPage() {
   function renderClassActions(item: ClassRecord, expanded: boolean) {
     return (
       <div className="classes-card-actions">
-        <button
-          type="button"
-          className="classes-details-button"
-          aria-expanded={expanded}
-          onClick={() => toggleDetails(item.id)}
-        >
-          <span>
-            {expanded ? t("Hide class details") : t("View class details")}
-          </span>
-          <ArrowRight size={16} />
-        </button>
-
         {/* Active: Edit and Archive */}
         {isAdmin && !isArchivedView && (
           <div className="classes-admin-actions">
@@ -635,6 +623,18 @@ export default function ClassesPage() {
             </button>
           </div>
         )}
+        <button
+          type="button"
+          className="classes-details-button"
+          aria-expanded={expanded}
+          onClick={() => toggleDetails(item.id)}
+        >
+          <span>
+            {expanded ? t("Hide class details") : t("View class details")}
+          </span>
+          <ArrowRight size={16} />
+        </button>
+
       </div>
     );
   }

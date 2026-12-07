@@ -1683,3 +1683,70 @@
 .attendance-bars-track i[data-comparison="true"] {
   background: var(--secondary);
 }
+
+.dashboard-figma {
+  display: grid;
+  gap: 16px;
+}
+
+.dashboard-figma > :is(.stats-grid, .dashboard-middle, .teacher-overview) {
+  margin: 0;
+}
+
+.dashboard-heading-row,
+.dashboard-activity-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.dashboard-heading-row .workspace-heading,
+.dashboard-heading-row .dashboard-controls {
+  margin: 0;
+}
+
+.dashboard-heading-row .dashboard-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dashboard-figma .dashboard-middle,
+.dashboard-summary--split {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.dashboard-summary {
+  display: grid;
+  min-width: 0;
+}
+
+.dashboard-figma .dashboard-activity-heading {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dashboard-figma .dashboard-activity-heading .section-heading {
+  padding: 0;
+}
+
+.dashboard-figma .dashboard-activity-heading .button {
+  padding-inline: 10px;
+  white-space: normal;
+}
+
+.dashboard-figma .activity-item {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .dashboard-figma .dashboard-middle,
+  .dashboard-summary--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

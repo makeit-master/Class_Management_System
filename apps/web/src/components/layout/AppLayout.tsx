@@ -192,13 +192,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
         />
 
         <main className="main-content">
-          <WorkspaceHeading
-            pageTitle={
-              activePage === "Students" && studentDetail
-                ? "Student Detail"
-                : activePage
-            }
-          />
+          {activePage !== "Dashboard" && (
+            <WorkspaceHeading
+              pageTitle={
+                activePage === "Students" && studentDetail
+                  ? "Student Detail"
+                  : activePage
+              }
+            />
+          )}
           {themeError && <p role="alert">{t("Could not save the theme.")}</p>}
           {renderPage()}
         </main>

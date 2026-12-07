@@ -107,3 +107,28 @@
     grid-column: 1 / -1;
   }
 }
+
+.system-activity-tag:is([data-action="GET"], [data-action="READ"]) {
+  color: var(--blue);
+  background: var(--blue-bg);
+}
+
+.system-activity-tag:is([data-action="POST"], [data-action="CREATE"], [data-action="ENROLL"], [data-action="APPROVED"], [data-action="RESTORE"], [data-action="ACTIVATE"], [data-action="COMPLETE"], [data-action="FINALIZE"]) {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.system-activity-tag[data-action="PUT"] {
+  color: var(--pink);
+  background: var(--pink-bg);
+}
+
+.system-activity-tag:is([data-action="PATCH"], [data-action="UPDATE"], [data-action="REASSIGN"], [data-action="CHANGE_PASSWORD"], [data-action="PENDING"]) {
+  color: var(--orange);
+  background: var(--orange-bg);
+}
+
+.system-activity-tag:is([data-action="DELETE"], [data-action="ARCHIVE"], [data-action="DROP"], [data-action="DEACTIVATE"], [data-action="REJECTED"], [data-action="CANCEL"], [data-action="VOID"], [data-action="REVERSE"]) {
+  color: var(--red);
+  background: var(--red-bg);
+}

@@ -458,32 +458,6 @@ export default function InvoicesPanel({ token }: { token: string }) {
 
   return (
     <fieldset className="tuition-stack" disabled={action.busy}>
-      <section
-        className="tuition-card tuition-bar"
-        aria-label={t("Invoice filters")}
-      >
-        <label>
-          {t("Billing month")}
-          <input
-            type="month"
-            value={month}
-            onChange={(event) => {
-              setMonth(event.target.value);
-              setPage(1);
-              setSelected(undefined);
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => {
-            list.reload();
-            discounts.reload();
-          }}
-        >
-          {t("Refresh list")}
-        </button>
-      </section>
       {action.error && (
         <p className="tuition-error" role="alert">
           {errorText(action.error)}
@@ -495,18 +469,46 @@ export default function InvoicesPanel({ token }: { token: string }) {
         loading={discounts.loading}
         retry={discounts.reload}
       />
-      <DraftForm
-        token={token}
-        month={month}
-        discounts={discounts.data ?? []}
-        onCreate={(studentId, discountId) =>
-          void action.run(async () => {
-            setPage(1);
-            save(await createInvoice(token, studentId, month, discountId));
-          })
-        }
-      />
-      <div className="tuition-invoice-grid">
+      <div className="tuition-invoice-controls">
+        <section
+          className="tuition-card tuition-billing-filter"
+          aria-label={t("Invoice filters")}
+        >
+          <label>
+            {t("Billing month")}
+            <input
+              type="month"
+              value={month}
+              onChange={(event) => {
+                setMonth(event.target.value);
+                setPage(1);
+                setSelected(undefined);
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              list.reload();
+              discounts.reload();
+            }}
+          >
+            {t("Refresh list")}
+          </button>
+        </section>
+        <DraftForm
+          token={token}
+          month={month}
+          discounts={discounts.data ?? []}
+          onCreate={(studentId, discountId) =>
+            void action.run(async () => {
+              setPage(1);
+              save(await createInvoice(token, studentId, month, discountId));
+            })
+          }
+        />
+      </div>
+      <div className="tuition-invoice-results">
         <section
           className="tuition-card"
           aria-label={t("Invoices for the selected month")}

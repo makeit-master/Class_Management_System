@@ -1466,3 +1466,15 @@
     display: none;
   }
 }
+
+.classes-table :is(th, td) {
+  text-align: center;
+}
+
+.classes-table :is(th, td):first-child {
+  text-align: start;
+}
+
+.classes-table .classes-card-actions {
+  justify-content: center;
+}

@@ -183,7 +183,7 @@ export default function SystemActivityPage() {
               <li key={item.id}>
                 <div className="system-activity-entry">
                   <strong>
-                    <span className="system-activity-tag">
+                    <span className="system-activity-tag" data-action={item.action.toUpperCase()}>
                       {activityLabel(item.action, item.entityType, t)}
                     </span>
                     <span className="system-activity-subject">

@@ -104,7 +104,7 @@ export function ClassEvaluations(props: Props) {
   if (!roster.length) return <p>{t("No students are enrolled in this class.")}</p>;
   return (
     <>
-      <label className="gradebook-class">
+      <label className="gradebook-class evaluation-student-picker">
         {t("Student")}
         <select
           value={enrollmentId}

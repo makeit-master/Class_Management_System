@@ -169,3 +169,8 @@
     overflow-wrap: anywhere;
   }
 }
+
+.gradebook-panel > .evaluation-student-picker {
+  margin: 14px 14px 0;
+  width: min(24rem, calc(100% - 28px));
+}

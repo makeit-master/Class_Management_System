@@ -123,20 +123,6 @@ export default function Sidebar({
         </button>
       </div>
 
-      <div className="sidebar-profile">
-        <GraduationCap size={21} aria-hidden="true" />
-        <div className="profile-info sidebar-label">
-          <strong>{t("School workspace")}</strong>
-          <span>
-            {t(
-              user?.role === "ADMIN"
-                ? "Administrator access"
-                : "Teacher access",
-            )}
-          </span>
-        </div>
-      </div>
-
       {/* Role-based navigation */}
       <nav className="sidebar-nav" aria-label={t("Pages")}>
         {visibleGroups.map((group) => (

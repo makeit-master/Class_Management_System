@@ -151,119 +151,128 @@ export default function TeachersPage() {
   const button = "teachers-btn teachers-btn-secondary";
   return (
     <div className="teachers-page">
-      <div className="teachers-toolbar">
-        <label className="teachers-search">
-          <Search size={17} />
-          <input
-            aria-label={translate("Search teachers")}
-            placeholder={translate("Search teachers, subjects, emails...")}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-        <span className="teachers-results">
-          {data?.pagination.total ?? 0} {translate("teachers")}
-        </span>
-        <button
-          className="teachers-btn teachers-btn-primary"
-          onClick={() => begin(null)}
-        >
-          <Plus size={17} />
-          {translate("Add Teacher")}
-        </button>
-      </div>
-      {message && <p role="status">{translate(message)}</p>}
-      {error && (
-        <div role="alert">
-          {errorText(error)}{" "}
-          <button className={button} onClick={() => setRefresh((v) => v + 1)}>
-            {translate("Retry")}
+      <section className="workspace-panel teachers-directory-panel">
+        <div className="workspace-toolbar teachers-toolbar">
+          <label className="teachers-search">
+            <Search size={17} />
+            <input
+              aria-label={translate("Search teachers")}
+              placeholder={translate("Search teachers, subjects, emails...")}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          <span className="teachers-results">
+            {data?.pagination.total ?? 0} {translate("teachers")}
+          </span>
+          <button
+            className="teachers-btn teachers-btn-primary"
+            onClick={() => begin(null)}
+          >
+            <Plus size={17} />
+            {translate("Add Teacher")}
           </button>
         </div>
-      )}
-      {loading ? (
-        <p role="status">{translate("Loading teachers...")}</p>
-      ) : (
-        !error && (
-          <>
-            {!!data?.items.length && (
-              <div className="teachers-directory" role="region" aria-label={translate("Teachers")} tabIndex={0}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">{translate("Teacher")}</th>
-                      <th scope="col" className="teachers-directory-subject">{translate("Subject")}</th>
-                      <th scope="col">{translate("Status")}</th>
-                      <th scope="col">{translate("Actions")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.items.map((teacher) => (
-                      <tr key={teacher.id}>
-                        <td>
-                          <strong>{teacher.user.fullName}</strong>
-                          <small>{teacher.employeeCode || translate("No employee code")}</small>
-                        </td>
-                        <td className="teachers-directory-subject">
-                          {teacher.subject || translate("Subject not provided")}
-                        </td>
-                        <td>
-                          <span className="teachers-directory-status" data-active={teacher.user.isActive}>
-                            {translate(teacher.user.isActive ? "Active" : "Inactive")}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="teachers-directory-actions">
-                            <button className={`${button} directory-row-action`} onClick={() => profile(teacher)}>
-                              {translate("View profile")}
-                            </button>
-                            <button
-                              className="teachers-icon-btn directory-row-action"
-                              aria-label={translate("Edit {name}", { name: teacher.user.fullName })}
-                              onClick={() => begin(teacher)}
-                            >
-                              <Pencil size={16} />
-                            </button>
-                          </div>
-                        </td>
+        {message && <p role="status">{translate(message)}</p>}
+        {error && (
+          <div role="alert">
+            {errorText(error)}{" "}
+            <button className={button} onClick={() => setRefresh((v) => v + 1)}>
+              {translate("Retry")}
+            </button>
+          </div>
+        )}
+        {loading ? (
+          <p role="status">{translate("Loading teachers...")}</p>
+        ) : (
+          !error && (
+            <>
+              {!!data?.items.length && (
+                <div className="workspace-table-scroll teachers-directory" role="region" aria-label={translate("Teachers")} tabIndex={0}>
+                  <table className="workspace-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{translate("Teacher")}</th>
+                        <th scope="col" className="teachers-directory-subject">{translate("Subject")}</th>
+                        <th scope="col">{translate("Status")}</th>
+                        <th scope="col">{translate("Actions")}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {data.items.map((teacher) => (
+                        <tr key={teacher.id}>
+                          <td>
+                            <div className="teachers-directory-person">
+                              <span className="teachers-directory-avatar" aria-hidden="true">
+                                {teacher.user.fullName.trim().split(/\s+/).slice(-2).map((part) => part[0]).join("").toUpperCase()}
+                              </span>
+                              <span>
+                                <strong>{teacher.user.fullName}</strong>
+                                <small>{teacher.employeeCode || translate("No employee code")}</small>
+                              </span>
+                            </div>
+                          </td>
+                          <td className="teachers-directory-subject">
+                            {teacher.subject || translate("Subject not provided")}
+                          </td>
+                          <td>
+                            <span className="workspace-status teachers-directory-status" data-active={teacher.user.isActive}>
+                              {translate(teacher.user.isActive ? "Active" : "Inactive")}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="teachers-directory-actions">
+                              <button className={`${button} directory-row-action`} onClick={() => profile(teacher)}>
+                                {translate("View profile")}
+                              </button>
+                              <button
+                                className="teachers-icon-btn directory-row-action"
+                                aria-label={translate("Edit {name}", { name: teacher.user.fullName })}
+                                onClick={() => begin(teacher)}
+                              >
+                                <Pencil size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {data?.items.length === 0 && (
+                <div className="teachers-empty">
+                  <h3>{translate("No teachers found")}</h3>
+                  <p>{translate("Try another search or add a teacher.")}</p>
+                </div>
+              )}
+              <div className="teachers-modal-actions">
+                <button
+                  className={button}
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  {translate("Previous")}
+                </button>
+                <span>
+                  {translate("Page")} {page} {translate("of")}{" "}
+                  {Math.max(1, data?.pagination.totalPages ?? 1)}
+                </span>
+                <button
+                  className={button}
+                  disabled={page >= (data?.pagination.totalPages ?? 1)}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  {translate("Next")}
+                </button>
               </div>
-            )}
-            {data?.items.length === 0 && (
-              <div className="teachers-empty">
-                <h3>{translate("No teachers found")}</h3>
-                <p>{translate("Try another search or add a teacher.")}</p>
-              </div>
-            )}
-            <div className="teachers-modal-actions">
-              <button
-                className={button}
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                {translate("Previous")}
-              </button>
-              <span>
-                {translate("Page")} {page} {translate("of")}{" "}
-                {Math.max(1, data?.pagination.totalPages ?? 1)}
-              </span>
-              <button
-                className={button}
-                disabled={page >= (data?.pagination.totalPages ?? 1)}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                {translate("Next")}
-              </button>
-            </div>
-          </>
-        )
-      )}
+            </>
+          )
+        )}
+      </section>
       {(form || selected || target) && (
         <div className="teachers-overlay">
           <section

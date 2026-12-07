@@ -551,51 +551,67 @@
   cursor: not-allowed;
 }
 
-.teachers-toolbar > .teachers-btn-primary {
-  margin-inline-start: auto;
+.teachers-directory-panel .teachers-toolbar {
+  margin: 0;
+  justify-content: flex-end;
 }
 
-.teachers-directory {
-  margin-block: 12px;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  background: var(--surface);
+.teachers-directory-panel .teachers-search {
+  flex: 1 1 200px;
+  max-width: none;
+  min-width: 0;
 }
 
-.teachers-directory table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: start;
+.teachers-directory-panel > :is(p, [role="alert"]) {
+  padding-inline: 14px;
 }
 
 .teachers-directory :is(th, td) {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border-soft);
+  text-align: start;
+  padding: 14px 15px;
 }
 
 .teachers-directory th {
+  background: var(--surface);
+}
+
+.teachers-directory tbody tr:hover {
   background: var(--elevated);
-  color: var(--secondary);
+}
+
+.teachers-directory-person {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.teachers-directory-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 37px;
+  height: 37px;
+  border-radius: 11px;
+  color: var(--violet);
+  background: var(--violet-bg);
   font-size: 12px;
+  font-weight: 800;
 }
 
-.teachers-directory small {
-  display: block;
-  color: var(--secondary);
-}
-
-.teachers-directory-status {
+.teachers-directory-status::before {
+  content: "";
   display: inline-block;
-  padding: 3px 8px;
-  border-radius: 99px;
-  color: var(--secondary);
-  background: var(--elevated);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-inline-end: 6px;
+  vertical-align: 2px;
 }
 
-.teachers-directory-status[data-active="true"] {
-  color: var(--green);
-  background: var(--green-bg);
+.teachers-directory-panel > .teachers-modal-actions {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
 }
 
 .teachers-directory-actions {
@@ -606,7 +622,11 @@
 }
 
 @media (max-width: 600px) {
-  .teachers-directory .teachers-directory-subject {
+  .teachers-directory :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .teachers-directory :is(.teachers-directory-subject, .teachers-directory-avatar) {
     display: none;
   }
 }
