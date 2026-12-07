@@ -25,7 +25,7 @@ export const entities = {
 } as const;
 
 export const actions = {
-  CREATE: "Created",
+  CREATE: "Record created",
   UPDATE: "Updated",
   DELETE: "Deleted",
   ARCHIVE: "Archived",

@@ -26,14 +26,12 @@
   padding-inline: 10px;
 }
 .app-container .sidebar-logo {
-  display: flex;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 32px;
   align-items: center;
-  gap: 10px;
-  padding: 0 3px 0 6px;
-  margin-bottom: 24px;
-  font-size: 25px;
+  gap: 8px;
+  margin-bottom: 20px;
   font-weight: 800;
-  min-height: 36px;
 }
 .app-container .logo-icon {
   width: 40px;
@@ -46,15 +44,16 @@
   border-radius: 10px;
 }
 .app-container .sidebar-brand {
+  font-size: 18px;
+  letter-spacing: -0.04em;
   white-space: nowrap;
-  overflow: hidden;
 }
 .app-container .sidebar-collapse {
   margin-left: auto;
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border: 0;
   border-radius: 8px;
   color: var(--secondary);
@@ -264,21 +263,7 @@
   }
 }
 
-.app-container .sidebar-logo {
-  position: relative;
-  padding-left: 0;
-  gap: 8px;
-  letter-spacing: -0.8px;
-}
-.app-container .sidebar-brand {
-  font-size: 20px;
-  min-width: 0;
-  text-overflow: ellipsis;
-}
 .app-container .sidebar-nav .sidebar-item {
   min-height: var(--control-height);
   padding-block: 8px;
-}
-.app-container .sidebar-logo {
-  margin-bottom: 20px;
 }
