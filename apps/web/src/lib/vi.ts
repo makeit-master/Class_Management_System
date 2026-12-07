@@ -11,6 +11,11 @@ export const vietnamese: Readonly<Record<string, string>> = {
   "No system activity matches the filters.":
     "Không có hoạt động phù hợp với bộ lọc.",
   "View changes": "Xem thay đổi",
+  "Student pages": "Phân trang học sinh",
+  "Teacher pages": "Phân trang giáo viên",
+  "Entries on this page: {count}": "Số mục trên trang này: {count}",
+  "Showing {first}–{last} of {total} students": "Đang hiển thị {first}–{last} / {total} học sinh",
+  "Showing {first}–{last} of {total} teachers": "Đang hiển thị {first}–{last} / {total} giáo viên",
   "System activity pages": "Phân trang nhật ký hệ thống",
   System: "Hệ thống",
   Updated: "Đã sửa",

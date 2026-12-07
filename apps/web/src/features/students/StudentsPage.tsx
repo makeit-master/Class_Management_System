@@ -1,3 +1,4 @@
+import ListPagination from "../../components/ui/ListPagination";
 import { useLocale } from "../../lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -5,8 +6,6 @@ import {
   Check,
   Archive,
   RotateCcw,
-  ChevronLeft,
-  ChevronRight,
   Pencil,
   Plus,
   RefreshCw,
@@ -1067,43 +1066,17 @@ export default function StudentsPage({
                   )}
                 </div>
 
-                {/* PAGINATION */}
-
-                <div className="students-pagination">
-                  <span>
-                    {t("Showing")}{" "}{firstItem}–{lastItem}{" "}{t("of")}{" "}{total}{" "}{t("students")}
-                  </span>
-
-                  <div>
-                    <button
-                      type="button"
-                      className="students-btn"
-                      disabled={page <= 1}
-                      onClick={() =>
-                        setPage((current) => Math.max(1, current - 1))
-                      }
-                    >
-                      <ChevronLeft size={15} />
-                      {t("Previous")}
-                    </button>
-
-                    <span className="students-page-number">
-                      {page} / {totalPages}
-                    </span>
-
-                    <button
-                      type="button"
-                      className="students-btn"
-                      disabled={page >= totalPages}
-                      onClick={() =>
-                        setPage((current) => Math.min(totalPages, current + 1))
-                      }
-                    >
-                      {t("Next")}
-                      <ChevronRight size={15} />
-                    </button>
-                  </div>
-                </div>
+                <ListPagination
+                  label={t("Student pages")}
+                  summary={t("Showing {first}–{last} of {total} students", {
+                    first: firstItem,
+                    last: lastItem,
+                    total,
+                  })}
+                  page={page}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
               </>
             )}
           </div>

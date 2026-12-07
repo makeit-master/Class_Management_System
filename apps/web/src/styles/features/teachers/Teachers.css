@@ -593,12 +593,6 @@
   font-weight: 800;
 }
 
-.teachers-directory-panel > .teachers-modal-actions {
-  margin: 0;
-  padding: 12px 14px;
-  border-top: 1px solid var(--border);
-}
-
 .teachers-directory-actions {
   display: flex;
   flex-wrap: wrap;

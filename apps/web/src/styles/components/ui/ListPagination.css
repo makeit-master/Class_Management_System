@@ -1,0 +1,58 @@
+.list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: 12px;
+}
+
+.list-pagination-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-inline-start: auto;
+}
+
+.app-container .list-pagination .list-pagination-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-height);
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.app-container .list-pagination .list-pagination-button:hover:not(:disabled) {
+  background: var(--elevated);
+}
+
+.app-container .list-pagination .list-pagination-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.list-pagination-number {
+  display: inline-block;
+  padding: 7px 9px;
+  border-radius: var(--control-radius);
+  background: var(--violet-bg);
+  color: var(--violet);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 550px) {
+  .list-pagination {
+    padding: 12px;
+  }
+}

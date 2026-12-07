@@ -323,32 +323,6 @@
 .students-danger {
   color: #ef6678 !important;
 }
-.students-pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 17px 20px;
-  gap: 12px;
-  flex-wrap: wrap;
-  color: var(--secondary);
-  font-size: 12px;
-  border-top: 1px solid var(--border);
-}
-.students-pagination > div {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-}
-.students-pagination .students-btn {
-  padding: 8px 10px;
-  font-size: 12px;
-}
-.students-page-number {
-  color: var(--violet);
-  padding: 7px 9px;
-  background: var(--violet-bg);
-  border-radius: 8px;
-}
 .students-empty {
   text-align: center;
   padding: 55px 20px;
@@ -534,12 +508,6 @@
   }
   .students-profile .students-btn {
     width: 100%;
-  }
-  .students-pagination {
-    align-items: flex-start;
-  }
-  .students-pagination > div {
-    flex-wrap: wrap;
   }
   .students-modal {
     padding: 20px;

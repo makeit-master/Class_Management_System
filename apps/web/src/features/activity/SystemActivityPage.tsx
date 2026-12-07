@@ -1,3 +1,4 @@
+import ListPagination from "../../components/ui/ListPagination";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../auth/auth-context";
 import { apiClient } from "../../lib/api-client";
@@ -216,28 +217,13 @@ export default function SystemActivityPage() {
               </li>
             ))}
           </ul>
-          <nav
-            className="system-activity-page"
-            aria-label={t("System activity pages")}
-          >
-            <button
-              disabled={page <= 1}
-              type="button"
-              onClick={() => setPage(page - 1)}
-            >
-              {t("Previous")}
-            </button>
-            <span>
-              {t("Page")} {page}
-            </span>
-            <button
-              disabled={!current.data.hasNext || page >= 10000}
-              type="button"
-              onClick={() => setPage(page + 1)}
-            >
-              {t("Next")}
-            </button>
-          </nav>
+          <ListPagination
+            label={t("System activity pages")}
+            summary={t("Entries on this page: {count}", { count: current.data.items.length })}
+            page={page}
+            hasNext={current.data.hasNext && page < 10000}
+            onPageChange={setPage}
+          />
         </>
       )}
     </section>

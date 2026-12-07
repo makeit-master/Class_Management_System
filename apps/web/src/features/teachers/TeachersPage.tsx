@@ -1,3 +1,4 @@
+import ListPagination from "../../components/ui/ListPagination";
 import { useLocale } from "../../lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { Plus, Search, Pencil, X } from "lucide-react";
@@ -18,6 +19,7 @@ type Directory = {
   items: Teacher[];
   pagination: { total: number; totalPages: number };
 };
+const PAGE_SIZE = 12;
 const blank = {
   fullName: "",
   email: "",
@@ -51,7 +53,7 @@ export default function TeachersPage() {
       setLoading(true);
       setError("");
       apiClient<Directory>(
-        `/teachers?page=${page}&limit=12&search=${encodeURIComponent(query)}`,
+        `/teachers?page=${page}&limit=${PAGE_SIZE}&search=${encodeURIComponent(query)}`,
         { token },
       )
         .then((d) => {
@@ -148,6 +150,10 @@ export default function TeachersPage() {
       setError(e instanceof Error ? e.message : "Unable to load profile.");
     }
   }
+  const total = data?.pagination.total ?? 0;
+  const totalPages = Math.max(1, data?.pagination.totalPages ?? 1);
+  const firstItem = total ? (page - 1) * PAGE_SIZE + 1 : 0;
+  const lastItem = Math.min(page * PAGE_SIZE, total);
   const button = "teachers-btn teachers-btn-secondary";
   return (
     <div className="teachers-page">
@@ -249,26 +255,17 @@ export default function TeachersPage() {
                   <p>{translate("Try another search or add a teacher.")}</p>
                 </div>
               )}
-              <div className="teachers-modal-actions">
-                <button
-                  className={button}
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  {translate("Previous")}
-                </button>
-                <span>
-                  {translate("Page")} {page} {translate("of")}{" "}
-                  {Math.max(1, data?.pagination.totalPages ?? 1)}
-                </span>
-                <button
-                  className={button}
-                  disabled={page >= (data?.pagination.totalPages ?? 1)}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  {translate("Next")}
-                </button>
-              </div>
+              <ListPagination
+                label={translate("Teacher pages")}
+                summary={translate("Showing {first}–{last} of {total} teachers", {
+                  first: firstItem,
+                  last: lastItem,
+                  total,
+                })}
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
             </>
           )
         )}
